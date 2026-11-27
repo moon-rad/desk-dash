@@ -513,7 +513,7 @@ async function bk(action, extra, cfg) {
   return j;
 }
 function events() {
-  if (isConn()) return (D.cal || []).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, allDay: e.allDay }; });
+  if (isConn()) return (D.cal || []).filter(e => new Date(e.end) > new Date()).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, allDay: e.allDay }; });
   return S.demo ? demoEvents() : [];
 }
 function nextMeeting() {
@@ -626,7 +626,7 @@ function cardMail() {
     const m = D.mail;
     if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map(i => `<div><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
     else body = errMsg('mail') || '<div class="empty">Carregando…</div>';
-  } else if (S.demo) { head = ' · 7 não lidos · 2 importantes'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
+  } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
   else body = emptyConnect('o Gmail');
   return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${head}${demoTag()}</span>${body}</div>`;
 }
@@ -774,7 +774,7 @@ function speak(t) {
 }
 async function askAI(text) {
   text = (text || '').trim(); if (!text || CH.busy) return;
-  const who = S.assist, h = CH[who]; const past = h.slice(-8);
+  const who = S.assist, h = CH[who]; const past = h.filter(m => !m.err).slice(-8);
   h.push({ role: 'user', text }); CH.busy = true; assistPaint();
   try {
     if (!isConn()) throw new Error('conecte o intermediário em Config > Contas');
@@ -834,12 +834,14 @@ function renderConfig() {
 function bindDrag() {
   const ul = $('#order'); if (!ul) return;
   $$('.grip', ul).forEach(g => g.addEventListener('pointerdown', e => {
-    const li = g.closest('li'); li.classList.add('drag'); try { g.setPointerCapture(e.pointerId); } catch (x) {}
+    e.preventDefault();
+    const li = g.closest('li'); li.classList.add('drag');
+    /* ouve no document: mover o <li> no DOM faz o navegador soltar a captura do ponteiro */
     const move = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY), over = el && el.closest && el.closest('li');
       if (over && over !== li && over.parentNode === ul) { const r = over.getBoundingClientRect(); ul.insertBefore(li, ev.clientY > r.top + r.height / 2 ? over.nextSibling : over); } };
-    const up = () => { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
       li.classList.remove('drag'); S.order = $$('li', ul).map(x => x.dataset.id); save(); };
-    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   }));
 }
 
@@ -975,6 +977,9 @@ async function checkUpdate(manual) {
   } catch (e) { if (manual) toast('Sem conexão para verificar'); }
 }
 
+/* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
+function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = Math.min(Math.min(w, h) / 24, 22) + 'px'; }
+addEventListener('resize', setRem); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
 applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);

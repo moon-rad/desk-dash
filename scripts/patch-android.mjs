@@ -38,6 +38,12 @@ import android.media.session.PlaybackState;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
 import android.provider.Settings;
 import android.util.Base64;
 import android.view.WindowManager;
@@ -122,6 +128,79 @@ public class MainActivity extends BridgeActivity {
         return s == null ? "" : s;
     }
 
+    private SpeechRecognizer recognizer;
+    private static final int REQ_MIC = 7731;
+
+    /** Chama window.__speech(tipo, texto) na página: ready, partial, result, error, end. */
+    private void speech(final String type, final String text) {
+        final String js = "window.__speech&&window.__speech(" + JSONObject.quote(type) + "," + JSONObject.quote(text == null ? "" : text) + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                getBridge().getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private String firstOf(Bundle b) {
+        ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return (l == null || l.isEmpty()) ? "" : l.get(0);
+    }
+
+    private void beginListening() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            speech("error", "none");
+            return;
+        }
+        if (recognizer != null) recognizer.destroy();
+        recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        recognizer.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle p) { speech("ready", ""); }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float v) { }
+            @Override public void onBufferReceived(byte[] b) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onEvent(int t, Bundle b) { }
+            @Override public void onPartialResults(Bundle b) {
+                String t = firstOf(b);
+                if (t.length() > 0) speech("partial", t);
+            }
+            @Override public void onResults(Bundle b) {
+                String t = firstOf(b);
+                if (t.length() > 0) speech("result", t); else speech("error", "nomatch");
+            }
+            @Override public void onError(int code) {
+                String k = code == SpeechRecognizer.ERROR_NO_MATCH ? "nomatch"
+                    : code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "timeout"
+                    : code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? "busy"
+                    : code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "perm"
+                    : (code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) ? "network"
+                    : "erro " + code;
+                speech("error", k);
+            }
+        });
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        recognizer.startListening(i);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ_MIC) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) beginListening();
+            else speech("error", "perm");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (recognizer != null) recognizer.destroy();
+        super.onDestroy();
+    }
+
     /** Ponte exposta à página como window.DeskNative. */
     private class NativeBridge {
         /** Nível de bateria e se está carregando, no formato "87,1" (vazio se indisponível). */
@@ -200,6 +279,31 @@ public class MainActivity extends BridgeActivity {
                 // devolve o que foi montado até aqui
             }
             return o.toString();
+        }
+
+        /** Começa a ouvir (pede a permissão do microfone na primeira vez). Resultados chegam em window.__speech. */
+        @JavascriptInterface
+        public void startListening() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, REQ_MIC);
+                    } else {
+                        beginListening();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopListening() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (recognizer != null) recognizer.stopListening();
+                }
+            });
         }
 
         /** Comandos: play, pause, toggle, next, prev. */
@@ -309,6 +413,9 @@ for (const perm of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'ACCESS_COARSE_LOCA
   if (!manifest.includes('android.permission.' + perm)) {
     manifest = manifest.replace('<application', `<uses-permission android:name="android.permission.${perm}" />\n    <application`);
   }
+}
+if (!manifest.includes('android.speech.RecognitionService')) {
+  manifest = manifest.replace('<application', '<queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>\n    </queries>\n    <application');
 }
 if (!manifest.includes('MediaListenerService')) {
   const service = `    <service android:name=".MediaListenerService" android:label="Desk Dash" android:exported="true"

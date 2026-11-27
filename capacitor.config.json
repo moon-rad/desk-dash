@@ -1,0 +1,9 @@
+{
+  "appId": "app.sam.deskdash",
+  "appName": "Desk Dash",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable"
+  }
+}

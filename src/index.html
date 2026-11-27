@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-style="glass" data-mode="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="deskdash-build" content="dev">
+<meta name="theme-color" content="#f0d9ec">
+<title>Desk Dash</title>
+<style>
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/montserrat-latin-wght-normal.woff2) format('woff2')}
+
+/* ---------- unidade base: 15px em 360 de largura (retrato) ou de altura (paisagem) ---------- */
+html{font-size:min(calc(100vw/24),22px)}
+@media (orientation:landscape){html{font-size:min(calc(100vh/24),22px)}}
+
+/* ---------- tokens de tema ---------- */
+:root{
+  --font:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r-card:1.35rem; --r-pill:99px;
+  --gap:.8rem; --pad:1.15rem;
+}
+/* estilo: gradiente e vidro */
+:root[data-style="glass"][data-mode="day"]{
+  --bg:linear-gradient(180deg,#ecebe6 0%,#f4f2c4 36%,#f1dcee 72%,#eac7f1 100%);
+  --ink:#16161b; --ink2:#6d6d76; --ink3:#9a9aa3;
+  --card:rgba(255,255,255,.40); --card-line:rgba(255,255,255,.75); --card-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 28px rgba(122,90,150,.09);
+  --line:rgba(22,22,27,.10);
+  --accent:#16161b; --on-accent:#fff; --accent-soft:rgba(22,22,27,.07);
+  --warm:#f06a3c; --good:#2f9e6f;
+  --nav:rgba(255,255,255,.55); --nav-line:rgba(255,255,255,.8);
+  --tog-off:rgba(22,22,27,.16); --art:linear-gradient(135deg,#f6e6fb,#e3cdf6);
+  color-scheme:light;
+}
+:root[data-style="glass"][data-mode="night"]{
+  --bg:linear-gradient(180deg,#0a0617 0%,#170a35 55%,#2b0f56 100%);
+  --ink:#ff8a3d; --ink2:rgba(255,138,61,.62); --ink3:rgba(255,138,61,.42);
+  --card:rgba(255,255,255,.015); --card-line:rgba(255,122,40,.46); --card-shadow:none;
+  --line:rgba(255,122,40,.28);
+  --accent:#ff6a1a; --on-accent:#1a0a05; --accent-soft:rgba(255,106,26,.16);
+  --warm:#ff6a1a; --good:#ff9b5c;
+  --nav:rgba(12,6,26,.7); --nav-line:rgba(255,122,40,.3);
+  --tog-off:rgba(255,138,61,.25); --art:linear-gradient(135deg,#2b1556,#3a1c70);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:300;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+body{background:var(--bg) fixed}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg{display:block}
+.ic{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- casca: telas + navegação ---------- */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#screens{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:1.1rem var(--pad) 1.2rem;display:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:none}}
+
+#nav{display:flex;justify-content:space-around;align-items:center;padding:.6rem .5rem calc(.55rem + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--nav-line);backdrop-filter:blur(0)}
+#nav button{display:flex;flex-direction:column;align-items:center;gap:.28rem;padding:.2rem .6rem;color:var(--ink3);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+#nav button.on{color:var(--ink)}
+#nav button.on .ic{stroke-width:1.9}
+#nav .extra{display:none}
+
+/* ---------- tipografia ---------- */
+.eyebrow{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:400}
+.h1{font-size:1.65rem;font-weight:300;letter-spacing:-.01em;margin:0}
+.muted{color:var(--ink2)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:.6rem}
+.head .tools{display:flex;gap:.5rem}
+.roundbtn{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--card-line);color:var(--ink)}
+.roundbtn .ic{width:1.1rem;height:1.1rem}
+
+/* ---------- cartões ---------- */
+.stack{display:flex;flex-direction:column;gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r-card);box-shadow:var(--card-shadow);padding:.95rem 1rem}
+.card .eyebrow{display:block;margin-bottom:.55rem}
+.row{display:flex;align-items:center;gap:.7rem}
+.sp{flex:1}
+.tag{font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line);border-radius:99px;padding:.12rem .45rem;margin-left:.4rem;vertical-align:middle}
+.empty{padding:.8rem .2rem;color:var(--ink3);font-size:.7rem;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--card-line);background:var(--card);border-radius:var(--r-pill);padding:.55rem 1rem;font-size:.66rem;letter-spacing:.08em;font-weight:400;color:var(--ink)}
+.btn.solid{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn[disabled]{opacity:.45}
+
+/* lista com linhas finas (agenda, e-mails, lembretes) */
+.list>*{display:flex;align-items:center;gap:.7rem;padding:.62rem 0;border-top:1px solid var(--line);font-size:.74rem}
+.list>*:first-child{border-top:0}
+.list .t{width:2.6rem;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:.7rem}
+.list .m{flex:1;min-width:0}
+.list .m b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .m small{display:block;color:var(--ink3);font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.12rem}
+.list .w{font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);text-align:right;white-space:nowrap}
+.dot{width:.42rem;height:.42rem;border-radius:50%;background:var(--ink);flex:none}
+.dot.o{background:transparent;border:1px solid var(--ink2)}
+
+/* ---------- INÍCIO ---------- */
+.home-top{display:flex;justify-content:space-between;align-items:center;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:400}
+.home-top .city{display:flex;align-items:center;gap:.3rem}
+.home-top .ic{width:.8rem;height:.8rem}
+.clock{font-size:4.5rem;font-weight:200;line-height:1;letter-spacing:-.045em;margin:.55rem 0 .35rem;font-variant-numeric:tabular-nums}
+.clock small{font-size:.38em;letter-spacing:0;font-weight:300;color:var(--ink2);margin-left:.15em}
+body.big .clock{font-size:5.6rem}
+.date{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:400;padding-bottom:.85rem;border-bottom:1px solid var(--line)}
+.summary{font-size:.78rem;line-height:1.55;color:var(--ink2);margin:.75rem 0 1rem;max-width:26rem}
+.wx{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.wx .big{width:2.4rem;height:2.4rem;stroke-width:1.25;color:var(--warm)}
+.wx .deg{font-size:2.9rem;font-weight:200;line-height:1;letter-spacing:-.03em}
+.wx .deg sup{font-size:.45em;vertical-align:top;position:relative;top:.1em;font-weight:300}
+.wx .side{margin-left:auto;text-align:right}
+.wx .side b{display:block;font-weight:500;font-size:.78rem}
+.wx .side span{font-size:.5rem;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;font-weight:400}
+.fc{display:grid;grid-template-columns:repeat(3,1fr);padding:.7rem .4rem}
+.fc>div{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.82rem}
+.fc>div .eyebrow{margin:0}
+.fc .ic{width:1.15rem;height:1.15rem}
+.fc small{font-size:.58rem;color:var(--ink3)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.chip{display:flex;flex-direction:column;align-items:center;gap:.22rem;padding:.7rem .2rem .6rem;border-radius:1rem;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);text-align:center}
+.chip .ic{width:1.05rem;height:1.05rem;color:var(--ink2)}
+.chip b{font-weight:400;font-size:.62rem;white-space:nowrap}
+.chip span{font-size:.45rem;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+.meet{display:flex;align-items:center;justify-content:space-between}
+.meet b{font-weight:500;font-size:.95rem}
+.meet .eyebrow{margin:0 0 .25rem}
+.meet .arrow{width:1.4rem;height:1.4rem}
+
+/* ---------- MÚSICA ---------- */
+.music{display:flex;gap:.85rem;align-items:center}
+.art{width:3.7rem;height:3.7rem;border-radius:1rem;background:var(--art);border:1px solid var(--card-line);flex:none;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
+.art .ic{width:1.5rem;height:1.5rem;color:var(--ink2)}
+.music .meta{min-width:0}
+.music .meta b{display:block;font-weight:400;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music .meta span{display:block;color:var(--ink3);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:2px;background:var(--line);border-radius:2px;margin:.9rem 0 .8rem;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px;width:0}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:1.6rem}
+.ctrl button{width:2rem;height:2rem;display:grid;place-items:center}
+.ctrl .play{width:3.1rem;height:3.1rem;border-radius:50%;border:1.3px solid var(--ink)}
+.ctrl .ic{width:1.15rem;height:1.15rem;fill:currentColor;stroke-width:0}
+
+/* ---------- LEMBRETES ---------- */
+.cds{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.cd{border:1px solid var(--line);border-radius:.9rem;padding:.65rem .4rem;text-align:center}
+.cd .eyebrow{font-size:.44rem;margin:0 0 .35rem;min-height:1.3em;display:block;line-height:1.3}
+.cd b{display:block;font-size:1.6rem;font-weight:200;line-height:1}
+.cd span{display:block;margin-top:.3rem;font-size:.44rem;letter-spacing:.16em;color:var(--ink3)}
+.rm{opacity:.5;padding:.3rem}
+.rm .ic{width:.95rem;height:.95rem}
+.add{display:flex;gap:.5rem;margin-top:.7rem}
+
+/* ---------- FOCO ---------- */
+.focus{display:flex;flex-direction:column;align-items:center}
+.ring{--sz:min(78vw,40vh,19rem);position:relative;width:var(--sz);aspect-ratio:1;margin:.3rem 0 1.2rem}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:.7}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:calc(var(--sz)*.19);font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring .mid .eyebrow{margin-top:.5rem}
+.fctl{display:flex;align-items:center;gap:1.8rem;margin-bottom:1.3rem}
+.fctl .big{width:3.8rem;height:3.8rem;border-radius:50%;border:1.3px solid var(--ink);display:grid;place-items:center}
+.fctl .ic{width:1.15rem;height:1.15rem}
+.fctl .big .ic{fill:currentColor;stroke-width:0;width:1.3rem;height:1.3rem}
+.seg{display:flex;padding:.28rem;border-radius:var(--r-pill);background:var(--card);border:1px solid var(--card-line);width:100%}
+.seg button{flex:1;padding:.62rem .4rem;border-radius:var(--r-pill);font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--ink2);text-align:center}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.today{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:var(--gap)}
+.today b{font-weight:400;font-size:.8rem}
+
+/* ---------- ASSISTENTE ---------- */
+.assist{display:flex;flex-direction:column;min-height:100%}
+.chat{flex:1;display:flex;flex-direction:column;gap:.7rem;padding:1.1rem 0}
+.bub{max-width:84%;padding:.8rem .95rem;border-radius:1.1rem;font-size:.74rem;line-height:1.5;background:var(--card);border:1px solid var(--card-line)}
+.bub.me{align-self:flex-end;color:var(--ink)}
+.bub .eyebrow{margin-bottom:.35rem;display:block}
+.bub .listen{display:flex;align-items:center;gap:.4rem;margin-top:.55rem;font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.bub .listen .ic{width:.7rem;height:.7rem;fill:currentColor;stroke-width:0}
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:.4rem 0 .8rem}
+.mic{width:5.4rem;height:5.4rem;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.mic i{width:3.7rem;height:3.7rem;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.mic .ic{width:1.45rem;height:1.45rem}
+.mic.live{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .7rem var(--accent-soft)}}
+
+/* ---------- CARTÕES / CONFIGURAÇÃO ---------- */
+.sec{margin:1.1rem 0 .55rem}
+.sec:first-of-type{margin-top:0}
+.tl>li,.tl>div.it{display:flex;align-items:center;gap:.75rem;padding:.72rem 0;border-top:1px solid var(--line);font-size:.78rem;list-style:none;background:transparent}
+.tl>li:first-child,.tl>div.it:first-child{border-top:0}
+.tl{margin:0;padding:0}
+.tl li.drag{opacity:.75}
+.grip{touch-action:none;color:var(--ink3);padding:.3rem .25rem;cursor:grab}
+.grip .ic{width:.9rem;height:.9rem}
+.tg{width:2.5rem;height:1.45rem;border-radius:99px;background:var(--tog-off);position:relative;flex:none;transition:background .2s}
+.tg::after{content:'';position:absolute;top:.17rem;left:.17rem;width:1.11rem;height:1.11rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg.on{background:var(--accent)}
+:root[data-mode="night"] .tg.on::after{background:var(--on-accent)}
+.tg.on::after{transform:translateX(1.05rem)}
+.val{color:var(--ink3);font-size:.62rem;letter-spacing:.06em}
+.pick{display:flex;gap:.4rem}
+.pick button{padding:.35rem .7rem;border-radius:99px;border:1px solid var(--line);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.pick button.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.pick button[disabled]{opacity:.4}
+
+
+.chk{width:1.2rem;height:1.2rem;border-radius:50%;border:1px solid var(--ink2);display:grid;place-items:center;flex:none}
+.chk.on{background:var(--ink);border-color:var(--ink);color:var(--bg-solid,var(--on-accent))}
+.chk .ic{width:.8rem;height:.8rem;stroke-width:2.2}
+:root[data-mode="day"] .chk.on{color:#fff}
+:root[data-mode="night"] .chk.on{color:#1a0a05}
+.fside{display:flex;flex-direction:column;align-items:center;width:100%;gap:0}
+.fside .seg{margin-bottom:.2rem}
+#nav .gap{display:none}
+
+/* ---------- modal simples ---------- */
+#modal{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(10,6,23,.35);z-index:20}
+#modal.on{display:flex}
+#modal .sheet{width:100%;max-width:30rem;background:var(--bg);border:1px solid var(--card-line);border-radius:1.5rem 1.5rem 0 0;padding:1.2rem var(--pad) calc(1.2rem + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#modal h3{margin:0 0 .9rem;font-weight:300;font-size:1.1rem}
+#modal input{width:100%;font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--card-line);border-radius:.9rem;padding:.7rem .85rem;margin-bottom:.6rem;outline:0}
+#modal input::placeholder{color:var(--ink3)}
+#modal .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.4rem}
+#modal .res button{display:block;width:100%;text-align:left;padding:.65rem .2rem;border-top:1px solid var(--line);font-size:.78rem}
+
+#toast{position:fixed;left:50%;bottom:5.2rem;transform:translateX(-50%);background:var(--accent);color:var(--on-accent);padding:.55rem 1rem;border-radius:99px;font-size:.66rem;letter-spacing:.06em;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+
+/* ---------- PAISAGEM: menu lateral e duas colunas ---------- */
+@media (orientation:landscape){
+  #app{flex-direction:row-reverse}
+  #nav{flex-direction:column;justify-content:flex-start;gap:.35rem;padding:1rem .45rem;border-top:0;border-right:1px solid var(--nav-line);width:4.4rem;padding-left:calc(.45rem + env(safe-area-inset-left))}
+  #nav .extra{display:flex}
+  #nav button{width:100%;padding:.6rem .2rem}
+  #nav button span{display:none}
+  #nav button .ic{width:1.5rem;height:1.5rem}
+  #nav .gap{display:block;flex:1}
+  .head .tools{display:none}
+  .screen{padding:1.2rem 1.6rem 1.2rem}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start}
+  .clock{font-size:5.4rem}
+  body.big .clock{font-size:6.6rem}
+  .summary{max-width:none}
+  .assist{display:grid;grid-template-columns:1fr 14rem;gap:1.6rem;min-height:0}
+  .assist .micwrap{justify-content:center}
+  .focus{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:center;justify-items:center}
+  .ring{--sz:min(52vh,18rem);margin:0}
+}
+@media (orientation:portrait){.cols{display:flex;flex-direction:column;gap:var(--gap)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screens">
+    <section class="screen" id="s-home"></section>
+    <section class="screen" id="s-agenda"></section>
+    <section class="screen" id="s-tarefas"></section>
+    <section class="screen" id="s-lembretes"></section>
+    <section class="screen" id="s-foco"></section>
+    <section class="screen" id="s-assist"></section>
+    <section class="screen" id="s-cartoes"></section>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Desk Dash — estrutura, tema de gradiente (dia/noite) e telas.
+   Dados de integrações (Google, Notion, Alfred, Claude) ainda são de exemplo.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const native = () => window.DeskNative || null;
+
+/* ---------- ícones ---------- */
+const P = {
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/>',
+  bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+  timer:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v4l2.5 1.5M9.5 3.5h5"/>',
+  mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>',
+  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  cloud:'<path d="M7 18a4 4 0 01-.4-8A5.5 5.5 0 0117 9.5 4.3 4.3 0 0117.5 18z"/>',
+  partly:'<circle cx="9" cy="9" r="3"/><path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M9 19a3.5 3.5 0 01-.3-7A5 5 0 0118 12.5 3.3 3.3 0 0118 19z"/>',
+  rain:'<path d="M7 15a4 4 0 01-.4-8A5.5 5.5 0 0117 6.5 4.3 4.3 0 0117.5 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+  storm:'<path d="M7 14a4 4 0 01-.4-8A5.5 5.5 0 0117 5.5 4.3 4.3 0 0117.5 14z"/><path d="M12.5 12l-2.5 4h3l-1.5 4"/>',
+  snow:'<path d="M7 14a4 4 0 01-.4-8A5.5 5.5 0 0117 5.5 4.3 4.3 0 0117.5 14z"/><path d="M8 18h.01M12 19h.01M16 18h.01M10 21h.01M14 21h.01" stroke-width="2.4"/>',
+  fog:'<path d="M5 9h14M3 13h18M6 17h12"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+  sunrise:'<path d="M3 19h18M7 19a5 5 0 0110 0M12 5v5M9.5 7.5L12 5l2.5 2.5"/>',
+  sunset:'<path d="M3 19h18M7 19a5 5 0 0110 0M12 5v5M9.5 7.5L12 10l2.5-2.5"/>',
+  wind:'<path d="M3 9h10a2.5 2.5 0 10-2.5-2.5M3 14h14a2.5 2.5 0 11-2.5 2.5M3 19h6"/>',
+  pin:'<path d="M12 21s6-5.6 6-10.5A6 6 0 006 10.5C6 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
+  leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>',
+  paw:'<circle cx="7" cy="10" r="1.6"/><circle cx="11" cy="6.5" r="1.6"/><circle cx="15.5" cy="7" r="1.6"/><circle cx="18" cy="11.5" r="1.6"/><path d="M8.5 17c0-3 2-5 3.8-5s3.7 2 3.7 4.5c0 2-1.5 2.5-3 2-1.2-.4-1.8-.4-3 0-1.3.4-1.5-.4-1.5-1.5z"/>',
+  play:'<path d="M8 5.5v13l11-6.5z"/>',
+  pause:'<rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/>',
+  prev:'<path d="M7 6h2v12H7zM19 6v12L10 12z"/>',
+  next:'<path d="M15 6h2v12h-2zM5 6v12l9-6z"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+  trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12h8l1-12"/>',
+  note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+
+/* ---------- configurações (guardadas no aparelho) ---------- */
+const DEFAULTS = {
+  name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
+  style: 'glass', mode: 'auto', seconds: false, big: false, forecast: true, demo: true, speak: true, assist: 'Alfred',
+  order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
+  hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}
+};
+let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
+const save = () => { try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {} };
+DEFAULTS.order.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
+
+/* ---------- datas, lua, sol ---------- */
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const WDL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const daysUntil = d => Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5);
+const dayLabel = off => off === 0 ? 'hoje' : off === 1 ? 'amanhã' : WD[(new Date().getDay() + off) % 7];
+
+function moonInfo(date = new Date()) {
+  const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
+  const f = (((date.getTime() - ref) / 864e5) % syn + syn) % syn / syn;
+  const illum = Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100);
+  const names = [[.03, 'Nova'], [.22, 'Crescente'], [.28, 'Q. crescente'], [.47, 'Gibosa cresc.'], [.53, 'Cheia'], [.72, 'Gibosa min.'], [.78, 'Q. minguante'], [.97, 'Minguante'], [1.01, 'Nova']];
+  return { illum, name: names.find(n => f < n[0])[1] };
+}
+function sunTimes(date, lat, lon) { // fórmula do nascer/pôr do sol (offline)
+  const rad = Math.PI / 180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, J0 = 0.0009;
+  const toJ = d => d.valueOf() / dayMs - 0.5 + J1970, fromJ = j => new Date((j + 0.5 - J1970) * dayMs);
+  const lw = rad * -lon, phi = rad * lat, d = toJ(date) - J2000;
+  const n = Math.round(d - J0 - lw / (2 * Math.PI)), ds = J0 + (0 + lw) / (2 * Math.PI) + n;
+  const M = rad * (357.5291 + 0.98560028 * ds), C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad * 102.9372 + Math.PI, dec = Math.asin(Math.sin(rad * 23.4397) * Math.sin(L));
+  const Jnoon = J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+  const Jset = J2000 + (J0 + (w + lw) / (2 * Math.PI) + n) + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  return { rise: fromJ(Jnoon - (Jset - Jnoon)), set: fromJ(Jset) };
+}
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+/* ---------- clima (Open-Meteo, sem login) ---------- */
+let W = (() => { try { return JSON.parse(localStorage.getItem('deskdash.wx') || 'null'); } catch (e) { return null; } })();
+const WMO = c => c === 0 ? ['Céu limpo', 'limpo', 'sun'] : c <= 2 ? ['Parcialmente nublado', 'com poucas nuvens', 'partly'] : c === 3 ? ['Nublado', 'nublado', 'cloud']
+  : c <= 48 ? ['Neblina', 'com neblina', 'fog'] : c <= 57 ? ['Garoa', 'com garoa', 'rain'] : c <= 67 ? ['Chuva', 'com chuva', 'rain'] : c <= 77 ? ['Neve', 'com neve', 'snow']
+  : c <= 82 ? ['Pancadas de chuva', 'com pancadas de chuva', 'rain'] : ['Tempestade', 'com tempestade', 'storm'];
+async function fetchWeather() {
+  const c = S.city;
+  try {
+    const fu = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=5`;
+    const au = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=us_aqi&timezone=auto`;
+    const [a, b] = await Promise.allSettled([fetch(fu).then(r => r.json()), fetch(au).then(r => r.json())]);
+    if (a.status !== 'fulfilled' || !a.value.current) throw new Error('sem clima');
+    const j = a.value, d = j.daily;
+    W = { ts: Date.now(), city: c.name, cur: { t: Math.round(j.current.temperature_2m), code: j.current.weather_code, day: j.current.is_day },
+      days: d.time.map((t, i) => ({ date: t, max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), code: d.weather_code[i] })),
+      rise: d.sunrise[0].slice(11, 16), set: d.sunset[0].slice(11, 16), aqi: b.status === 'fulfilled' && b.value.current ? Math.round(b.value.current.us_aqi) : (W && W.aqi) };
+    try { localStorage.setItem('deskdash.wx', JSON.stringify(W)); } catch (e) {}
+    applyMode(); if (cur === 'home') render('home');
+  } catch (e) { /* mantém o último clima guardado */ }
+}
+const aqiLabel = v => v == null ? '—' : v <= 50 ? 'ar bom' : v <= 100 ? 'ar moderado' : v <= 150 ? 'ar ruim' : 'ar muito ruim';
+
+/* ---------- modo dia/noite ---------- */
+function isNightNow() {
+  const now = new Date(), s = sunTimes(now, S.city.lat, S.city.lon);
+  return now < s.rise || now > s.set;
+}
+function applyMode() {
+  const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
+  const el = document.documentElement;
+  el.dataset.mode = night ? 'night' : 'day'; el.dataset.style = S.style;
+  const m = $('meta[name=theme-color]'); if (m) m.content = night ? '#170a35' : '#f0d9ec';
+  document.body.classList.toggle('big', !!S.big);
+}
+
+/* ---------- dados de exemplo (modo demonstração) ---------- */
+const DEMO = {
+  events: [[0, '09:00', 'Alinhamento semanal'], [0, '15:00', 'Revisão de design'], [1, '20:00', 'Clube do livro'], [3, '08:30', 'Treino'], [4, '14:00', 'Entrega do projeto']],
+  mail: [[1, 'Ana Souza', 'Contrato revisado, pode assinar?', '10:42'], [0, 'Banco Inter', 'Fatura fecha em 3 dias', '09:15'], [1, 'Carlos (Moonrad)', 'Deploy de staging concluído', '08:50']],
+  tasks: ['Finalizar layout da home', 'Responder proposta', 'Atualizar roadmap', 'Revisar textos'],
+  track: { title: 'Fica Mais Um Pouco', artist: 'Artista exemplo', dur: 215 },
+  chat: [['me', 'Qual minha agenda de amanhã?'], ['bot', 'Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.']],
+  cds: [['Aniversário Ana', 41], ['Entrega MVP', 9]]
+};
+const demoEvents = () => DEMO.events.map(([o, t, n]) => ({ off: o, t, n }));
+function nextMeeting() {
+  if (!S.demo) return null;
+  const nowT = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+  const ev = demoEvents().find(e => e.off > 0 || e.t >= nowT) || demoEvents()[0];
+  return ev;
+}
+
+/* ---------- lembretes e contagens ---------- */
+const REP = { none: 'Uma vez', daily: 'Todo dia', weekly: 'Toda semana', monthly: 'Todo mês' };
+function remIcon(n) { n = n.toLowerCase(); return /luz|conta|boleto|fatura|banco|imposto/.test(n) ? 'mail' : /pet|vacina|cachorr|gat/.test(n) ? 'paw' : /plant|regar|jardim/.test(n) ? 'leaf' : /casa|faxina|limpe/.test(n) ? 'home' : 'bell'; }
+function remWhen(r) {
+  const d = r.date ? parseYmd(r.date) : null;
+  if (r.repeat === 'daily') return 'todo dia';
+  if (r.repeat === 'weekly') return d ? 'toda ' + WD[d.getDay()] : 'toda semana';
+  if (r.repeat === 'monthly') return d ? 'dia ' + d.getDate() : 'todo mês';
+  if (!d) return '';
+  const off = daysUntil(d); return off === 0 ? 'hoje' : off === 1 ? 'amanhã' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+}
+function remDueToday(r) {
+  const d = r.date ? parseYmd(r.date) : null, t = new Date();
+  if (r.repeat === 'daily') return true;
+  if (!d) return false;
+  if (r.repeat === 'weekly') return d.getDay() === t.getDay();
+  if (r.repeat === 'monthly') return d.getDate() === t.getDate();
+  return ymd(d) === ymd(t);
+}
+function remList() {
+  if (S.demo && !S.reminders.length) return [
+    { name: 'Conta de luz', date: ymd(new Date(Date.now() + 8 * 864e5)), repeat: 'none', demo: 1 }, { name: 'Vacina do pet', date: ymd(new Date(Date.now() + 13 * 864e5)), repeat: 'none', demo: 1 },
+    { name: 'Regar as plantas', date: ymd(new Date()), repeat: 'daily', demo: 1 }, { name: 'Faxina da casa', date: ymd(new Date(Date.now() + ((6 - new Date().getDay() + 7) % 7) * 864e5)), repeat: 'weekly', demo: 1 }];
+  return S.reminders;
+}
+function cdList() {
+  const y = new Date().getFullYear(); let xm = new Date(y, 11, 25); if (daysUntil(xm) < 0) xm = new Date(y + 1, 11, 25);
+  const out = [{ name: 'Natal', days: daysUntil(xm), fixed: 1 }];
+  if (S.demo && !S.countdowns.length) DEMO.cds.forEach(([n, d]) => out.push({ name: n, days: d, demo: 1 }));
+  S.countdowns.forEach((c, i) => { const d = daysUntil(parseYmd(c.date)); if (d >= 0) out.push({ name: c.name, days: d, i }); });
+  return out;
+}
+
+/* ---------- resumo do dia ---------- */
+function summaryText() {
+  const parts = [];
+  if (W && W.cur) {
+    const t = W.cur.t, adj = t < 12 ? 'frio' : t < 20 ? 'ameno' : t < 27 ? 'agradável' : t < 32 ? 'quente' : 'muito quente';
+    parts.push(`Dia ${adj} e ${WMO(W.cur.code)[1]}.`);
+  } else parts.push('Buscando o clima…');
+  const m = nextMeeting();
+  const due = remList().filter(r => r.repeat !== 'daily' && remDueToday(r));
+  const a = m ? (m.off === 0 ? `Uma reunião às ${m.t}` : `Próxima reunião ${dayLabel(m.off)} às ${m.t}`) : 'Sem reuniões hoje';
+  const b = due.length ? `${due.map(r => r.name.toLowerCase()).slice(0, 2).join(' e ')} ${due.length > 1 ? 'vencem' : 'vence'} hoje` : 'nenhuma conta vence hoje';
+  parts.push(`${a}, ${b}.`);
+  return parts.join(' ');
+}
+
+/* =====================================================================
+   Cartões
+   ===================================================================== */
+let cur = 'home';
+const emptyConnect = nome => `<div class="empty">Conecte ${nome} para ver aqui. A conexão chega na próxima etapa.</div>`;
+const demoTag = () => S.demo ? '<span class="tag">exemplo</span>' : '';
+
+const CARDS = {
+  music:     { label: 'Música', screen: 'agenda' },
+  agenda:    { label: 'Google Agenda', screen: 'agenda' },
+  meeting:   { label: 'Próxima reunião', screen: 'home' },
+  mail:      { label: 'Gmail', screen: 'tarefas' },
+  notion:    { label: 'Notion', screen: 'tarefas' },
+  remind:    { label: 'Lembretes', screen: 'lembretes' },
+  countdown: { label: 'Contagens', screen: 'lembretes' },
+  timer:     { label: 'Timer / Pomodoro', screen: 'foco' }
+};
+const visible = id => !S.hidden[id];
+const cardsFor = screen => S.order.filter(id => CARDS[id] && CARDS[id].screen === screen && visible(id));
+
+function cardMusic() {
+  return `<div class="card" data-card="music"><span class="eyebrow">Música · tocando agora${native() ? '' : demoTag()}</span>
+    <div class="music"><div class="art" id="m-art">${ic('note')}</div><div class="meta"><b id="m-title">—</b><span id="m-artist"></span></div></div>
+    <div class="bar"><i id="m-bar"></i></div>
+    <div class="ctrl"><button data-act="media:prev" aria-label="Anterior">${ic('prev')}</button><button class="play" data-act="media:toggle" id="m-play" aria-label="Tocar ou pausar">${ic('pause')}</button><button data-act="media:next" aria-label="Próxima">${ic('next')}</button></div>
+    <div id="m-msg"></div></div>`;
+}
+function cardAgenda() {
+  const ev = S.demo ? demoEvents() : [];
+  const body = ev.length ? `<div class="list">${ev.map(e => `<div><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : emptyConnect('o Google Agenda');
+  return `<div class="card" data-card="agenda"><span class="eyebrow">Google Agenda · próximos${demoTag()}</span>${body}</div>`;
+}
+function cardMeeting() {
+  const m = nextMeeting();
+  return `<div class="card meet" data-card="meeting"><div><span class="eyebrow">Próxima reunião${demoTag()}</span><b>${m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : 'Sem agenda conectada'}</b></div>${ic('arrow', 'arrow')}</div>`;
+}
+function cardMail() {
+  const body = S.demo ? `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>` : emptyConnect('o Gmail');
+  return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${S.demo ? ' · 7 não lidos · 2 importantes' : ''}${demoTag()}</span>${body}</div>`;
+}
+function cardNotion() {
+  const body = S.demo ? `<div class="list">${DEMO.tasks.map((t, i) => { const done = S.doneTasks[t] === undefined ? i === 0 : S.doneTasks[t];
+    return `<div data-act="chk:${i}" style="cursor:pointer"><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`; }).join('')}</div>` : emptyConnect('o Notion');
+  return `<div class="card" data-card="notion"><span class="eyebrow">Notion · hoje${demoTag()}</span>${body}</div>`;
+}
+function cardRemind() {
+  const l = remList();
+  const rows = l.length ? `<div class="list">${l.map((r, i) => `<div>${ic(remIcon(r.name))}<div class="m"><b>${esc(r.name)}</b></div><span class="w">${remWhen(r)}</span>${r.demo ? '' : `<button class="rm" data-act="rem:del:${i}" aria-label="Remover">${ic('trash')}</button>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
+  return `<div class="card" data-card="remind"><span class="eyebrow">Recorrentes${S.demo && !S.reminders.length ? demoTag() : ''}</span>${rows}<div class="add"><button class="btn" data-act="rem:add">${ic('plus')} Adicionar</button></div></div>`;
+}
+function cardCountdown() {
+  const l = cdList();
+  return `<div class="card" data-card="countdown"><span class="eyebrow">Contagem regressiva</span><div class="cds">${l.slice(0, 3).map(c => `<div class="cd"><span class="eyebrow">${esc(c.name)}</span><b>${c.days}</b><span>${c.days === 1 ? 'DIA' : 'DIAS'}</span></div>`).join('')}</div>
+    ${l.length > 3 ? `<div class="list" style="margin-top:.6rem">${l.slice(3).map(c => `<div><div class="m"><b>${esc(c.name)}</b></div><span class="w">${c.days} dias</span></div>`).join('')}</div>` : ''}
+    <div class="add"><button class="btn" data-act="cd:add">${ic('plus')} Adicionar</button>${S.countdowns.length ? '<button class="btn" data-act="cd:del">Remover último</button>' : ''}</div></div>`;
+}
+
+/* ---------- Foco (timer / pomodoro) ---------- */
+const TM = { mode: 'pomodoro', total: 1500, left: 1500, run: false, end: 0, modes: { pomodoro: 1500, pausa: 300, timer: 900 } };
+const fmt = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+const cyclesToday = () => S.cycles[ymd(new Date())] || (S.demo && !Object.keys(S.cycles).length ? 3 : 0);
+function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .28, .56].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, a.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t + .22); o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .25); }); } catch (e) {} }
+function tmSet(mode) { TM.mode = mode; TM.total = TM.left = TM.modes[mode]; TM.run = false; }
+function tmDone() {
+  TM.run = false; beep();
+  if (TM.mode === 'pomodoro') { const k = ymd(new Date()); S.cycles[k] = (S.cycles[k] || 0) + 1; save(); tmSet('pausa'); toast('Ciclo concluído. Hora da pausa.'); }
+  else if (TM.mode === 'pausa') { tmSet('pomodoro'); toast('Pausa terminou.'); } else { tmSet('timer'); toast('Tempo!'); }
+  if (cur === 'foco') render('foco');
+}
+function tmTick() {
+  if (TM.run) { TM.left = Math.max(0, Math.round((TM.end - Date.now()) / 1000)); if (TM.left <= 0) return tmDone(); }
+  tmPaint();
+}
+function tmPaint() {
+  const t = $('#tm-time'); if (!t) return;
+  t.textContent = fmt(TM.left);
+  const C = 2 * Math.PI * 46; $('#tm-fg').style.strokeDashoffset = String(C * (1 - TM.left / TM.total));
+  const p = $('#tm-play'); if (p) p.innerHTML = ic(TM.run ? 'pause' : 'play');
+}
+function cardTimer() {
+  const C = 2 * Math.PI * 46, n = cyclesToday();
+  const lab = TM.mode === 'pomodoro' ? `Foco · ciclo ${(n % 4) + 1} de 4` : TM.mode === 'pausa' ? 'Pausa' : 'Timer';
+  const mins = n * 25, tot = mins >= 60 ? `${Math.floor(mins / 60)}h${pad(mins % 60)}` : `${mins} min`;
+  return `<div class="focus" data-card="timer">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tm-fg" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - TM.left / TM.total)}"/></svg>
+      <div class="mid"><b id="tm-time">${fmt(TM.left)}</b><span class="eyebrow">${lab}</span></div></div>
+    <div class="fside"><div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div>
+    <div class="seg"><button class="${TM.mode === 'pomodoro' ? 'on' : ''}" data-act="tm:mode:pomodoro">Pomodoro 25</button><button class="${TM.mode === 'pausa' ? 'on' : ''}" data-act="tm:mode:pausa">Pausa 5</button><button class="${TM.mode === 'timer' ? 'on' : ''}" data-act="tm:mode:timer">Timer</button></div>
+    ${TM.mode === 'timer' && !TM.run ? `<div class="add" style="justify-content:center"><button class="btn" data-act="tm:adj:-300">− 5 min</button><button class="btn" data-act="tm:adj:300">+ 5 min</button></div>` : ''}
+    <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div></div></div>`;
+}
+
+/* ---------- música: lê o que está tocando (APK) ou mostra exemplo ---------- */
+function updateMusic() {
+  const T = $('#m-title'); if (!T) return;
+  const set = (title, artist, opts = {}) => {
+    T.textContent = title; $('#m-artist').textContent = artist || '';
+    $('#m-bar').style.width = (opts.pct || 0) + '%';
+    const art = $('#m-art'); if (opts.art) { art.style.backgroundImage = `url(${opts.art})`; art.innerHTML = ''; } else { art.style.backgroundImage = ''; art.innerHTML = ic('note'); }
+    $('#m-play').innerHTML = ic(opts.playing === false ? 'play' : 'pause');
+    $('.ctrl', $('[data-card=music]')).style.opacity = opts.dim ? '.35' : '1';
+    $('#m-msg').innerHTML = opts.msg || '';
+  };
+  const nat = native();
+  if (nat) {
+    let m = {}; try { m = JSON.parse(nat.getMedia()); } catch (e) {}
+    if (!m.access) return set('Leitura de música desligada', 'Precisa do acesso às notificações', { dim: 1, msg: `<div class="add" style="justify-content:center"><button class="btn solid" data-act="media:access">Ligar acesso</button></div>` });
+    if (!m.active) return set('Nada tocando', 'Toque algo no Spotify, Amazon Music…', { dim: 1 });
+    const pct = m.duration > 0 ? Math.min(100, (m.position || 0) / m.duration * 100) : 0;
+    return set(m.title || 'Sem título', m.artist, { pct, art: m.art, playing: m.playing });
+  }
+  if (S.demo) { const d = DEMO.track, p = (Date.now() / 1000) % d.dur; return set(d.title, d.artist, { pct: p / d.dur * 100 }); }
+  set('Disponível no app Android', 'Lê qualquer player, sem Premium', { dim: 1 });
+}
+function mediaCmd(c) { const nat = native(); if (nat) { try { nat.mediaCommand(c); setTimeout(updateMusic, 250); } catch (e) {} } else toast('Controle de música só no app Android'); }
+
+/* =====================================================================
+   Telas
+   ===================================================================== */
+const head = (title, eyebrow) => `<div class="head"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1 class="h1">${title}</h1></div>
+  <div class="tools"><button class="roundbtn" data-act="go:assist" aria-label="Assistente">${ic('mic')}</button><button class="roundbtn" data-act="go:cartoes" aria-label="Configuração">${ic('sliders')}</button></div></div>`;
+const RENDER_CARD = { music: cardMusic, agenda: cardAgenda, meeting: cardMeeting, mail: cardMail, notion: cardNotion, remind: cardRemind, countdown: cardCountdown, timer: cardTimer };
+const noCards = '<div class="empty">Todos os cartões desta tela estão ocultos. Ative-os na configuração.</div>';
+
+function renderHome() {
+  const d = new Date(), h = d.getHours(), greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const has = W && W.cur, today = W && W.days && W.days[0];
+  const [label, , icon] = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'];
+  const icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : icon;
+  const mo = moonInfo(), sun = W ? { rise: W.rise, set: W.set } : (() => { const s = sunTimes(d, S.city.lat, S.city.lon); return { rise: hhmm(s.rise), set: hhmm(s.set) }; })();
+  const fc = W && W.days ? W.days.slice(1, 4) : [];
+  return `<div class="cols"><div class="L">
+      <div class="home-top"><span>${greet} · ${esc(S.name)}</span><span class="city">${ic('pin')}${esc(S.city.name)}</span></div>
+      <div class="clock" id="clk"></div>
+      <div class="date" id="dt"></div>
+      <p class="summary" id="sum">${esc(summaryText())}</p>
+    </div><div class="R stack">
+      <div class="wx">${ic(icn, 'big')}<div class="deg">${has ? W.cur.t : '—'}<sup>°</sup></div><div class="side"><b>${esc(label)}</b><span>${today ? `máx ${today.max}° · mín ${today.min}°` : ''}</span></div></div>
+      ${S.forecast && fc.length ? `<div class="card fc">${fc.map(f => { const dd = parseYmd(f.date); return `<div><span class="eyebrow">${WD[dd.getDay()]}</span>${ic(WMO(f.code)[2])}<b style="font-weight:400">${f.max}°</b><small>${f.min}°</small></div>`; }).join('')}</div>` : ''}
+      <div class="chips">
+        <div class="chip">${ic('moon')}<b>${mo.name}</b><span>Lua ${mo.illum}%</span></div>
+        <div class="chip">${ic('sunrise')}<b>${sun.rise}</b><span>Nascer</span></div>
+        <div class="chip">${ic('sunset')}<b>${sun.set}</b><span>Pôr</span></div>
+        <div class="chip">${ic('wind')}<b>${W && W.aqi != null ? W.aqi : '—'}</b><span>${aqiLabel(W && W.aqi)}</span></div>
+      </div>
+      ${visible('meeting') ? cardMeeting() : ''}
+    </div></div>`;
+}
+const SCREENS = {
+  home: renderHome,
+  agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  tarefas: () => head('Caixa e tarefas') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  foco: () => head('Foco') + (cardsFor('foco').length ? cardTimer() : noCards),
+  assist: renderAssist,
+  cartoes: renderConfig
+};
+function renderAssist() {
+  const chat = S.demo ? DEMO.chat.map(([w, t]) => w === 'me' ? `<div class="bub me">${esc(t)}</div>` : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${esc(t)}${S.speak ? `<div class="listen">${ic('play')} Ouvir resposta</div>` : ''}</div>`).join('')
+    : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>O assistente de voz chega na próxima etapa. Aqui você vai falar com o Alfred ou com o Claude.</div>`;
+  return head('Assistente') + `<div class="assist"><div>
+    <div class="seg"><button class="${S.assist === 'Alfred' ? 'on' : ''}" data-act="assist:Alfred">Alfred</button><button class="${S.assist === 'Claude' ? 'on' : ''}" data-act="assist:Claude">Claude</button></div>
+    <div class="chat">${chat}</div></div>
+    <div class="micwrap"><button class="mic" id="mic" data-act="mic" aria-label="Falar"><i>${ic('mic')}</i></button><span class="eyebrow">Toque e fale</span></div></div>`;
+}
+function renderConfig() {
+  const tg = (act, on) => `<button class="tg ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${!!on}"></button>`;
+  const row = (l, r) => `<div class="it"><span>${l}</span><span class="sp"></span>${r}</div>`;
+  const pick = (key, val, opts) => `<div class="pick">${opts.map(([v, l, dis]) => `<button class="${val === v ? 'on' : ''}" ${dis ? 'disabled' : `data-act="pick:${key}:${v}"`}>${l}</button>`).join('')}</div>`;
+  let media = 'Só no app Android';
+  const nat = native(); if (nat) { let m = {}; try { m = JSON.parse(nat.getMedia()); } catch (e) {} media = m.access ? '<span class="val">Ligado</span>' : '<button class="btn" data-act="media:access">Ligar</button>'; }
+  const build = ($('meta[name=deskdash-build]') || {}).content || 'dev';
+  return head('Cartões', 'Arraste · ative · oculte') + `<div class="cols"><div>
+    <div class="card"><ul class="tl" id="order">${S.order.filter(id => CARDS[id]).map(id => `<li data-id="${id}"><span class="grip">${ic('grip')}</span><span>${CARDS[id].label}</span><span class="sp"></span>${tg('card:' + id, visible(id))}</li>`).join('')}</ul></div>
+    <div class="sec"><span class="eyebrow">Início</span></div>
+    <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Mostrar segundos', tg('set:seconds', S.seconds))}${row('Relógio grande', tg('set:big', S.big))}</div></div>
+    <div class="sec"><span class="eyebrow">Voz</span></div>
+    <div class="card"><div class="tl">${row('Resposta falada', tg('set:speak', S.speak))}</div></div>
+  </div><div>
+    <div class="sec"><span class="eyebrow">Aparência</span></div>
+    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo', 1]]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
+    <div class="sec"><span class="eyebrow">Geral</span></div>
+    <div class="card"><div class="tl">${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
+    <div class="sec"><span class="eyebrow">Contas</span></div>
+    <div class="card"><div class="tl">${row('Google (Agenda e Gmail)', '<span class="val">Em breve</span>')}${row('Notion', '<span class="val">Em breve</span>')}${row('Alfred', '<span class="val">Em breve</span>')}${row('Claude', '<span class="val">Em breve</span>')}${row('Leitura de música', media)}</div></div>
+    <div class="sec"><span class="eyebrow">Versão</span></div>
+    <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}</div></div>
+  </div></div>`;
+}
+
+function bindDrag() {
+  const ul = $('#order'); if (!ul) return;
+  $$('.grip', ul).forEach(g => g.addEventListener('pointerdown', e => {
+    const li = g.closest('li'); li.classList.add('drag'); try { g.setPointerCapture(e.pointerId); } catch (x) {}
+    const move = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY), over = el && el.closest && el.closest('li');
+      if (over && over !== li && over.parentNode === ul) { const r = over.getBoundingClientRect(); ul.insertBefore(li, ev.clientY > r.top + r.height / 2 ? over.nextSibling : over); } };
+    const up = () => { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      li.classList.remove('drag'); S.order = $$('li', ul).map(x => x.dataset.id); save(); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  }));
+}
+
+/* ---------- navegação ---------- */
+const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+function renderNav() {
+  $('#nav').innerHTML = TABS.map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
+}
+function render(id) {
+  const el = $('#s-' + id); if (!el) return;
+  const top = el.scrollTop; el.innerHTML = SCREENS[id]();
+  el.scrollTop = top;
+  if (id === 'cartoes') bindDrag();
+  if (id === 'agenda') updateMusic();
+  if (id === 'foco') tmPaint();
+  tick();
+}
+function go(id) {
+  cur = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+  $('#s-' + id).scrollTop = 0; render(id); renderNav();
+}
+
+/* ---------- avisos e janelas ---------- */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+const openModal = html => { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); const i = $('#sheet input'); if (i) setTimeout(() => i.focus(), 50); };
+const closeModal = () => $('#modal').classList.remove('on');
+let repPick = 'none';
+function modalReminder() {
+  repPick = 'none';
+  openModal(`<h3>Novo lembrete</h3><input id="f-name" placeholder="Ex.: Conta de luz"><input id="f-date" type="date" value="${ymd(new Date())}">
+    <div class="pick" id="f-rep">${Object.entries(REP).map(([k, v]) => `<button class="${k === 'none' ? 'on' : ''}" data-act="rep:${k}">${v}</button>`).join('')}</div>
+    <div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="rem:save">Salvar</button></div>`);
+}
+function modalCountdown() {
+  openModal(`<h3>Nova contagem regressiva</h3><input id="f-name" placeholder="Ex.: Viagem"><input id="f-date" type="date" value="${ymd(new Date(Date.now() + 30 * 864e5))}">
+    <div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="cd:save">Salvar</button></div>`);
+}
+function modalName() { openModal(`<h3>Seu nome</h3><input id="f-name" value="${esc(S.name)}"><div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="name:save">Salvar</button></div>`); }
+function modalCity() { openModal(`<h3>Cidade</h3><input id="f-city" placeholder="Digite e busque"><div class="acts"><button class="btn solid" data-act="city:search">Buscar</button></div><div class="res" id="f-res"></div>`); }
+async function citySearch() {
+  const q = $('#f-city').value.trim(); if (!q) return;
+  const box = $('#f-res'); box.innerHTML = '<div class="empty">Buscando…</div>';
+  try {
+    const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=pt`).then(r => r.json());
+    const r = j.results || []; box.innerHTML = r.length ? r.map((c, i) => `<button data-act="city:pick:${i}">${esc(c.name)}${c.admin1 ? ', ' + esc(c.admin1) : ''} · ${esc(c.country_code || '')}</button>`).join('') : '<div class="empty">Nada encontrado.</div>';
+    box._r = r;
+  } catch (e) { box.innerHTML = '<div class="empty">Sem conexão para buscar.</div>'; }
+}
+
+/* ---------- ações (toques) ---------- */
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const [a, b, c] = el.dataset.act.split(':'), arg = el.dataset.act.slice(a.length + 1);
+  if (a === 'go') go(b);
+  else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
+  else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); }
+  else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
+  else if (a === 'pick') { S[b] = c; save(); applyMode(); render('cartoes'); }
+  else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
+  else if (a === 'tm') {
+    if (b === 'toggle') { if (TM.run) { TM.run = false; } else { if (TM.left <= 0) TM.left = TM.total; TM.run = true; TM.end = Date.now() + TM.left * 1000; } tmPaint(); }
+    else if (b === 'reset') { TM.left = TM.total; TM.run = false; tmPaint(); }
+    else if (b === 'skip') { tmSet(TM.mode === 'pomodoro' ? 'pausa' : 'pomodoro'); render('foco'); }
+    else if (b === 'mode') { tmSet(c); render('foco'); }
+    else if (b === 'adj') { TM.modes.timer = Math.max(300, TM.modes.timer + +c); tmSet('timer'); render('foco'); }
+  }
+  else if (a === 'rem') {
+    if (b === 'add') modalReminder();
+    else if (b === 'save') { const n = $('#f-name').value.trim(); if (!n) return toast('Dê um nome ao lembrete'); S.reminders.push({ name: n, date: $('#f-date').value, repeat: repPick }); save(); closeModal(); render('lembretes'); }
+    else if (b === 'del') { S.reminders.splice(+c, 1); save(); render('lembretes'); }
+  }
+  else if (a === 'rep') { repPick = b; $$('#f-rep button').forEach(x => x.classList.toggle('on', x.dataset.act === 'rep:' + b)); }
+  else if (a === 'cd') {
+    if (b === 'add') modalCountdown();
+    else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-date').value; if (!n || !d) return toast('Preencha nome e data'); S.countdowns.push({ name: n, date: d }); save(); closeModal(); render('lembretes'); }
+    else if (b === 'del') { S.countdowns.pop(); save(); render('lembretes'); }
+  }
+  else if (a === 'edit') { b === 'name' ? modalName() : modalCity(); }
+  else if (a === 'name') { const n = $('#f-name').value.trim(); if (n) { S.name = n; save(); } closeModal(); render('cartoes'); }
+  else if (a === 'city') {
+    if (b === 'search') citySearch();
+    else if (b === 'pick') { const r = $('#f-res')._r[+c]; S.city = { name: r.name, lat: r.latitude, lon: r.longitude }; W = null; save(); closeModal(); fetchWeather(); render('cartoes'); }
+  }
+  else if (a === 'assist') { S.assist = b; save(); render('assist'); }
+  else if (a === 'mic') { const m = $('#mic'); m.classList.add('live'); setTimeout(() => m.classList.remove('live'), 1800); toast('A voz chega na próxima etapa'); }
+  else if (a === 'update') checkUpdate(true);
+  else if (a === 'modal') closeModal();
+});
+
+/* ---------- relógio, atualização e arranque ---------- */
+function tick() {
+  const d = new Date(), c = $('#clk');
+  if (c) c.innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + (S.seconds ? `<small>:${pad(d.getSeconds())}</small>` : '');
+  const dt = $('#dt'); if (dt) dt.textContent = `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+}
+const REMOTE = 'https://moon-rad.github.io/desk-dash/';
+async function checkUpdate(manual) {
+  if (!window.Capacitor && !native()) { if (manual) toast('Atualização automática só no app Android'); return; }
+  try {
+    const t = await fetch(REMOTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = t.match(/name="deskdash-build" content="([^"]+)"/);
+    if (!m || m[1] === 'dev') { if (manual) toast('Versão remota indisponível'); return; }
+    if (m[1] !== $('meta[name=deskdash-build]').content) {
+      localStorage.setItem('deskdash.remote.html', t); localStorage.setItem('deskdash.remote.tries', '0');
+      toast('Atualizando…'); setTimeout(() => location.reload(), 700);
+    } else if (manual) toast('Você já está na versão mais recente');
+  } catch (e) { if (manual) toast('Sem conexão para verificar'); }
+}
+
+applyMode(); renderNav(); go('home'); tick();
+setInterval(() => { tick(); tmTick(); }, 1000);
+setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
+setInterval(() => { if (cur === 'agenda') updateMusic(); }, 1000);
+setInterval(fetchWeather, 15 * 60 * 1000);
+fetchWeather();
+setTimeout(() => { try { localStorage.setItem('deskdash.remote.tries', '0'); } catch (e) {} }, 10000);
+setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 6 * 3600 * 1000);
+</script>
+</body>
+</html>

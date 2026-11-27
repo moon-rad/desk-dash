@@ -228,6 +228,11 @@ input{user-select:text;-webkit-user-select:text}
 .askform input{flex:1;min-width:0;font:inherit;font-size:.8rem;color:var(--ink);background:var(--card);border:1px solid var(--card-line);border-radius:.9rem;padding:.65rem .85rem;outline:0}
 .askform input::placeholder{color:var(--ink3)}
 .bub .listen{cursor:pointer}
+.coffee{padding:.2rem .1rem .6rem;font-size:.7rem;line-height:1.5;color:var(--ink2)}
+.coffee p{margin:.3rem 0 .6rem}
+.coffee code{display:block;margin:.4rem 0 .7rem;padding:.6rem .7rem;border-radius:.7rem;background:var(--accent-soft,rgba(0,0,0,.08));font:.62rem/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:text;-webkit-user-select:text;color:var(--ink)}
+.coffee .acts2{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem}
+.coffee .acts2 .btn{text-decoration:none;display:inline-flex;align-items:center}
 #modal .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.4rem}
 #modal .res button{display:block;width:100%;text-align:left;padding:.65rem .2rem;border-top:1px solid var(--line);font-size:.78rem}
 
@@ -788,6 +793,15 @@ window.__speech = (type, text) => {
   const m = $('#mic'); if (m) m.classList.toggle('live', MIC.on);
   if (type !== 'partial' && st) st.textContent = MIC.on ? 'Ouvindo…' : 'Toque e fale';
 };
+const PIX = '09fd2a9f-a5ff-48df-821a-ab631350c094';
+let coffeeOpen = false;
+async function copyPix() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(PIX); ok = true; } catch (e) {
+    try { const r = document.createRange(); r.selectNodeContents($('#pixKey')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ok = document.execCommand('copy'); } catch (x) {}
+  }
+  toast(ok ? 'Copiado! ✓' : 'Não deu; segure o texto e copie');
+}
 function renderConfig() {
   const tg = (act, on) => `<button class="tg ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${!!on}"></button>`;
   const row = (l, r) => `<div class="it"><span>${l}</span><span class="sp"></span>${r}</div>`;
@@ -809,6 +823,9 @@ function renderConfig() {
     <div class="card"><div class="tl">${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     <div class="sec"><span class="eyebrow">Contas</span></div>
     <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}</div></div>
+    <div class="sec"><span class="eyebrow">Apoie</span></div>
+    <div class="card"><div class="tl">${row('☕ Me pague um café', `<button class="btn" data-act="coffee:toggle">${coffeeOpen ? 'Fechar' : 'Abrir'}</button>`)}</div>
+      ${coffeeOpen ? `<div class="coffee"><p>Gostou do Desk Dash? Se quiser ajudar, um café via Pix é bem-vindo (ou pelo GitHub Sponsors, de qualquer país). Obrigado!</p><code id="pixKey">${PIX}</code><div class="acts2"><button class="btn" data-act="coffee:copy" id="pixCopy">Copiar chave Pix</button><a class="btn" href="https://github.com/sponsors/moon-rad" target="_blank" rel="noopener">💜 GitHub Sponsors</a></div><small>Chave aleatória · Moonrad</small></div>` : ''}</div>
     <div class="sec"><span class="eyebrow">Versão</span></div>
     <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}</div></div>
   </div></div>`;
@@ -931,6 +948,7 @@ document.addEventListener('click', e => {
     else if (b === 'off') { S.backend = { url: '', token: '' }; D = {}; saveD(); save(); closeModal(); render('cartoes'); toast('Desconectado'); }
     else if (b === 'sync') { closeModal(); toast('Atualizando…'); refreshAll().then(() => toast('Atualizado')); }
   }
+  else if (a === 'coffee') { if (b === 'toggle') { coffeeOpen = !coffeeOpen; render('cartoes'); } else copyPix(); }
   else if (a === 'update') checkUpdate(true);
   else if (a === 'modal') closeModal();
 });

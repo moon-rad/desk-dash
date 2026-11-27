@@ -45,8 +45,8 @@ Cores, bordas e sombras ficam em variáveis; cada estilo é um tema trocável na
 - App web (PWA) empacotado em APK, no mesmo modelo do relógio ambiente.
 - Card de música universal: o APK usa o acesso às notificações do Android para ler a mídia em reprodução e acionar os controles de mídia (Spotify, Amazon Music, YouTube Music etc.), sem exigir Premium. Não funciona na versão PWA.
 - Clima, lua, nascer/pôr do sol e qualidade do ar: Open-Meteo e cálculo local, sem login.
-- Google Agenda e Gmail: login Google com consentimento (app criado no Google Cloud). Notion: integração própria.
-- Voz: toque para falar. Alfred e Claude por um intermediário que guarda as chaves de API. Integração do Alfred a definir.
+- Google Agenda, Gmail, Notion e voz: um intermediário pessoal em Google Apps Script (`backend/`, guia em `backend/LEIA-ME.md`), que guarda as chaves. O login do Google não funciona dentro de WebView, por isso esse caminho.
+- Voz: reconhecimento nativo do Android (pt-BR) e resposta falada; Alfred (endereço configurável) e Claude.
 - Desempenho no Redmi Note 8: vidro simulado com transparência (sem blur real); neumorfismo com texto de contraste reforçado.
 - Permissões do Android: microfone e acesso às notificações. Localização só se for usado GPS.
 
@@ -56,4 +56,4 @@ O repositório é público. Chaves, tokens e Client Secrets nunca entram no cód
 
 ## Status
 
-Escopo fechado; layout de referência criado pelo Sam (gradiente/vidro e neumorfismo, dia e noite). Próximo passo: estrutura do app e tema de gradiente (telas Início, Agenda, Tarefas, Lembretes, Foco, Assistente, Cartões), depois o tema neumorfismo.
+Funcionalidades completas: dois estilos (gradiente e neumorfismo), cartões configuráveis, integrações via intermediário e voz. Falta apenas testar no aparelho e ligar o Alfred.

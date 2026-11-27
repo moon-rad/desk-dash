@@ -223,6 +223,11 @@ body.big .clock{font-size:5.6rem}
 #modal h3{margin:0 0 .9rem;font-weight:300;font-size:1.1rem}
 #modal input{width:100%;font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--card-line);border-radius:.9rem;padding:.7rem .85rem;margin-bottom:.6rem;outline:0}
 #modal input::placeholder{color:var(--ink3)}
+input{user-select:text;-webkit-user-select:text}
+.askform{display:flex;gap:.5rem;margin-top:.4rem}
+.askform input{flex:1;min-width:0;font:inherit;font-size:.8rem;color:var(--ink);background:var(--card);border:1px solid var(--card-line);border-radius:.9rem;padding:.65rem .85rem;outline:0}
+.askform input::placeholder{color:var(--ink3)}
+.bub .listen{cursor:pointer}
 #modal .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.4rem}
 #modal .res button{display:block;width:100%;text-align:left;padding:.65rem .2rem;border-top:1px solid var(--line);font-size:.78rem}
 
@@ -250,6 +255,87 @@ body.big .clock{font-size:5.6rem}
   .ring{--sz:min(52vh,18rem);margin:0}
 }
 @media (orientation:portrait){.cols{display:flex;flex-direction:column;gap:var(--gap)}}
+
+/* =====================================================================
+   Estilo: neumorfismo (relevo suave). Mesmas telas, outra "roupa".
+   ===================================================================== */
+:root[data-style="neu"][data-mode="day"]{
+  --bg:linear-gradient(145deg,#eceff6,#dfe3ee); --solid:#e5e8f0;
+  --ink:#262c4a; --ink2:#566080; --ink3:#6b7392;
+  --sh-l:rgba(255,255,255,.95); --sh-d:rgba(145,156,190,.5);
+  --accent:#5a54e6; --on-accent:#fff; --accent-soft:rgba(90,84,230,.14);
+  --warm:#f26b55; --good:#2f9e6f; --line:rgba(120,130,165,.2);
+  --art:linear-gradient(135deg,#7c6cf6,#f26b55); color-scheme:light;
+}
+:root[data-style="neu"][data-mode="night"]{
+  --bg:linear-gradient(145deg,#2e3243,#252836); --solid:#2a2e3d;
+  --ink:#eef0fa; --ink2:#aab0c8; --ink3:#7c83a2;
+  --sh-l:rgba(255,255,255,.065); --sh-d:rgba(6,8,18,.6);
+  --accent:#958bff; --on-accent:#14162a; --accent-soft:rgba(149,139,255,.16);
+  --warm:#ff7b64; --good:#7fd3a8; --line:rgba(255,255,255,.08);
+  --art:linear-gradient(135deg,#7c6cf6,#ff7b64); color-scheme:dark;
+}
+:root[data-style="neu"]{
+  --card:var(--solid); --card-line:transparent; --r-card:1.4rem;
+  --raise:.3rem .3rem .75rem var(--sh-d),-.3rem -.3rem .75rem var(--sh-l);
+  --raise-s:.17rem .17rem .4rem var(--sh-d),-.17rem -.17rem .4rem var(--sh-l);
+  --inset:inset .2rem .2rem .5rem var(--sh-d),inset -.2rem -.2rem .5rem var(--sh-l);
+  --card-shadow:var(--raise); --nav:transparent; --nav-line:transparent;
+}
+:root[data-style="neu"] #nav{margin:.2rem .9rem calc(.7rem + env(safe-area-inset-bottom));padding:.5rem .6rem;border-radius:99px;background:var(--solid);box-shadow:var(--raise);border:0}
+:root[data-style="neu"] #nav button{width:2.7rem;height:2.7rem;padding:0;border-radius:50%;justify-content:center;color:var(--ink3)}
+:root[data-style="neu"] #nav button span{display:none}
+:root[data-style="neu"] #nav button.on{color:var(--accent);box-shadow:var(--inset)}
+:root[data-style="neu"] #nav button.on .ic{stroke-width:1.8}
+:root[data-style="neu"] .roundbtn,:root[data-style="neu"] .btn{background:var(--solid);box-shadow:var(--raise-s);border:0}
+:root[data-style="neu"] .btn.solid{background:var(--accent);color:var(--on-accent)}
+:root[data-style="neu"] .plate{background:var(--solid);box-shadow:var(--inset);border-radius:1.7rem;padding:1.3rem .8rem 1.05rem;text-align:center;margin:.7rem 0 .9rem}
+:root[data-style="neu"] .clock{margin:0 0 .55rem;color:var(--ink)}
+:root[data-style="neu"] .date{border:0;padding:0;text-align:center}
+:root[data-style="neu"] .wx .big{width:3.5rem;height:3.5rem;padding:.85rem;border-radius:50%;background:var(--solid);box-shadow:var(--raise-s);stroke-width:1.4}
+:root[data-style="neu"] .fc{background:none;box-shadow:none;padding:0;gap:.7rem}
+:root[data-style="neu"] .fc>div{background:var(--solid);box-shadow:var(--raise-s);border-radius:1.1rem;padding:.75rem 0}
+:root[data-style="neu"] .fc>div .ic{color:var(--ink2)}
+:root[data-style="neu"] .chip{background:var(--solid);border:0;box-shadow:var(--raise-s)}
+:root[data-style="neu"] .chip .ic{color:var(--accent)}
+:root[data-style="neu"] .meet .arrow{width:2.5rem;height:2.5rem;padding:.6rem;border-radius:50%;background:var(--solid);box-shadow:var(--raise-s);color:var(--accent)}
+:root[data-style="neu"] .list>*{border-top:0;background:var(--solid);box-shadow:var(--inset);border-radius:1rem;padding:.65rem .85rem;margin-bottom:.55rem}
+:root[data-style="neu"] .list>*:last-child{margin-bottom:0}
+:root[data-style="neu"] .dot{background:var(--accent)}
+:root[data-style="neu"] .dot.o{background:transparent;border-color:var(--ink3)}
+:root[data-style="neu"] .art{border:0;box-shadow:var(--raise-s)}
+:root[data-style="neu"] .art .ic{color:#fff}
+:root[data-style="neu"] .bar{height:6px;border-radius:6px;background:var(--solid);box-shadow:var(--inset)}
+:root[data-style="neu"] .bar i{background:linear-gradient(90deg,var(--accent),var(--warm));border-radius:6px}
+:root[data-style="neu"] .ctrl .play{border:0;background:var(--solid);box-shadow:var(--raise-s);color:var(--accent)}
+:root[data-style="neu"] .cd{border:0;box-shadow:var(--inset)}
+:root[data-style="neu"] .ring{border-radius:50%;background:var(--solid);box-shadow:var(--raise)}
+:root[data-style="neu"] .ring .bg{stroke:var(--line)}
+:root[data-style="neu"] .ring .fg{stroke:var(--accent);stroke-width:1.2}
+:root[data-style="neu"] .fctl .big{border:0;background:var(--solid);box-shadow:var(--raise-s);color:var(--accent)}
+:root[data-style="neu"] .seg{background:var(--solid);border:0;box-shadow:var(--inset)}
+:root[data-style="neu"] .seg button.on{background:var(--solid);color:var(--accent);box-shadow:var(--raise-s)}
+:root[data-style="neu"] .askform input,:root[data-style="neu"] #modal input{background:var(--solid);border:0;box-shadow:var(--inset)}
+:root[data-style="neu"] .bub{background:var(--solid);border:0;box-shadow:var(--raise-s)}
+:root[data-style="neu"] .bub.me{color:var(--accent)}
+:root[data-style="neu"] .mic{border:0;width:6.2rem;height:6.2rem;background:var(--solid);box-shadow:var(--raise)}
+:root[data-style="neu"] .mic i{background:transparent;color:var(--warm);width:100%;height:100%}
+:root[data-style="neu"] .mic .ic{width:1.9rem;height:1.9rem}
+:root[data-style="neu"] .tg{background:var(--solid);box-shadow:var(--inset)}
+:root[data-style="neu"] .tg::after{background:var(--solid);box-shadow:var(--raise-s)}
+:root[data-style="neu"] .tg.on{background:var(--accent);box-shadow:none}
+:root[data-style="neu"] .tg.on::after{background:#fff}
+:root[data-style="neu"] .pick button{border:0;background:var(--solid);box-shadow:var(--raise-s)}
+:root[data-style="neu"] .pick button.on{background:var(--solid);color:var(--accent);box-shadow:var(--inset)}
+:root[data-style="neu"] .chk{border:0;box-shadow:var(--inset)}
+:root[data-style="neu"] .chk.on{background:var(--accent);box-shadow:none}
+:root[data-style="neu"] #modal .sheet{background:var(--bg);border:0}
+:root[data-style="neu"] #modal input{background:var(--solid);box-shadow:var(--inset);border:0}
+:root[data-style="neu"] .tl li.drag{box-shadow:var(--raise-s);border-radius:1rem}
+@media (orientation:landscape){
+  :root[data-style="neu"] #nav{margin:.9rem 0 .9rem .9rem;border-radius:1.7rem;width:4.1rem;padding:.7rem .3rem;align-items:center;gap:.3rem}
+  :root[data-style="neu"] #nav button{width:2.7rem}
+}
 </style>
 </head>
 <body>
@@ -321,7 +407,7 @@ const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
   style: 'glass', mode: 'auto', seconds: false, big: false, forecast: true, demo: true, speak: true, assist: 'Alfred',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
-  hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}
+  hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
 const save = () => { try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {} };
@@ -389,7 +475,7 @@ function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night ? 'night' : 'day'; el.dataset.style = S.style;
-  const m = $('meta[name=theme-color]'); if (m) m.content = night ? '#170a35' : '#f0d9ec';
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
   document.body.classList.toggle('big', !!S.big);
 }
 
@@ -403,11 +489,43 @@ const DEMO = {
   cds: [['Aniversário Ana', 41], ['Entrega MVP', 9]]
 };
 const demoEvents = () => DEMO.events.map(([o, t, n]) => ({ off: o, t, n }));
+/* ---------- intermediário pessoal (Apps Script): Agenda, Gmail, Notion e voz ---------- */
+let D = (() => { try { return JSON.parse(localStorage.getItem('deskdash.data') || '{}'); } catch (e) { return {}; } })();
+const saveD = () => { try { localStorage.setItem('deskdash.data', JSON.stringify(D)); } catch (e) {} };
+const isConn = () => !!(S.backend && S.backend.url && S.backend.token);
+async function bk(action, extra, cfg) {
+  const b = cfg || S.backend, body = Object.assign({ token: b.token, action }, extra || {});
+  let txt;
+  try {
+    const r = await fetch(b.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+    txt = await r.text();
+  } catch (e) {
+    const q = Object.keys(body).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(typeof body[k] === 'object' ? JSON.stringify(body[k]) : body[k])).join('&');
+    txt = await fetch(b.url + (b.url.includes('?') ? '&' : '?') + q, { redirect: 'follow' }).then(r => r.text());
+  }
+  let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('resposta inválida (confira o endereço /exec)'); }
+  if (!j.ok) throw new Error(j.error || 'erro no intermediário');
+  return j;
+}
+function events() {
+  if (isConn()) return (D.cal || []).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, allDay: e.allDay }; });
+  return S.demo ? demoEvents() : [];
+}
 function nextMeeting() {
+  const ev = events();
+  if (isConn()) return ev.find(e => !e.allDay && e.s >= new Date()) || null;
   if (!S.demo) return null;
   const nowT = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
-  const ev = demoEvents().find(e => e.off > 0 || e.t >= nowT) || demoEvents()[0];
-  return ev;
+  return ev.find(e => e.off > 0 || e.t >= nowT) || ev[0];
+}
+async function refreshAll() {
+  if (!isConn()) return;
+  const jobs = [['calendar', 'cal', r => r.events, { days: 7 }], ['mail', 'mail', r => ({ unread: r.unread, important: r.important, items: r.items }), {}], ['notion', 'tasks', r => r.tasks, {}]];
+  D.err = D.err || {};
+  await Promise.all(jobs.map(async ([act, k, f, x]) => { try { D[k] = f(await bk(act, x)); D.err[k] = null; } catch (e) { D.err[k] = e.message; } }));
+  try { const p = await bk('ping'); D.ping = { notion: p.notion, claude: p.claude, alfred: p.alfred }; } catch (e) {}
+  D.at = Date.now(); saveD();
+  if (typeof render === 'function' && !$('#modal.on') && cur !== 'assist') render(cur);
 }
 
 /* ---------- lembretes e contagens ---------- */
@@ -462,8 +580,9 @@ function summaryText() {
    Cartões
    ===================================================================== */
 let cur = 'home';
-const emptyConnect = nome => `<div class="empty">Conecte ${nome} para ver aqui. A conexão chega na próxima etapa.</div>`;
-const demoTag = () => S.demo ? '<span class="tag">exemplo</span>' : '';
+const emptyConnect = nome => `<div class="empty">Conecte ${nome} em Config > Contas para ver aqui.</div>`;
+const demoTag = () => (S.demo && !isConn()) ? '<span class="tag">exemplo</span>' : '';
+const errMsg = k => D.err && D.err[k] ? `<div class="empty">${esc(D.err[k])}</div>` : '';
 
 const CARDS = {
   music:     { label: 'Música', screen: 'agenda' },
@@ -486,22 +605,35 @@ function cardMusic() {
     <div id="m-msg"></div></div>`;
 }
 function cardAgenda() {
-  const ev = S.demo ? demoEvents() : [];
-  const body = ev.length ? `<div class="list">${ev.map(e => `<div><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : emptyConnect('o Google Agenda');
+  const ev = events().slice(0, 8);
+  const body = ev.length ? `<div class="list">${ev.map(e => `<div><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (isConn() ? (errMsg('cal') || '<div class="empty">Nenhum compromisso nos próximos 7 dias.</div>') : emptyConnect('o Google Agenda'));
   return `<div class="card" data-card="agenda"><span class="eyebrow">Google Agenda · próximos${demoTag()}</span>${body}</div>`;
 }
 function cardMeeting() {
   const m = nextMeeting();
-  return `<div class="card meet" data-card="meeting"><div><span class="eyebrow">Próxima reunião${demoTag()}</span><b>${m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : 'Sem agenda conectada'}</b></div>${ic('arrow', 'arrow')}</div>`;
+  const txt = m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : (isConn() ? 'Sem reuniões à vista' : 'Sem agenda conectada');
+  return `<div class="card meet" data-card="meeting"><div><span class="eyebrow">Próxima reunião${demoTag()}</span><b>${txt}</b></div>${ic('arrow', 'arrow')}</div>`;
 }
+function mailWhen(iso) { const d = new Date(iso), o = daysUntil(d); return o === 0 ? hhmm(d) : o === -1 ? 'ontem' : WD[d.getDay()]; }
 function cardMail() {
-  const body = S.demo ? `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>` : emptyConnect('o Gmail');
-  return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${S.demo ? ' · 7 não lidos · 2 importantes' : ''}${demoTag()}</span>${body}</div>`;
+  let body, head = '';
+  if (isConn()) {
+    const m = D.mail;
+    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map(i => `<div><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
+    else body = errMsg('mail') || '<div class="empty">Carregando…</div>';
+  } else if (S.demo) { head = ' · 7 não lidos · 2 importantes'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
+  else body = emptyConnect('o Gmail');
+  return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${head}${demoTag()}</span>${body}</div>`;
 }
 function cardNotion() {
-  const body = S.demo ? `<div class="list">${DEMO.tasks.map((t, i) => { const done = S.doneTasks[t] === undefined ? i === 0 : S.doneTasks[t];
-    return `<div data-act="chk:${i}" style="cursor:pointer"><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`; }).join('')}</div>` : emptyConnect('o Notion');
-  return `<div class="card" data-card="notion"><span class="eyebrow">Notion · hoje${demoTag()}</span>${body}</div>`;
+  const rowT = (done, t, act) => `<div ${act ? `data-act="${act}" style="cursor:pointer"` : ''}><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`;
+  let body;
+  if (isConn()) {
+    const l = D.tasks;
+    body = l ? (l.length ? `<div class="list">${[...l].sort((x, y) => x.done - y.done).slice(0, 8).map(t => rowT(t.done, t.title, 'ntn:' + t.id)).join('')}</div>` : '<div class="empty">Nenhuma tarefa no banco.</div>') : (errMsg('tasks') || '<div class="empty">Carregando…</div>');
+  } else if (S.demo) body = `<div class="list">${DEMO.tasks.map((t, i) => { const done = S.doneTasks[t] === undefined ? i === 0 : S.doneTasks[t]; return rowT(done, t, 'chk:' + i); }).join('')}</div>`;
+  else body = emptyConnect('o Notion');
+  return `<div class="card" data-card="notion"><span class="eyebrow">Notion · tarefas${demoTag()}</span>${body}</div>`;
 }
 function cardRemind() {
   const l = remList();
@@ -591,8 +723,8 @@ function renderHome() {
   const fc = W && W.days ? W.days.slice(1, 4) : [];
   return `<div class="cols"><div class="L">
       <div class="home-top"><span>${greet} · ${esc(S.name)}</span><span class="city">${ic('pin')}${esc(S.city.name)}</span></div>
-      <div class="clock" id="clk"></div>
-      <div class="date" id="dt"></div>
+      <div class="plate"><div class="clock" id="clk"></div>
+      <div class="date" id="dt"></div></div>
       <p class="summary" id="sum">${esc(summaryText())}</p>
     </div><div class="R stack">
       <div class="wx">${ic(icn, 'big')}<div class="deg">${has ? W.cur.t : '—'}<sup>°</sup></div><div class="side"><b>${esc(label)}</b><span>${today ? `máx ${today.max}° · mín ${today.min}°` : ''}</span></div></div>
@@ -615,20 +747,54 @@ const SCREENS = {
   assist: renderAssist,
   cartoes: renderConfig
 };
+const CH = { Alfred: [], Claude: [], busy: false, partial: '' };
+const hasMic = () => { const n = native(); return !!(n && n.startListening); };
 function renderAssist() {
-  const chat = S.demo ? DEMO.chat.map(([w, t]) => w === 'me' ? `<div class="bub me">${esc(t)}</div>` : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${esc(t)}${S.speak ? `<div class="listen">${ic('play')} Ouvir resposta</div>` : ''}</div>`).join('')
-    : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>O assistente de voz chega na próxima etapa. Aqui você vai falar com o Alfred ou com o Claude.</div>`;
+  const h = CH[S.assist];
+  let chat;
+  if (h.length) chat = h.map(m => m.role === 'user' ? `<div class="bub me">${esc(m.text)}</div>` : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${esc(m.text)}${S.speak && !m.err ? `<div class="listen" data-act="say:${h.indexOf(m)}">${ic('play')} Ouvir resposta</div>` : ''}</div>`).join('');
+  else if (S.demo && !isConn()) chat = DEMO.chat.map(([w, t]) => w === 'me' ? `<div class="bub me">${esc(t)}</div>` : `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${esc(t)}</div>`).join('');
+  else chat = `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${isConn() ? 'Toque no microfone e fale, ou escreva abaixo.' : 'Conecte o intermediário em Config > Contas para falar com o ' + esc(S.assist) + '.'}</div>`;
+  if (CH.busy) chat += `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>Pensando…</div>`;
   return head('Assistente') + `<div class="assist"><div>
     <div class="seg"><button class="${S.assist === 'Alfred' ? 'on' : ''}" data-act="assist:Alfred">Alfred</button><button class="${S.assist === 'Claude' ? 'on' : ''}" data-act="assist:Claude">Claude</button></div>
-    <div class="chat">${chat}</div></div>
-    <div class="micwrap"><button class="mic" id="mic" data-act="mic" aria-label="Falar"><i>${ic('mic')}</i></button><span class="eyebrow">Toque e fale</span></div></div>`;
+    <div class="chat">${chat}</div>
+    <form class="askform" id="askform"><input id="ask-in" placeholder="Escreva sua pergunta" autocomplete="off" enterkeyhint="send"><button class="btn solid" type="submit">Enviar</button></form></div>
+    <div class="micwrap"><button class="mic ${MIC.on ? 'live' : ''}" id="mic" data-act="mic" aria-label="Falar"><i>${ic('mic')}</i></button><span class="eyebrow" id="mic-st">${MIC.on ? 'Ouvindo…' : hasMic() ? 'Toque e fale' : 'Voz só no app Android'}</span></div></div>`;
 }
+const MIC = { on: false };
+function assistPaint() { if (cur !== 'assist') return; render('assist'); const c = $('.screen.on .chat'); if (c) c.scrollTop = c.scrollHeight; }
+function speak(t) {
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+async function askAI(text) {
+  text = (text || '').trim(); if (!text || CH.busy) return;
+  const who = S.assist, h = CH[who]; const past = h.slice(-8);
+  h.push({ role: 'user', text }); CH.busy = true; assistPaint();
+  try {
+    if (!isConn()) throw new Error('conecte o intermediário em Config > Contas');
+    const r = await bk('ask', { who, text, history: past });
+    h.push({ role: 'bot', text: r.reply || '(sem resposta)' }); if (S.speak) speak(r.reply);
+  } catch (e) { h.push({ role: 'bot', text: 'Não consegui: ' + e.message, err: true }); }
+  CH.busy = false; assistPaint();
+}
+window.__speech = (type, text) => {
+  const st = $('#mic-st');
+  if (type === 'ready') { MIC.on = true; }
+  else if (type === 'partial') { if (st) st.textContent = text; }
+  else if (type === 'result') { MIC.on = false; askAI(text); }
+  else if (type === 'error') { MIC.on = false; toast(({ perm: 'Permita o microfone para o app', nomatch: 'Não entendi, tente de novo', timeout: 'Não ouvi nada', busy: 'Microfone ocupado', network: 'Reconhecimento de voz sem rede', none: 'Este aparelho não tem reconhecimento de voz' })[text] || 'Erro de voz: ' + text); }
+  else if (type === 'end') { MIC.on = false; }
+  const m = $('#mic'); if (m) m.classList.toggle('live', MIC.on);
+  if (type !== 'partial' && st) st.textContent = MIC.on ? 'Ouvindo…' : 'Toque e fale';
+};
 function renderConfig() {
   const tg = (act, on) => `<button class="tg ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${!!on}"></button>`;
   const row = (l, r) => `<div class="it"><span>${l}</span><span class="sp"></span>${r}</div>`;
   const pick = (key, val, opts) => `<div class="pick">${opts.map(([v, l, dis]) => `<button class="${val === v ? 'on' : ''}" ${dis ? 'disabled' : `data-act="pick:${key}:${v}"`}>${l}</button>`).join('')}</div>`;
   let media = 'Só no app Android';
   const nat = native(); if (nat) { let m = {}; try { m = JSON.parse(nat.getMedia()); } catch (e) {} media = m.access ? '<span class="val">Ligado</span>' : '<button class="btn" data-act="media:access">Ligar</button>'; }
+  const st = ok => ok ? '<span class="val">Configurado</span>' : '<span class="val">Falta no script</span>';
   const build = ($('meta[name=deskdash-build]') || {}).content || 'dev';
   return head('Cartões', 'Arraste · ative · oculte') + `<div class="cols"><div>
     <div class="card"><ul class="tl" id="order">${S.order.filter(id => CARDS[id]).map(id => `<li data-id="${id}"><span class="grip">${ic('grip')}</span><span>${CARDS[id].label}</span><span class="sp"></span>${tg('card:' + id, visible(id))}</li>`).join('')}</ul></div>
@@ -638,11 +804,11 @@ function renderConfig() {
     <div class="card"><div class="tl">${row('Resposta falada', tg('set:speak', S.speak))}</div></div>
   </div><div>
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo', 1]]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
+    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
     <div class="sec"><span class="eyebrow">Geral</span></div>
     <div class="card"><div class="tl">${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     <div class="sec"><span class="eyebrow">Contas</span></div>
-    <div class="card"><div class="tl">${row('Google (Agenda e Gmail)', '<span class="val">Em breve</span>')}${row('Notion', '<span class="val">Em breve</span>')}${row('Alfred', '<span class="val">Em breve</span>')}${row('Claude', '<span class="val">Em breve</span>')}${row('Leitura de música', media)}</div></div>
+    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}</div></div>
     <div class="sec"><span class="eyebrow">Versão</span></div>
     <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}</div></div>
   </div></div>`;
@@ -697,6 +863,19 @@ function modalCountdown() {
 }
 function modalName() { openModal(`<h3>Seu nome</h3><input id="f-name" value="${esc(S.name)}"><div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="name:save">Salvar</button></div>`); }
 function modalCity() { openModal(`<h3>Cidade</h3><input id="f-city" placeholder="Digite e busque"><div class="acts"><button class="btn solid" data-act="city:search">Buscar</button></div><div class="res" id="f-res"></div>`); }
+function modalBackend() {
+  const on = isConn();
+  openModal(`<h3>Intermediário pessoal</h3><input id="f-url" placeholder="Endereço do app da web (termina em /exec)" value="${esc(S.backend.url)}" autocapitalize="off" autocomplete="off"><input id="f-tok" placeholder="Token" type="password" value="${esc(S.backend.token)}" autocapitalize="off" autocomplete="off"><div class="empty" id="f-msg">Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.</div>
+    <div class="acts">${on ? '<button class="btn" data-act="bk:off">Desconectar</button><button class="btn" data-act="bk:sync">Atualizar agora</button>' : '<button class="btn" data-act="modal:close">Cancelar</button>'}<button class="btn solid" data-act="bk:save">Testar e salvar</button></div>`);
+}
+async function backendSave() {
+  const url = $('#f-url').value.trim(), token = $('#f-tok').value.trim(), msg = $('#f-msg');
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { msg.textContent = 'O endereço deve começar com https://script.google.com/…'; return; }
+  if (!token) { msg.textContent = 'Informe o token.'; return; }
+  msg.textContent = 'Testando…';
+  try { await bk('ping', {}, { url, token }); } catch (e) { msg.textContent = 'Não conectou: ' + e.message; return; }
+  S.backend = { url, token }; save(); closeModal(); toast('Conectado'); render('cartoes'); refreshAll();
+}
 async function citySearch() {
   const q = $('#f-city').value.trim(); if (!q) return;
   const box = $('#f-res'); box.innerHTML = '<div class="empty">Buscando…</div>';
@@ -743,10 +922,20 @@ document.addEventListener('click', e => {
     else if (b === 'pick') { const r = $('#f-res')._r[+c]; S.city = { name: r.name, lat: r.latitude, lon: r.longitude }; W = null; save(); closeModal(); fetchWeather(); render('cartoes'); }
   }
   else if (a === 'assist') { S.assist = b; save(); render('assist'); }
-  else if (a === 'mic') { const m = $('#mic'); m.classList.add('live'); setTimeout(() => m.classList.remove('live'), 1800); toast('A voz chega na próxima etapa'); }
+  else if (a === 'mic') { const n = native(); if (hasMic()) { if (MIC.on) { try { n.stopListening(); } catch (x) {} } else { try { n.startListening(); } catch (x) { toast('Voz indisponível'); } } } else { const i = $('#ask-in'); if (i) i.focus(); toast('Voz só no app Android; escreva abaixo'); } }
+  else if (a === 'say') { const m = CH[S.assist][+b]; if (m) speak(m.text); }
+  else if (a === 'ntn') { const t = (D.tasks || []).find(x => x.id === arg); if (t) { if (t.kind !== 'checkbox') return toast('Só tarefas com caixa de seleção'); t.done = !t.done; saveD(); render('tarefas'); bk('notion_toggle', { id: t.id, prop: t.prop, value: t.done }).catch(err => { t.done = !t.done; saveD(); render('tarefas'); toast('Falhou: ' + err.message); }); } }
+  else if (a === 'bk') {
+    if (b === 'open') modalBackend();
+    else if (b === 'save') backendSave();
+    else if (b === 'off') { S.backend = { url: '', token: '' }; D = {}; saveD(); save(); closeModal(); render('cartoes'); toast('Desconectado'); }
+    else if (b === 'sync') { closeModal(); toast('Atualizando…'); refreshAll().then(() => toast('Atualizado')); }
+  }
   else if (a === 'update') checkUpdate(true);
   else if (a === 'modal') closeModal();
 });
+
+document.addEventListener('submit', e => { if (e.target.id === 'askform') { e.preventDefault(); const i = $('#ask-in'); const t = i.value; i.value = ''; askAI(t); } });
 
 /* ---------- relógio, atualização e arranque ---------- */
 function tick() {
@@ -774,6 +963,7 @@ setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (
 setInterval(() => { if (cur === 'agenda') updateMusic(); }, 1000);
 setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
+refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);
 setTimeout(() => { try { localStorage.setItem('deskdash.remote.tries', '0'); } catch (e) {} }, 10000);
 setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 6 * 3600 * 1000);
 </script>

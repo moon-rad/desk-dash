@@ -550,6 +550,11 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .chk.on{background:var(--solid);box-shadow:var(--inset);color:var(--accent)}
 :root[data-style="neu"] .btn:active,:root[data-style="neu"] .roundbtn:active,:root[data-style="neu"] .pick button:active,:root[data-style="neu"] .seg button:active,:root[data-style="neu"] .ctrl button:active,:root[data-style="neu"] .fctl button:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .evrow.sel{background:none;box-shadow:var(--inset);border-radius:1rem}
+:root[data-style="neu"] .list>.task{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .list>.task.done{box-shadow:var(--inset)}
+:root[data-style="neu"] .list>.task:active{box-shadow:var(--inset)}
+:root[data-style="neu"] .task .chk,:root[data-style="neu"] .task .chk.on{background:none;box-shadow:none;border:1.5px solid var(--ink3)}
+:root[data-style="neu"] .task .chk.on{border-color:var(--accent);color:var(--accent)}
 /* 8 bits: barra de progresso em degradê, lista e clima alinhados */
 :root[data-style="px"] .bar{margin:.9rem 4px .8rem;position:relative}
 :root[data-style="px"] .bar i{width:100%!important;background:linear-gradient(90deg,#ff5d8f,#ff8a3d 55%,#ffd36b);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);clip-path:inset(0 calc(100% - var(--pct,0%)) 0 0);box-shadow:none}
@@ -915,7 +920,7 @@ function cardMail() {
   return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${head}${demoTag()}</span>${body}</div>`;
 }
 function cardNotion() {
-  const rowT = (done, t, act) => `<div ${act ? `data-act="${act}" style="cursor:pointer"` : ''}><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`;
+  const rowT = (done, t, act) => `<div class="task ${done ? 'done' : ''}" ${act ? `data-act="${act}" style="cursor:pointer"` : ''}><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`;
   let body;
   if (isConn()) {
     const l = D.tasks;
@@ -1096,7 +1101,7 @@ function renderHome() {
 const SCREENS = {
   home: renderHome,
   agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}${SEL !== null ? cardEvent() : ''}</div>`,
-  tarefas: () => head('Caixa e tarefas') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  tarefas: () => head('Inbox & Tasks') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   calc: () => head('Calculadora') + calcHtml(),
   foco: () => head('Foco') + (cardsFor('foco').length ? cardTimer() : noCards),

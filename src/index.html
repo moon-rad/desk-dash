@@ -636,14 +636,20 @@ input{user-select:text;-webkit-user-select:text}
 .mcard .bar{transition:height var(--ae),margin var(--ae)}
 .mcard .ctrl{transition:margin var(--ae),gap var(--ae)}
 .mcard .ctrl .play{transition:width var(--ae),height var(--ae)}
-.mcard.open{margin-top:max(0px,calc(var(--gap) - var(--pmb,0px)));padding-top:1.35rem;padding-bottom:1.5rem}
-.mcard.open .art{width:5.6rem;height:5.6rem}
-.mcard.open .music{gap:1rem}
-.mcard.open .music .meta b{font-size:1.15rem}
-.mcard.open .bar{height:5px;margin-top:1.5rem}
-.mcard.open .ctrl{margin-top:1.3rem;gap:2.2rem}
+@media (orientation:portrait){.mcard{display:flex;flex-direction:column}}
+.mcard.open{margin-top:0;row-gap:.95rem;padding-top:1.2rem;padding-bottom:1.4rem;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;text-align:center}
+.mcard.open .eyebrow{width:100%;justify-content:center;gap:.6rem}
+.mcard.open .music{flex:none;flex-direction:column;align-items:center;gap:.8rem;width:100%}
+.mcard.open .music .meta{width:100%;text-align:center}
+.mcard.open .art{width:9rem;height:9rem}
+.mcard.open .music .meta b{font-size:1.2rem}
+.mcard.open .bar{width:100%;height:5px;margin:0}
+.mcard.open .ctrl{margin-top:.2rem;gap:2.4rem}
 .mcard.open .ctrl .play{width:3.7rem;height:3.7rem}
-@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;align-content:space-evenly;padding-top:.7rem;padding-bottom:.7rem;row-gap:.35rem}.mcard.open .music{flex:0 0 100%;min-width:0}.mcard.open .ctrl{width:100%;justify-content:center;margin-top:0;gap:2.4rem}.mcard.open .bar{margin:0}.mcard.open .art{width:3.9rem;height:3.9rem}.mcard.open .ctrl .play{width:2.9rem;height:2.9rem}.summary.gone{margin-bottom:max(0px,calc(var(--gap) - var(--pmb,0px)))}}
+@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;padding:.8rem .9rem}.mcard.open .art{width:6rem;height:6rem}.mcard.open .ctrl .play{width:3rem;height:3rem}.mcard.open .music .meta b{font-size:1.05rem}}
+.L.mo .home-top,.L.mo .plate{display:none}
+.date{transition:border-color .4s ease}
+.plate.open .date{border-bottom-color:transparent}
 /* relógio expansível (duplo toque): o player some e o relógio cresce */
 .mcard.cc,.summary.cc{display:none!important}
 .plate .clock{transform-origin:50% 50%;will-change:transform}
@@ -1080,7 +1086,7 @@ function clockOpen() {
   const coll = { height: '0px', opacity: '0', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px', overflow: 'hidden' };
   CLOCK_OPEN = open;
   if (open) {
-    if (MUSIC_OPEN) { MUSIC_OPEN = false; mc.classList.remove('open'); mc.style.height = ''; if (sm) { sm.classList.remove('gone'); sm.style.height = ''; } }
+    if (MUSIC_OPEN) { MUSIC_OPEN = false; mc.classList.remove('open'); mc.style.height = ''; if (sm) { sm.classList.remove('gone'); sm.style.height = ''; } pl.parentNode.classList.remove('mo'); }
     const out = e => { const c = getComputedStyle(e); return e.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
     const outer = out(mc) + (sm ? out(sm) : 0), h0 = pl.offsetHeight;
     CLOCK_H = h0 + outer; CLOCK_Y = outer / 2;
@@ -1107,22 +1113,36 @@ function clockOpen() {
   }
 }
 function musicOpen() {
-  const c = $('.mcard'), sm = $('#s-home .summary'); if (!c || !sm) return;
+  const c = $('.mcard'), sm = $('#s-home .summary'), L = c && c.parentNode; if (!c || !sm || CLOCK_OPEN) return;
+  const els = [$('#s-home .home-top'), $('#s-home .plate')].filter(Boolean);
   const open = !MUSIC_OPEN; MUSIC_OPEN = open;
-  const pl = $('#s-home .plate'); if (pl) document.documentElement.style.setProperty('--pmb', getComputedStyle(pl).marginBottom);
+  const dim = e => { const k = getComputedStyle(e); return { h: e.offsetHeight, mt: k.marginTop, mb: k.marginBottom, pt: k.paddingTop, pb: k.paddingBottom }; };
+  const coll = { height: '0px', opacity: '0', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', overflow: 'hidden' };
+  const T = ['height', 'opacity', 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom'].map(k => k + ' ' + AE).join(',');
+  let D = open ? els.map(dim) : null;
   const h0 = c.offsetHeight, s0 = sm.offsetHeight;
   // mede o estado final sem transições
   c.classList.add('nt'); sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = open ? '0px' : 'auto';
-  c.classList.toggle('open', open); sm.classList.toggle('gone', open);
+  L.classList.toggle('mo', open); c.classList.toggle('open', open); sm.classList.toggle('gone', open);
+  if (!open) D = els.map(dim);
   const h1 = c.offsetHeight, s1 = open ? 0 : sm.offsetHeight;
-  // volta ao inicial, liga as transições e vai para o final
-  c.classList.toggle('open', !open); sm.classList.toggle('gone', !open);
-  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px'; void c.offsetWidth;
+  // volta ao inicial
+  L.classList.toggle('mo', !open); c.classList.toggle('open', !open); sm.classList.toggle('gone', !open);
+  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px';
+  if (open) els.forEach((e, k) => { e.style.height = D[k].h + 'px'; e.style.overflow = 'hidden'; });
+  else { L.classList.remove('mo'); els.forEach(e => Object.assign(e.style, coll)); }
+  void c.offsetWidth;
   c.classList.remove('nt'); sm.style.transition = ''; c.style.transition = ''; if (!open) c.style.overflow = 'hidden';
+  els.forEach(e => { e.style.transition = T; });
   void c.offsetWidth;
   c.classList.toggle('open', open); sm.classList.toggle('gone', open);
   c.style.height = h1 + 'px'; sm.style.height = s1 + 'px';
-  setTimeout(() => { c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = ''; }, 650);
+  els.forEach((e, k) => { if (open) Object.assign(e.style, coll); else Object.assign(e.style, { height: D[k].h + 'px', opacity: '1', marginTop: D[k].mt, marginBottom: D[k].mb, paddingTop: D[k].pb === undefined ? '' : D[k].pt, paddingBottom: D[k].pb }); });
+  setTimeout(() => {
+    c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = '';
+    els.forEach(e => e.removeAttribute('style'));
+    if (open) L.classList.add('mo');
+  }, 650);
 }
 const fullDay = d => dateLine(d);
 function cardEvent() {
@@ -1390,7 +1410,7 @@ function renderHome() {
   const icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : icon;
   const mo = moonInfo(), sun = W ? { rise: W.rise, set: W.set } : (() => { const s = sunTimes(d, S.city.lat, S.city.lon); return { rise: hhmm(s.rise), set: hhmm(s.set) }; })();
   const fc = W && W.days ? W.days.slice(1, 4) : [];
-  return `<div class="cols"><div class="L">
+  return `<div class="cols"><div class="L ${MUSIC_OPEN ? 'mo' : ''}">
       <div class="home-top"><span>${greet} · ${esc(S.name)}</span><span class="city">${ic('pin')}${esc(S.city.name)}</span></div>
       <div class="plate ${CLOCK_OPEN ? 'open' : ''}"><div class="clock" id="clk"></div>
       <div class="date" id="dt"></div></div>

@@ -45,6 +45,19 @@ html{font-size:min(calc(100vw/24),22px)}
   color-scheme:dark;
 }
 
+/* estilo: rádio-relógio (preto total, LED vermelho) */
+:root[data-style="rr"]{
+  --bg:#000; --bg-solid:#000;
+  --ink:#ff3b2a; --ink2:rgba(255,59,42,.68); --ink3:rgba(255,59,42,.44);
+  --card:#050000; --card-line:rgba(255,59,42,.34); --card-shadow:none;
+  --line:rgba(255,59,42,.26);
+  --accent:#ff3b2a; --on-accent:#000; --accent-soft:rgba(255,59,42,.14);
+  --warm:#ff6a3a; --good:#ff3b2a;
+  --nav:rgba(0,0,0,.9); --nav-line:rgba(255,59,42,.3);
+  --tog-off:rgba(255,59,42,.25); --tog-on:#ff3b2a; --art:linear-gradient(135deg,#240604,#3d0a06);
+  --solid:#140301; --raise:none; --raise-s:none; --inset:none;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:300;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 body{background:var(--bg) fixed}
@@ -754,11 +767,39 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="px"][data-mode="day"] .ring .cr .bd,:root[data-style="px"][data-mode="day"] .ring .cr .mc{fill:#0e9f87}
 :root[data-style="px"] .ring .bg{stroke-dasharray:.8 1.6;stroke-width:.5}
 /* trilho do tempo já passado: mais escuro que o fundo, dá sensação de profundidade */
-:root[data-style="glass"][data-mode="night"] .ring .bg{stroke:rgba(0,0,0,.42);stroke-width:1.1}
-:root[data-style="glass"][data-mode="day"] .ring .bg{stroke:rgba(70,35,10,.2);stroke-width:1.1}
-:root[data-style="neu"] .ring .bg{stroke-width:2.4;filter:drop-shadow(0 .6px .4px var(--hl,rgba(255,255,255,.1)))}
+:root[data-style="glass"][data-mode="night"] .ring .bg{stroke:rgba(0,0,0,.42);stroke-width:.55}
+:root[data-style="glass"][data-mode="day"] .ring .bg{stroke:rgba(70,35,10,.2);stroke-width:.55}
+:root[data-style="neu"] .ring .bg{stroke-width:.9;filter:drop-shadow(0 .6px .4px var(--hl,rgba(255,255,255,.1)))}
 :root[data-style="neu"][data-mode="night"] .ring .bg{stroke:rgba(4,5,14,.62);--hl:rgba(255,255,255,.09)}
 :root[data-style="neu"][data-mode="day"] .ring .bg{stroke:rgba(50,50,110,.24);--hl:rgba(255,255,255,.9)}
+/* rádio-relógio */
+:root[data-style="rr"] .rr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1rem}
+.rr-ind{display:flex;gap:1.4rem;align-self:center;font:500 .7rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;color:rgba(255,59,42,.16)}
+.rr-ind .on{color:#ff3b2a;text-shadow:0 0 8px rgba(255,59,42,.8)}
+.rr-t{display:flex;flex-direction:column;align-items:center;gap:.4rem;transform:skewX(-5deg)}
+.rr-h,.rr-m{width:min(78vw,40vh);}
+.d7{width:100%;height:auto;overflow:visible}
+.d7 .off{fill:rgba(255,40,24,.07)}
+.d7 .on{fill:#ff2a18;filter:drop-shadow(0 0 3px rgba(255,42,24,.95)) drop-shadow(0 0 12px rgba(255,42,24,.55))}
+.rr-c{display:flex;gap:.9rem;opacity:.0;transition:opacity .08s}
+.rr-c i{width:.9rem;height:.9rem;background:#ff2a18;box-shadow:0 0 6px #ff2a18,0 0 16px rgba(255,42,24,.6)}
+.rr-c.on{opacity:1}
+.rr-date{font:500 .62rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,59,42,.5)}
+@media (orientation:landscape){
+  :root[data-style="rr"] .rr{flex-direction:row;flex-wrap:wrap;gap:1rem 1.2rem}
+  .rr-ind{flex-direction:column;gap:.6rem;align-self:flex-start;margin-top:2.2rem;order:0}
+  .rr-t{flex-direction:row;align-items:center;gap:1.4rem;order:1}
+  .rr-h,.rr-m{width:min(30vw,58vh)}
+  .rr-c{flex-direction:column;gap:1.3rem}
+  .rr-date{order:2;width:100%;text-align:center}
+}
+/* tela inicial do rádio: sem menus até tocar */
+body[data-scr="home"] #nav,body[data-scr="home"] .rail{transition:opacity .4s ease}
+:root[data-style="rr"] body[data-scr="home"]:not(.navshow) #nav{opacity:0;pointer-events:none}
+.rr-np{font:500 .6rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,59,42,.38);max-width:min(86vw,36rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:.8rem}
+@media (orientation:landscape){.rr-np{order:3;width:100%;text-align:center}}
+:root:not([data-style="px"]) .ctrl button{border-radius:50%;outline:0}
+:root:not([data-style="px"]) .ctrl button:active,:root:not([data-style="px"]) .ctrl button:focus{border-radius:50%}
 </style>
 </head>
 <body>
@@ -920,8 +961,8 @@ function isNightNow() {
 function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
-  el.dataset.mode = night ? 'night' : 'day'; el.dataset.style = S.style;
-  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
+  el.dataset.mode = night || S.style === 'rr' ? 'night' : 'day'; el.dataset.style = S.style;
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
   document.body.classList.toggle('big', !!S.big);
 }
 
@@ -1069,9 +1110,9 @@ let SEL = null, MUSIC_OPEN = false;
 let LAST_TAP = 0, LAST_EL = null, CLOCK_OPEN = false;
 addEventListener('pointerup', e => {
   const t = e.target; if (!t.closest || t.closest('button,[data-act],a,input')) return;
-  const el = t.closest('.mcard') || t.closest('.plate') || t.closest('#tm-time'); if (!el) return;
+  const el = t.closest('.mcard') || t.closest('.plate') || t.closest('.rr') || t.closest('#tm-time'); if (!el) return;
   const now = Date.now();
-  if (now - LAST_TAP < 350 && LAST_EL === el) { LAST_TAP = 0; LAST_EL = null; if (el.id === 'tm-time') { if (TM.mode === 'timer' && !TM.run) modalTimer(); } else el.classList.contains('plate') ? clockOpen() : musicOpen(); }
+  if (now - LAST_TAP < 350 && LAST_EL === el) { LAST_TAP = 0; LAST_EL = null; if (el.id === 'tm-time') { if (TM.mode === 'timer' && !TM.run) modalTimer(); } else if (el.classList.contains('plate') || el.classList.contains('rr')) radioToggle(); else musicOpen(); }
   else { LAST_TAP = now; LAST_EL = el; }
 });
 const AE = '.6s cubic-bezier(.22,1,.36,1)';
@@ -1403,7 +1444,38 @@ const head = (title, eyebrow) => `<div class="head"><div>${eyebrow ? `<span clas
 const RENDER_CARD = { music: cardMusic, agenda: cardAgenda, meeting: cardMeeting, mail: cardMail, notion: cardNotion, remind: cardRemind, countdown: cardCountdown, timer: cardTimer };
 const noCards = '<div class="empty">Todos os cartões desta tela estão ocultos. Ative-os na configuração.</div>';
 
+/* ---------- rádio-relógio: dígitos de 7 segmentos em LED vermelho ---------- */
+const SEG7 = (() => {
+  const T = 9, hz = (cx, cy, L) => `${cx - L / 2},${cy} ${cx - L / 2 + T / 2},${cy - T / 2} ${cx + L / 2 - T / 2},${cy - T / 2} ${cx + L / 2},${cy} ${cx + L / 2 - T / 2},${cy + T / 2} ${cx - L / 2 + T / 2},${cy + T / 2}`;
+  const vt = (cx, cy, L) => `${cx},${cy - L / 2} ${cx + T / 2},${cy - L / 2 + T / 2} ${cx + T / 2},${cy + L / 2 - T / 2} ${cx},${cy + L / 2} ${cx - T / 2},${cy + L / 2 - T / 2} ${cx - T / 2},${cy - L / 2 + T / 2}`;
+  return { a: hz(26, 4.5, 41), g: hz(26, 48, 41), d: hz(26, 91.5, 41), f: vt(4.5, 26, 41), b: vt(47.5, 26, 41), e: vt(4.5, 70, 41), c: vt(47.5, 70, 41) };
+})();
+const SEGMAP = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', ' ': '' };
+const digit7 = (ch, x) => `<g transform="translate(${x} 0)">${Object.keys(SEG7).map(k => `<polygon class="${SEGMAP[ch].includes(k) ? 'on' : 'off'}" points="${SEG7[k]}"/>`).join('')}</g>`;
+const pair7 = (txt, colon) => `<svg viewBox="-4 -4 125 104" class="d7">${digit7(txt[0], 0)}${digit7(txt[1], 64)}</svg>`;
+function radioToggle() {
+  if (S.style === 'rr') S.style = S.prevStyle && S.prevStyle !== 'rr' ? S.prevStyle : 'glass'; else { S.prevStyle = S.style; S.style = 'rr'; }
+  save(); applyMode(); render('home');
+  const sc = $('#screens'); if (sc && sc.animate) sc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
+}
+function rrHome() {
+  return `<div class="rr" id="rr"><div class="rr-ind"><span id="rr-am">AM</span><span id="rr-pm">PM</span></div><div class="rr-t" id="rr-t"></div><div class="rr-date" id="rr-dt"></div><div class="rr-np" id="rr-np"></div></div>`;
+}
+function rrPaint(d) {
+  const t = $('#rr-t'); if (!t) return;
+  const h24 = d.getHours(), h12 = h24 % 12 || 12, hh = (h12 < 10 ? ' ' : '') + h12, mm = pad(d.getMinutes()), on = d.getSeconds() % 2 === 0;
+  const html = `<div class="rr-h">${pair7(hh)}</div><div class="rr-c ${on ? 'on' : ''}"><i></i><i></i></div><div class="rr-m">${pair7(mm)}</div>`;
+  if (t.dataset.k !== hh + mm + (on ? 1 : 0)) { t.dataset.k = hh + mm + (on ? 1 : 0); t.innerHTML = html; }
+  $('#rr-am').classList.toggle('on', h24 < 12); $('#rr-pm').classList.toggle('on', h24 >= 12);
+  const dt = $('#rr-dt'); if (dt) dt.textContent = dateLine(d);
+  const np = $('#rr-np'); if (np) {
+    let txt = ''; const nat = native();
+    if (nat) { try { const m = JSON.parse(nat.getMedia()); if (m.access && m.active && m.playing !== false && m.title) txt = '♪ ' + m.title + (m.artist ? ' — ' + m.artist : ''); } catch (e) {} }
+    if (np.textContent !== txt) np.textContent = txt;
+  }
+}
 function renderHome() {
+  if (S.style === 'rr') return rrHome();
   const d = new Date(), h = d.getHours(), greet = tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
   const has = W && W.cur, today = W && W.days && W.days[0];
   const [label, , icon] = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'];
@@ -1507,7 +1579,7 @@ function renderConfig() {
     <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}</div></div>
   </div><div>
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
+    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
     <div class="sec"><span class="eyebrow">Geral</span></div>
     <div class="card"><div class="tl">${row('Idioma', pick('lang', S.lang, [['pt', 'PT'], ['es', 'ES'], ['en', 'US']]))}${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     <div class="sec"><span class="eyebrow">Contas</span></div>
@@ -1554,7 +1626,7 @@ function fitScreen(id) {
 function render(id) {
   const el = $('#s-' + id); if (!el) return;
   const top = el.scrollTop; el.innerHTML = SCREENS[id]();
-  el.scrollTop = top;
+  el.scrollTop = top; document.body.dataset.scr = id;
   if (id === 'home' && CLOCK_OPEN) clockRestore();
   tick(); fitScreen(id);
   if (id === 'cartoes') bindDrag();
@@ -1686,6 +1758,7 @@ function tick() {
   const d = new Date(), c = $('#clk');
   if (c) c.innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + (S.seconds ? `<small>:${pad(d.getSeconds())}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
+  rrPaint(d);
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
@@ -1729,6 +1802,7 @@ setInterval(checkAlerts, 20000); setTimeout(checkAlerts, 3000);
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
 function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = Math.min(Math.min(w, h) / 24, 22) + 'px'; }
 addEventListener('input', e => { if (e.target.id !== 'f-tmin') return; const v = +e.target.value, o = $('#tp-v'); if (o) o.textContent = v; e.target.style.setProperty('--p', ((v - 1) / 59 * 100) + '%'); $$('.tchips button').forEach(b => b.classList.toggle('on', +b.textContent === v)); });
+let NAVT; addEventListener('pointerdown', () => { if (S.style !== 'rr' || cur !== 'home') return; document.body.classList.add('navshow'); clearTimeout(NAVT); NAVT = setTimeout(() => document.body.classList.remove('navshow'), 5000); }, true);
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { CLOCK_OPEN = false; const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
 /* ---------- idiomas: PT (padrão), ES e US ---------- */
 const DICT = [

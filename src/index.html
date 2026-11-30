@@ -601,6 +601,10 @@ input{user-select:text;-webkit-user-select:text}
   #s-home .R .wx{margin-top:1.16rem}
   #s-home .L .mcard,#s-home .R .meet{margin:auto 0 0;height:6rem;flex:none;box-sizing:border-box}
 }
+.fc>div{gap:.2rem}
+.fc .fr{display:flex;align-items:center;justify-content:center;gap:.35rem}
+:root[data-style="neu"] .fc>div{padding:.5rem 0}
+:root[data-style="px"] .fc{padding:.3rem .2rem}
 </style>
 </head>
 <body>
@@ -1107,7 +1111,7 @@ function renderHome() {
       ${visible('music') ? cardMusic() : ''}
     </div><div class="R stack">
       <div class="wx">${ic(icn, 'big')}<div class="deg">${has ? W.cur.t : '—'}<sup>°</sup></div><div class="side"><b>${esc(label)}</b><span>${today ? `máx ${today.max}° · mín ${today.min}°` : ''}</span></div></div>
-      ${S.forecast && fc.length ? `<div class="card fc">${fc.map(f => { const dd = parseYmd(f.date); return `<div><span class="eyebrow">${WD[dd.getDay()]}</span>${ic(WMO(f.code)[2])}<b style="font-weight:400">${f.max}°</b><small>${f.min}°</small></div>`; }).join('')}</div>` : ''}
+      ${S.forecast && fc.length ? `<div class="card fc">${fc.map(f => { const dd = parseYmd(f.date); return `<div><span class="eyebrow">${WD[dd.getDay()]}</span><span class="fr">${ic(WMO(f.code)[2])}<b style="font-weight:400">${f.max}°</b><small>${f.min}°</small></span></div>`; }).join('')}</div>` : ''}
       <div class="chips">
         <div class="chip">${ic('moon')}<b>${mo.name}</b><span>Lua ${mo.illum}%</span></div>
         <div class="chip">${ic('sunrise')}<b>${sun.rise}</b><span>Nascer</span></div>
@@ -1228,7 +1232,7 @@ function renderNav() {
 function fitScreen(id) {
   const el = $('#s-' + id); if (!el || id === 'cartoes' || !el.classList.contains('on')) return;
   const over = () => el.scrollHeight > el.clientHeight + 1;
-  const hide = ['.fc', '.mcard .bar', '.chips', '.today', '.mcard .eyebrow', '.wx .side span'];
+  const hide = ['.mcard .bar', '.chips', '.today', '.mcard .eyebrow', '.wx .side span', '.fc'];
   let g = 60;
   while (over() && g--) {
     const ls = $$('.list', el).filter(l => l.children.length > 1).sort((a, b) => b.children.length - a.children.length);

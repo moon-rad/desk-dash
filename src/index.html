@@ -595,7 +595,9 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="px"] .evd .evl span{font-family:var(--pxf);font-size:.45rem;color:var(--ink3);align-self:center}
 :root[data-style="px"] .evd .evt{font-family:var(--pxf);font-weight:400;font-size:.8rem;line-height:1.6}
 @media (orientation:landscape){
-  #s-home>.cols{align-items:stretch}
+  .screen:not(#s-cartoes)>.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  .screen:not(#s-cartoes)>.cols>.card{display:flex;flex-direction:column}
+  .screen:not(#s-cartoes)>.cols>.card .add{margin-top:auto}
   #s-home .cols>.L,#s-home .cols>.R{display:flex;flex-direction:column;min-height:0}
   #s-home .L .plate{margin:.4rem 0 .5rem}
   #s-home .R .wx{margin-top:1.16rem}
@@ -605,6 +607,20 @@ input{user-select:text;-webkit-user-select:text}
 .fc .fr{display:flex;align-items:center;justify-content:center;gap:.35rem}
 :root[data-style="neu"] .fc>div{padding:.5rem 0}
 :root[data-style="px"] .fc{padding:.3rem .2rem}
+/* seleção orgânica do modo (Foco) */
+.seg.ps{position:relative;overflow:hidden}
+.seg.ps .pill{position:absolute;top:.28rem;bottom:.28rem;left:.28rem;width:calc((100% - .56rem) / var(--n,3));border-radius:var(--r-pill);background:var(--accent);transform:translateX(calc(var(--i,0) * 100%));transition:transform .6s cubic-bezier(.34,1.3,.5,1);pointer-events:none}
+.seg.ps button{position:relative;z-index:1;transition:color .35s ease}
+.seg.ps button.on{background:none!important;box-shadow:none!important}
+.pill.jelly{animation:jelly .65s cubic-bezier(.3,1.4,.5,1)}
+@keyframes jelly{0%{scale:1 1}30%{scale:1.16 .86}60%{scale:.95 1.07}100%{scale:1 1}}
+#tm-time.swap{animation:tswap .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tswap{0%{opacity:.2;transform:scale(.88)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+:root[data-style="glass"][data-mode="day"] .seg.ps .pill{background:var(--tog-on)}
+:root[data-style="neu"] .seg.ps .pill{background:var(--solid);box-shadow:var(--raise-s)}
+:root[data-style="px"] .seg.ps .pill{display:none}
+:root[data-style="px"] .seg.ps button.on{background:var(--accent)!important}
+:root[data-style="px"] .seg.ps button.jelly{animation:jelly .5s steps(5,end)}
 </style>
 </head>
 <body>
@@ -1033,6 +1049,19 @@ const TM = { mode: 'pomodoro', total: 1500, left: 1500, run: false, end: 0, mode
 const fmt = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
 const cyclesToday = () => S.cycles[ymd(new Date())] || (S.demo && !Object.keys(S.cycles).length ? 3 : 0);
 function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .28, .56].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, a.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t + .22); o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .25); }); } catch (e) {} }
+function segAnim(oi, ni, of) {
+  const sg = $('#s-foco .seg'), fg = $('#tm-fg'), tt = $('#tm-time'); if (!sg) return;
+  const bt = $$('button', sg), pill = $('.pill', sg), C = 2 * Math.PI * 46;
+  bt.forEach((x, i) => x.classList.toggle('on', i === oi)); sg.style.setProperty('--i', oi);
+  if (fg) { fg.style.transition = 'none'; fg.style.strokeDashoffset = String(C * (1 - of)); }
+  void sg.offsetWidth;
+  requestAnimationFrame(() => {
+    sg.style.setProperty('--i', ni); bt.forEach((x, i) => x.classList.toggle('on', i === ni));
+    [pill, bt[ni]].forEach(x => { if (!x) return; x.classList.remove('jelly'); void x.offsetWidth; x.classList.add('jelly'); });
+    if (fg) { fg.style.transition = 'stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)'; fg.style.strokeDashoffset = String(C * (1 - TM.left / TM.total)); }
+    if (tt) { tt.classList.remove('swap'); void tt.offsetWidth; tt.classList.add('swap'); }
+  });
+}
 function tmSet(mode) { TM.mode = mode; TM.total = TM.left = TM.modes[mode]; TM.run = false; }
 function tmDone() {
   TM.run = false; beep();
@@ -1059,7 +1088,7 @@ function cardTimer() {
       <div class="mid"><b id="tm-time">${fmt(TM.left)}</b><span class="eyebrow">${lab}</span></div></div></div>
     <div class="fside">
     <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div>
-    <div class="seg"><button class="${TM.mode === 'pomodoro' ? 'on' : ''}" data-act="tm:mode:pomodoro">Pomodoro 25</button><button class="${TM.mode === 'pausa' ? 'on' : ''}" data-act="tm:mode:pausa">Pausa 5</button><button class="${TM.mode === 'timer' ? 'on' : ''}" data-act="tm:mode:timer">Timer</button></div>
+    <div class="seg ps" style="--n:3;--i:${['pomodoro', 'pausa', 'timer'].indexOf(TM.mode)}"><i class="pill"></i><button class="${TM.mode === 'pomodoro' ? 'on' : ''}" data-act="tm:mode:pomodoro">Pomodoro 25</button><button class="${TM.mode === 'pausa' ? 'on' : ''}" data-act="tm:mode:pausa">Pausa 5</button><button class="${TM.mode === 'timer' ? 'on' : ''}" data-act="tm:mode:timer">Timer</button></div>
     <div class="adj">${TM.mode === 'timer' && !TM.run ? `<button class="btn" data-act="tm:adj:-300">− 5 min</button><button class="btn" data-act="tm:adj:300">+ 5 min</button>` : ''}</div>
     <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
 }
@@ -1319,7 +1348,7 @@ document.addEventListener('click', e => {
     if (b === 'toggle') { if (TM.run) { TM.run = false; } else { if (TM.left <= 0) TM.left = TM.total; TM.run = true; TM.end = Date.now() + TM.left * 1000; } tmPaint(); }
     else if (b === 'reset') { TM.left = TM.total; TM.run = false; tmPaint(); }
     else if (b === 'skip') { tmSet(TM.mode === 'pomodoro' ? 'pausa' : 'pomodoro'); render('foco'); }
-    else if (b === 'mode') { tmSet(c); render('foco'); }
+    else if (b === 'mode') { if (c === TM.mode) return; const M = ['pomodoro', 'pausa', 'timer'], oi = M.indexOf(TM.mode), of = TM.left / TM.total; tmSet(c); render('foco'); segAnim(oi, M.indexOf(c), of); }
     else if (b === 'adj') { TM.modes.timer = Math.max(300, TM.modes.timer + +c); tmSet('timer'); render('foco'); }
   }
   else if (a === 'rem') {

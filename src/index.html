@@ -345,22 +345,22 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
 :root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
 /* ---------- calculadora ---------- */
-.calc{max-width:21rem;margin:0 auto;display:flex;flex-direction:column;gap:.8rem}
-.calc .cdisp{text-align:right;padding:.9rem 1rem .8rem;min-height:5.2rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;overflow:hidden}
+.calc{max-width:23rem;margin:0 auto;padding:.9rem;display:flex;flex-direction:column;gap:.8rem}
+.calc .cdisp{text-align:right;padding:.8rem .9rem .7rem;min-height:4.8rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;overflow:hidden;border-radius:1.1rem;background:var(--accent-soft)}
 .calc .cexp{font-size:.7rem;color:var(--ink2);letter-spacing:.04em;min-height:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calc .cval{font-size:2.3rem;font-weight:300;letter-spacing:-.01em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .calc .cval.sm{font-size:1.7rem}.calc .cval.xs{font-size:1.25rem}
-.calc .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
-.ckey{height:3.3rem;border-radius:1.1rem;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);color:var(--ink);font-size:1.15rem;font-weight:300;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.calc .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.ckey{height:3.1rem;border-radius:1.05rem;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:1.15rem;font-weight:300;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
 .ckey:active{transform:scale(.95)}
 .ckey .ic{width:1.2rem;height:1.2rem}
 .ckey.fn{color:var(--ink2);font-size:1rem}
 .ckey.op{color:var(--ink);background:var(--accent-soft)}
 .ckey.eq{background:var(--accent);color:var(--on-accent);border-color:transparent}
 @media (orientation:landscape){
-  .calc{max-width:none;display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:1rem}
+  .calc{max-width:34rem;display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:.9rem;padding:.8rem}
   .calc .cdisp{min-height:0;height:100%;justify-content:center}
-  .ckey{height:2.6rem;font-size:1rem}
+  .ckey{height:2.4rem;font-size:1rem}
 }
 :root[data-style="neu"] .ckey{background:var(--solid);box-shadow:var(--raise-s);border:0}
 :root[data-style="neu"] .ckey:active{box-shadow:var(--inset);transform:none}
@@ -729,7 +729,7 @@ function calcKey(k) {
 function calcHtml() {
   const v = CALC.err ? 'Erro' : calcFmt(CALC.cur), cls = v.length > 14 ? 'xs' : v.length > 10 ? 'sm' : '';
   const k = (key, label, c = '') => `<button class="ckey ${c}" data-act="calc:${key}" aria-label="${label}">${label}</button>`;
-  return `<div class="calc"><div class="card cdisp"><div class="cexp">${CALC.expr}</div><div class="cval ${cls}">${v}</div></div>
+  return `<div class="card calc"><div class="cdisp"><div class="cexp">${CALC.expr}</div><div class="cval ${cls}">${v}</div></div>
     <div class="ckeys">
       ${k('ac', CALC.cur === '0' && CALC.acc === null ? 'AC' : 'C', 'fn')}${k('neg', '±', 'fn')}${k('%', '%', 'fn')}${k('/', '÷', 'op')}
       ${k('7', '7')}${k('8', '8')}${k('9', '9')}${k('*', '×', 'op')}
@@ -939,7 +939,7 @@ function bindDrag() {
 }
 
 /* ---------- navegação ---------- */
-const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calculadora', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 function renderNav() {
   $('#nav').innerHTML = TABS.map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }

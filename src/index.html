@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="deskdash-build" content="dev">
 <meta name="theme-color" content="#f0d9ec">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <title>Desk Dash</title>
 <style>
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/montserrat-latin-wght-normal.woff2) format('woff2')}
@@ -372,6 +374,113 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .ckey.op{color:var(--accent);background:var(--solid)}
 :root[data-style="neu"] .ckey.eq{background:var(--accent);color:var(--on-accent)}
 :root[data-style="neu"] .calc .cdisp{background:var(--solid);box-shadow:var(--inset);border:0}
+
+/* ---------- estilo: 8 bits (noite arcade, dia laranja) ---------- */
+:root[data-style="px"][data-mode="night"]{
+  --bg:var(--pxgrid,none) center/100% 100% no-repeat #07060f;
+  --ink:#f6f1ff; --ink2:#a99bd6; --ink3:#ff5d8f;
+  --card:rgba(15,11,34,.92); --card-line:transparent; --bd:#5b3bc4; --bev1:rgba(255,255,255,.06); --bev2:rgba(0,0,0,.4); --drop:#000;
+  --line:#5b3bc4; --accent:#ffc24b; --on-accent:#12081f; --accent-soft:#2a1a66;
+  --warm:#ff8a3d; --good:#5bff8a; --nav:#0b0818; --nav-line:#5b3bc4;
+  --tog-off:#1b1438; --tog-on:#5bff8a; --art:#2a1a66; --pxsh:#7a1f2b; --solid:#2a1a66; --bg8:#07060f;
+  color-scheme:dark;
+}
+:root[data-style="px"][data-mode="day"]{
+  --bg:conic-gradient(rgba(43,18,5,.05) 25%,transparent 0 50%,rgba(43,18,5,.05) 0 75%,transparent 0) 0 0/8px 8px #fff0d6;
+  --ink:#2b1205; --ink2:#a8501a; --ink3:#a8501a;
+  --card:#fff0d6; --card-line:transparent; --bd:#2b1205; --bev1:#fff0d6; --bev2:#f5a85c; --drop:#a8501a;
+  --line:#2b1205; --accent:#2b1205; --on-accent:#fff0d6; --accent-soft:#f5a85c;
+  --warm:#2b1205; --good:#2b1205; --nav:#fff0d6; --nav-line:#2b1205;
+  --tog-off:#f5a85c; --tog-on:#2b1205; --art:#f5a85c; --pxsh:#f5a85c; --solid:#f5a85c; --bg8:rgba(168,80,26,.14);
+  color-scheme:light;
+}
+:root[data-style="px"]{
+  --font:'VT323','Courier New',monospace; --pxf:'Press Start 2P','Courier New',monospace;
+  --r-card:0; --r-pill:0;
+  --card-shadow:0 -4px 0 0 var(--bd),0 4px 0 0 var(--bd),-4px 0 0 0 var(--bd),4px 0 0 0 var(--bd),inset 4px 4px 0 0 var(--bev1),inset -4px -4px 0 0 var(--bev2);
+}
+:root[data-style="px"] *{border-radius:0!important}
+:root[data-style="px"] body{font-weight:400;-webkit-font-smoothing:none}
+:root[data-style="px"] .ic{stroke-linecap:square;stroke-linejoin:miter;shape-rendering:crispEdges}
+:root[data-style="px"] .card,:root[data-style="px"] .chip,:root[data-style="px"] .fc>div{margin:4px;border:0}
+:root[data-style="px"] .card{filter:drop-shadow(4px 4px 0 var(--drop))}
+:root[data-style="px"] .cols,:root[data-style="px"] .stack{gap:1rem}
+:root[data-style="px"] .eyebrow,:root[data-style="px"] .home-top,:root[data-style="px"] .date,:root[data-style="px"] .btn,:root[data-style="px"] .seg button,:root[data-style="px"] .pick button,:root[data-style="px"] .tag,:root[data-style="px"] .wx .side span,:root[data-style="px"] .cd span,:root[data-style="px"] .cd .eyebrow{font-family:var(--pxf);font-weight:400;letter-spacing:.06em;font-size:.5rem;line-height:1.5}
+:root[data-style="px"] .eyebrow,:root[data-style="px"] .home-top,:root[data-style="px"] .date{color:var(--ink3)}
+:root[data-style="px"] .date{border:0;padding-bottom:0;margin-top:.9rem}
+:root[data-style="px"] .home-top .city{color:var(--ink2)}
+:root[data-style="px"] .plate{padding:.6rem 0}
+:root[data-style="px"] .clock{font-family:var(--pxf);font-weight:400;font-size:2.55rem;letter-spacing:-.05em;margin:.9rem 0 0;text-align:center}
+:root[data-style="px"][data-mode="night"] .clock{background:linear-gradient(180deg,#fff3c4 0 34%,#ffc24b 34% 68%,#ff7a3c 68%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(3px 0 0 var(--pxsh)) drop-shadow(-3px 0 0 var(--pxsh)) drop-shadow(0 3px 0 var(--pxsh)) drop-shadow(0 -3px 0 var(--pxsh)) drop-shadow(0 6px 0 #3d0b17)}
+:root[data-style="px"][data-mode="day"] .clock{text-shadow:3px 3px 0 var(--pxsh),5px 5px 0 var(--drop)}
+:root[data-style="px"] .clock small{font-size:.3em;color:var(--ink2);-webkit-text-fill-color:currentColor}
+:root[data-style="px"] .summary,:root[data-style="px"] .tl>li,:root[data-style="px"] .tl>div.it,:root[data-style="px"] .empty{font-size:1.2rem;line-height:1.1;color:var(--ink)}
+:root[data-style="px"] .summary{color:var(--ink2)}
+:root[data-style="px"] .tl>li,:root[data-style="px"] .tl>div.it{border-top:2px dashed var(--line)}
+:root[data-style="px"] .tl>li:first-child,:root[data-style="px"] .tl>div.it:first-child{border-top:0}
+:root[data-style="px"] .wx .deg{font-family:var(--pxf);font-weight:400;font-size:1.7rem;letter-spacing:0}
+:root[data-style="px"] .wx .side b,:root[data-style="px"] .bub,:root[data-style="px"] .meta b{font-weight:400;font-size:1.25rem}
+:root[data-style="px"] .wx .big{stroke-width:1.8;color:var(--ink2)}
+:root[data-style="px"][data-mode="night"] .wx .big{color:#5ae6ff}
+:root[data-style="px"] .chip b{font-weight:400;font-size:1.2rem}
+:root[data-style="px"] .chip span{font-family:var(--pxf);font-size:.4rem}
+:root[data-style="px"] .fc>div{background:var(--card);box-shadow:var(--card-shadow)}
+:root[data-style="px"] .dot{background:var(--warm)}
+:root[data-style="px"] .dot.o{background:transparent;border:2px solid var(--bd)}
+:root[data-style="px"] .art{border:0;box-shadow:var(--card-shadow);background:var(--art);margin:4px}
+:root[data-style="px"] .art .ic{color:var(--ink)}
+:root[data-style="px"] .bar{height:.7rem;border-radius:0;background:repeating-linear-gradient(90deg,var(--tog-off) 0 calc(5% - 3px),transparent 0 5%);box-shadow:inset 0 0 0 2px var(--bd)}
+:root[data-style="px"] .bar i{background:repeating-linear-gradient(90deg,#e63946 0 calc(5% - 3px),transparent 0 5%);border-radius:0;-webkit-mask:none}
+:root[data-style="px"][data-mode="day"] .bar i{background:repeating-linear-gradient(90deg,var(--ink) 0 calc(5% - 3px),transparent 0 5%)}
+:root[data-style="px"] .ctrl button,:root[data-style="px"] .roundbtn,:root[data-style="px"] .fctl .big,:root[data-style="px"] .fctl button,:root[data-style="px"] .meet .arrow{background:var(--accent-soft);color:var(--ink);border:0;box-shadow:var(--card-shadow);margin:4px}
+:root[data-style="px"] .ctrl .play,:root[data-style="px"] .fctl .big{background:var(--accent);color:var(--on-accent);border:0}
+:root[data-style="px"] .meet .arrow{color:var(--on-accent);background:var(--accent)}
+:root[data-style="px"] .btn{background:var(--accent-soft);color:var(--ink);border:0;box-shadow:var(--card-shadow);margin:4px;padding:.65rem .8rem;text-transform:uppercase}
+:root[data-style="px"] .btn.solid{background:var(--accent);color:var(--on-accent)}
+:root[data-style="px"] .seg{background:transparent;border:0;box-shadow:none;padding:0;gap:.5rem}
+:root[data-style="px"] .seg button{background:var(--accent-soft);color:var(--ink);box-shadow:var(--card-shadow);margin:4px;padding:.75rem .3rem}
+:root[data-style="px"] .seg button.on,:root[data-style="px"] .pick button.on{background:var(--accent);color:var(--on-accent);border:0}
+:root[data-style="px"] .pick{flex-wrap:wrap;gap:.3rem}
+:root[data-style="px"] .pick button{background:var(--accent-soft);color:var(--ink);border:0;box-shadow:var(--card-shadow);margin:4px;padding:.55rem .6rem}
+:root[data-style="px"] .cd{border:0;box-shadow:var(--card-shadow);margin:4px}
+:root[data-style="px"] .cd b{font-family:var(--pxf);font-weight:400;font-size:1.3rem;color:var(--accent)}
+:root[data-style="px"][data-mode="day"] .cd b{text-decoration:underline;text-underline-offset:4px}
+:root[data-style="px"] .ring{background:none;box-shadow:none}
+:root[data-style="px"] .ring circle{stroke-linecap:butt;stroke-width:1.2}
+:root[data-style="px"] .ring .bg{stroke:var(--tog-off)}
+:root[data-style="px"] .ring .fg{stroke:var(--accent);stroke-linecap:butt}
+:root[data-style="px"] .ring .mid b{font-family:var(--pxf);font-weight:400;font-size:calc(var(--sz)*.14);letter-spacing:-.04em}
+:root[data-style="px"] .tg{width:2.6rem;height:1.3rem;background:var(--tog-off);box-shadow:0 -2px 0 0 var(--bd),0 2px 0 0 var(--bd),-2px 0 0 0 var(--bd),2px 0 0 0 var(--bd);margin:4px}
+:root[data-style="px"] .tg::after{top:.15rem;left:.15rem;width:1rem;height:1rem;background:var(--ink2);box-shadow:none}
+:root[data-style="px"] .tg.on{background:var(--tog-on)}
+:root[data-style="px"] .tg.on::after{background:var(--bg-solid,var(--on-accent));transform:translateX(1.3rem)}
+:root[data-style="px"] .chk{border:0;background:var(--bg-solid,transparent);box-shadow:0 -2px 0 0 var(--bd),0 2px 0 0 var(--bd),-2px 0 0 0 var(--bd),2px 0 0 0 var(--bd);margin:3px}
+:root[data-style="px"] .chk.on{background:var(--accent);color:var(--on-accent)}
+:root[data-style="px"] .bub,:root[data-style="px"] .askform input,:root[data-style="px"] #modal input{background:var(--card);border:0;box-shadow:var(--card-shadow);margin:4px;font-family:var(--font);font-size:1.2rem}
+:root[data-style="px"] .mic{border:0;box-shadow:var(--card-shadow);background:var(--accent-soft)}
+:root[data-style="px"] .mic i{background:var(--accent);color:var(--on-accent)}
+:root[data-style="px"] #modal .sheet{background:var(--card);border:0;box-shadow:0 -4px 0 0 var(--bd)}
+:root[data-style="px"] #modal h3{font-family:var(--pxf);font-weight:400;font-size:.8rem}
+:root[data-style="px"] .val{color:var(--accent)}
+:root[data-style="px"][data-mode="day"] .val{text-decoration:underline;text-underline-offset:3px}
+:root[data-style="px"] #nav{background:var(--nav);border-top:0;box-shadow:0 -4px 0 0 var(--bd);padding-top:.7rem}
+:root[data-style="px"] #nav button{width:2.9rem;height:2.9rem;padding:0;justify-content:center;color:var(--ink2)}
+:root[data-style="px"] #nav button span{display:none}
+:root[data-style="px"] #nav button.on{background:var(--accent);color:var(--on-accent);box-shadow:0 -4px 0 0 var(--pxsh),0 4px 0 0 var(--pxsh),-4px 0 0 0 var(--pxsh),4px 0 0 0 var(--pxsh)}
+:root[data-style="px"][data-mode="day"] #nav button.on{box-shadow:0 -4px 0 0 var(--bd),0 4px 0 0 var(--bd),-4px 0 0 0 var(--bd),4px 0 0 0 var(--bd)}
+:root[data-style="px"] .ckey{height:3.3rem;background:var(--accent-soft);border:0;box-shadow:var(--card-shadow);margin:3px;font-family:var(--pxf);font-size:.8rem;font-weight:400;color:var(--ink)}
+:root[data-style="px"] .ckey.op{background:var(--tog-off);color:var(--ink)}
+:root[data-style="px"][data-mode="night"] .ckey.op{background:#5b3bc4}
+:root[data-style="px"] .ckey.eq{background:var(--accent);color:var(--on-accent)}
+:root[data-style="px"] .ckey:active{transform:translate(2px,2px)}
+:root[data-style="px"] .calc .cdisp{background:var(--bg8,rgba(0,0,0,.25));border:0;box-shadow:inset 4px 4px 0 0 var(--bev2),inset 0 0 0 2px var(--bd)}
+:root[data-style="px"] .calc .cval{font-family:var(--pxf);font-weight:400;font-size:1.4rem;color:var(--accent)}
+:root[data-style="px"][data-mode="day"] .calc .cval{color:var(--ink)}
+:root[data-style="px"] .calc .cexp{font-family:var(--pxf);font-size:.5rem;color:var(--ink3)}
+@media (orientation:landscape){
+  :root[data-style="px"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:0;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
+  :root[data-style="px"] #nav button{width:2.7rem;height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -509,11 +618,23 @@ function isNightNow() {
   const now = new Date(), s = sunTimes(now, S.city.lat, S.city.lon);
   return now < s.rise || now > s.set;
 }
+/* grade em perspectiva + estrelas do tema 8 bits (noite) */
+(() => {
+  let sd = 7; const rn = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const W = 360, H = 720, vx = 180, vy = 238, o = [];
+  for (let a = 0; a < 360; a += 12) { const r = a * Math.PI / 180; o.push(`<line x1="${vx}" y1="${vy}" x2="${(vx + Math.cos(r) * 2400) | 0}" y2="${(vy + Math.sin(r) * 2400) | 0}" stroke="#7a3cff" stroke-opacity=".3"/>`); }
+  for (let k = 1; k <= 11; k++) { const y = (vy + (H - vy) * Math.pow(k / 11, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#d12a8f" stroke-opacity=".28"/>`); }
+  for (let k = 1; k <= 6; k++) { const y = (vy - vy * Math.pow(k / 6, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#7a3cff" stroke-opacity=".16"/>`); }
+  const cs = ['#f6f1ff', '#f6f1ff', '#ff5d8f', '#5ae6ff', '#ffc24b'];
+  for (let i = 0; i < 46; i++) o.push(`<rect x="${Math.floor(rn() * W / 2) * 2}" y="${Math.floor(rn() * H / 2) * 2}" width="2" height="2" fill="${cs[Math.floor(rn() * 5)]}"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${o.join('')}</svg>`;
+  document.documentElement.style.setProperty('--pxgrid', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
 function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night ? 'night' : 'day'; el.dataset.style = S.style;
-  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
   document.body.classList.toggle('big', !!S.big);
 }
 
@@ -623,7 +744,7 @@ const demoTag = () => (S.demo && !isConn()) ? '<span class="tag">exemplo</span>'
 const errMsg = k => D.err && D.err[k] ? `<div class="empty">${esc(D.err[k])}</div>` : '';
 
 const CARDS = {
-  music:     { label: 'Música', screen: 'agenda' },
+  music:     { label: 'Música', screen: 'home' },
   agenda:    { label: 'Google Agenda', screen: 'agenda' },
   meeting:   { label: 'Próxima reunião', screen: 'home' },
   mail:      { label: 'Gmail', screen: 'tarefas' },
@@ -838,6 +959,7 @@ function renderHome() {
         <div class="chip">${ic('wind')}<b>${W && W.aqi != null ? W.aqi : '—'}</b><span>${aqiLabel(W && W.aqi)}</span></div>
       </div>
       ${visible('meeting') ? cardMeeting() : ''}
+      ${visible('music') ? cardMusic() : ''}
     </div></div>`;
 }
 const SCREENS = {
@@ -916,7 +1038,7 @@ function renderConfig() {
     <div class="card"><div class="tl">${row('Resposta falada', tg('set:speak', S.speak))}</div></div>
   </div><div>
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
+    <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
     <div class="sec"><span class="eyebrow">Geral</span></div>
     <div class="card"><div class="tl">${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     <div class="sec"><span class="eyebrow">Contas</span></div>
@@ -953,7 +1075,7 @@ function render(id) {
   const top = el.scrollTop; el.innerHTML = SCREENS[id]();
   el.scrollTop = top;
   if (id === 'cartoes') bindDrag();
-  if (id === 'agenda') updateMusic();
+  if (id === 'home') updateMusic();
   if (id === 'foco') tmPaint();
   tick();
 }
@@ -1089,7 +1211,7 @@ addEventListener('resize', setRem); addEventListener('focusout', () => setTimeou
 applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
-setInterval(() => { if (cur === 'agenda') updateMusic(); }, 1000);
+setInterval(() => { if (cur === 'home') updateMusic(); }, 1000);
 setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);

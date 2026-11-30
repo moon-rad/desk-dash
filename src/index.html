@@ -504,6 +504,10 @@ input{user-select:text;-webkit-user-select:text}
 .list .t{width:auto;min-width:2.9rem}
 .editable{cursor:pointer}
 .pen{opacity:.5;display:grid}
+.rdone{cursor:pointer;width:1.5rem;height:1.5rem;margin-left:.2rem;color:var(--ink3)}
+.rdone .ic{opacity:.55}.rdone.on .ic{opacity:1}
+:root[data-style="neu"] .rdone,:root[data-style="neu"] .rdone.on{background:var(--solid);box-shadow:var(--raise-s);border:0}
+:root[data-style="neu"] .rdone.on{box-shadow:var(--inset);color:var(--accent)}
 .pen .ic{width:.9rem;height:.9rem}
 .evd .evh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
 .evd .evh .eyebrow{margin:0}
@@ -554,6 +558,8 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .btn:active,:root[data-style="neu"] .roundbtn:active,:root[data-style="neu"] .pick button:active,:root[data-style="neu"] .seg button:active,:root[data-style="neu"] .ctrl button:active,:root[data-style="neu"] .fctl button:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .evrow.sel{background:none;box-shadow:var(--inset);border-radius:1rem}
 :root[data-style="neu"] .list>.task{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .list>[data-act]:not(.sel):not(.done),:root[data-style="neu"] .cd[data-act]{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .list>[data-act]:not(.sel):not(.done):active,:root[data-style="neu"] .cd[data-act]:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.mail.unread{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
 :root[data-style="neu"] .list>.mail.unread:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.task.done{box-shadow:var(--inset)}
@@ -820,6 +826,7 @@ function remDueToday(r) {
   if (r.repeat === 'monthly') return d.getDate() === t.getDate();
   return ymd(d) === ymd(t);
 }
+const remDone = r => r.repeat === 'none' || !r.repeat ? !!r.done : r.doneOn === ymd(new Date());
 function remList() {
   if (S.demo && !S.reminders.length) return [
     { name: 'Conta de luz', date: ymd(new Date(Date.now() + 8 * 864e5)), repeat: 'none', demo: 1 }, { name: 'Vacina do pet', date: ymd(new Date(Date.now() + 13 * 864e5)), repeat: 'none', demo: 1 },
@@ -842,7 +849,7 @@ function summaryText() {
     parts.push(`Dia ${adj} e ${WMO(W.cur.code)[1]}.`);
   } else parts.push('Buscando o clima…');
   const m = nextMeeting();
-  const due = remList().filter(r => r.repeat !== 'daily' && remDueToday(r));
+  const due = remList().filter(r => r.repeat !== 'daily' && remDueToday(r) && !remDone(r));
   const a = m ? (m.off === 0 ? `Um evento às ${m.t}` : `Próximo evento ${dayLabel(m.off)} às ${m.t}`) : 'Sem eventos hoje';
   const b = due.length ? `${due.map(r => r.name.toLowerCase()).slice(0, 2).join(' e ')} ${due.length > 1 ? 'vencem' : 'vence'} hoje` : 'nenhuma conta vence hoje';
   parts.push(`${a}, ${b}.`);
@@ -936,7 +943,7 @@ function cardNotion() {
 }
 function cardRemind() {
   const l = remList();
-  const rows = l.length ? `<div class="list">${l.map((r, i) => `<div ${r.demo ? '' : `class="editable" data-act="rem:edit:${i}"`}>${ic(remIcon(r.name))}<div class="m"><b>${esc(r.name)}</b></div><span class="w">${remWhen(r)}${r.time ? ' · ' + r.time : ''}</span>${r.demo ? '' : `<span class="pen">${ic('edit')}</span>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
+  const rows = l.length ? `<div class="list">${l.map((r, i) => `<div class="${r.demo ? '' : 'editable'} ${!r.demo && remDone(r) ? 'done' : ''}" ${r.demo ? '' : `data-act="rem:edit:${i}"`}>${ic(remIcon(r.name))}<div class="m"><b style="${!r.demo && remDone(r) ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(r.name)}</b></div><span class="w">${remWhen(r)}${r.time ? ' · ' + r.time : ''}</span>${r.demo ? '' : `<span class="pen">${ic('edit')}</span><button class="chk rdone ${remDone(r) ? 'on' : ''}" data-act="rem:done:${i}" aria-label="Marcar como feito">${ic('check', '')}</button>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
   return `<div class="card" data-card="remind"><span class="eyebrow">Recorrentes${S.demo && !S.reminders.length ? demoTag() : ''}</span>${rows}<div class="add"><button class="btn" data-act="rem:add">${ic('plus')} Adicionar</button></div></div>`;
 }
 function cardCountdown() {
@@ -1307,6 +1314,7 @@ document.addEventListener('click', e => {
   else if (a === 'rem') {
     if (b === 'add') modalReminder();
     else if (b === 'edit') modalReminder(+c);
+    else if (b === 'done') { const r = S.reminders[+c]; if (r) { if (r.repeat === 'none' || !r.repeat) r.done = !r.done; else r.doneOn = r.doneOn === ymd(new Date()) ? '' : ymd(new Date()); save(); render('lembretes'); } }
     else if (b === 'save') { const n = $('#f-name').value.trim(); if (!n) return toast('Dê um nome ao lembrete'); const r = { name: n, date: $('#f-date').value, repeat: repPick, time: $('#f-time').value || '09:00' }; if (EDIT === null) S.reminders.push(r); else S.reminders[EDIT] = r; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); checkAlerts(); }
     else if (b === 'del') { if (EDIT !== null) { S.reminders.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
@@ -1385,7 +1393,7 @@ function checkAlerts() {
   const now = new Date(), today = ymd(now), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
   S.fired = S.fired || {}; Object.keys(S.fired).forEach(k => { if (!k.endsWith(today)) delete S.fired[k]; });
   let ch = false;
-  S.reminders.forEach((r, i) => { const k = 'r' + i + r.name + today; if (!remDueToday(r) || hm < (r.time || '09:00') || S.fired[k]) return; S.fired[k] = 1; ch = true; notifyUser('Lembrete', r.name); });
+  S.reminders.forEach((r, i) => { const k = 'r' + i + r.name + today; if (remDone(r) || !remDueToday(r) || hm < (r.time || '09:00') || S.fired[k]) return; S.fired[k] = 1; ch = true; notifyUser('Lembrete', r.name); });
   const xm = new Date(now.getFullYear(), 11, 25), cds = S.countdowns.map(c => ({ name: c.name, date: c.date })).concat([{ name: 'Natal', date: ymd(xm) }]);
   cds.forEach(c => { const k = 'c' + c.name + today; if (c.date !== today || hm < '09:00' || S.fired[k]) return; S.fired[k] = 1; ch = true; notifyUser('Contagem regressiva', 'Chegou o dia: ' + c.name); });
   if (ch) save();

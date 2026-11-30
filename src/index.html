@@ -117,7 +117,6 @@ svg{display:block}
 .home-top .ic{width:.8rem;height:.8rem}
 .clock{font-size:4.5rem;font-weight:200;line-height:1;letter-spacing:-.045em;margin:.55rem 0 .35rem;font-variant-numeric:tabular-nums}
 .clock small{font-size:.38em;letter-spacing:0;font-weight:300;color:var(--ink2);margin-left:.15em}
-body.big .clock{font-size:5.6rem}
 .date{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:400;padding-bottom:.85rem;border-bottom:1px solid var(--line)}
 .summary{font-size:.78rem;line-height:1.55;color:var(--ink2);margin:.75rem 0 1rem;max-width:26rem}
 .wx{display:flex;align-items:center;gap:.8rem}
@@ -270,7 +269,6 @@ input{user-select:text;-webkit-user-select:text}
   .screen{padding:1.2rem 1.6rem 1.2rem}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start}
   .clock{font-size:5.4rem}
-  body.big .clock{font-size:6.6rem}
   .summary{max-width:none}
   .assist{display:grid;grid-template-columns:1fr 14rem;gap:1.6rem;min-height:0}
   .assist .micwrap{justify-content:center}
@@ -895,12 +893,12 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 /* ---------- configurações (guardadas no aparelho) ---------- */
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
-  style: 'glass', mode: 'auto', hfmt: '24', big: false, forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
+  style: 'glass', mode: 'auto', hfmt: '24', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
-const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'hfmt', 'big', 'forecast', 'demo', 'speak', 'assist'];
+const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'hfmt', 'forecast', 'demo', 'speak', 'assist'];
 const save = () => {
   try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {}
   try { const o = {}; PREF_KEYS.forEach(k => o[k] = S[k]); document.cookie = 'dd_pref=' + encodeURIComponent(JSON.stringify(o)) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {}
@@ -985,7 +983,6 @@ function applyMode() {
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' ? 'night' : 'day'; el.dataset.style = S.style;
   const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
-  document.body.classList.toggle('big', !!S.big);
 }
 
 /* ---------- dados de exemplo (modo demonstração) ---------- */
@@ -1586,7 +1583,7 @@ function renderConfig() {
     </div>
     <div class="grp g-in">
     <div class="sec"><span class="eyebrow">Início</span></div>
-    <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Formato da hora', pick('hfmt', S.hfmt, [['24', '24h'], ['12', 'AM/PM']]))}${row('Relógio grande', tg('set:big', S.big))}</div></div>
+    <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Formato da hora', pick('hfmt', S.hfmt, [['24', '24h'], ['12', 'AM/PM']]))}</div></div>
     </div>
     <div class="grp g-ve">
     <div class="sec"><span class="eyebrow">Versão</span></div>
@@ -1851,7 +1848,7 @@ const DICT = [
   ['Voz', 'Voz', 'Voice'], ['Falar', 'Hablar', 'Speak'], ['Escreva sua pergunta', 'Escribe tu pregunta', 'Type your question'], ['Pensando…', 'Pensando…', 'Thinking…'], ['Ouvindo…', 'Escuchando…', 'Listening…'], ['Toque e fale', 'Toca y habla', 'Tap and speak'], ['Voz só no app Android', 'Voz solo en la app Android', 'Voice only in the Android app'], ['Voz só no app Android; escreva abaixo', 'Voz solo en la app Android; escribe abajo', 'Voice only in the Android app; type below'], ['Voz indisponível', 'Voz no disponible', 'Voice unavailable'], ['Toque no microfone e fale, ou escreva abaixo.', 'Toca el micrófono y habla, o escribe abajo.', 'Tap the mic and speak, or type below.'], ['Qual minha agenda de amanhã?', '¿Cuál es mi agenda de mañana?', "What's on my agenda tomorrow?"], ['Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.', 'Mañana tienes el club de lectura a las 20:00. El resto del día está libre.', "Tomorrow you have book club at 8:00 PM. The rest of the day is free."],
   ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
   ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
-  ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Relógio grande', 'Reloj grande', 'Large clock'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
+  ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
   ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.', 'Generado por la guía en backend/LEIA-ME.md. Se queda solo en este dispositivo.', 'Generated by the guide in backend/LEIA-ME.md. Stays on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],

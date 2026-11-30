@@ -551,6 +551,8 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .btn:active,:root[data-style="neu"] .roundbtn:active,:root[data-style="neu"] .pick button:active,:root[data-style="neu"] .seg button:active,:root[data-style="neu"] .ctrl button:active,:root[data-style="neu"] .fctl button:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .evrow.sel{background:none;box-shadow:var(--inset);border-radius:1rem}
 :root[data-style="neu"] .list>.task{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .list>.mail.unread{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .list>.mail.unread:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.task.done{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.task:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .task .chk,:root[data-style="neu"] .task .chk.on{background:none;box-shadow:none;border:1.5px solid var(--ink3)}
@@ -913,9 +915,9 @@ function cardMail() {
   let body, head = '';
   if (isConn()) {
     const m = D.mail;
-    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map(i => `<div><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
+    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map(i => `<div class="mail unread"><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
     else body = errMsg('mail') || '<div class="empty">Carregando…</div>';
-  } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
+  } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div class="mail ${imp ? 'unread' : ''}"><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
   else body = emptyConnect('o Gmail');
   return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${head}${demoTag()}</span>${body}</div>`;
 }

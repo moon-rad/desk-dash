@@ -622,6 +622,8 @@ input{user-select:text;-webkit-user-select:text}
 .fc .fr{display:flex;align-items:center;justify-content:center;gap:.35rem}
 :root[data-style="neu"] .fc>div{padding:.5rem 0}
 :root[data-style="px"] .fc{padding:.3rem .2rem}
+:root[data-style="px"] .fc{background:none;box-shadow:none;border:0;padding:0}
+:root[data-style="px"] .fc>div{margin:4px}
 /* seleção do modo (Foco): o destaque "floresce" do centro do botão tocado */
 .seg.ps{position:relative;overflow:hidden;isolation:isolate}
 .seg.ps .pill{display:none}
@@ -754,6 +756,7 @@ input{user-select:text;-webkit-user-select:text}
 /* sombra de elevação nos números do relógio */
 .clock{filter:drop-shadow(0 .22rem .12rem rgba(0,0,0,.4)) drop-shadow(0 .9rem .9rem rgba(0,0,0,.38)) drop-shadow(0 1.7rem 1.7rem rgba(0,0,0,.3))}
 :root[data-mode="day"] .clock{filter:drop-shadow(0 .22rem .12rem rgba(60,40,20,.28)) drop-shadow(0 .9rem .9rem rgba(60,40,20,.24)) drop-shadow(0 1.7rem 1.7rem rgba(60,40,20,.18))}
+:root[data-style="px"][data-mode="day"] .clock{filter:none}
 /* 8 bits: um bichinho original come os pontinhos ao redor do anel */
 .ring .pels,.ring .cr{display:none}
 :root[data-style="px"] .ring .pels,:root[data-style="px"] .ring .cr{display:block}

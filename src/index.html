@@ -601,7 +601,7 @@ async function fetchWeather() {
   try {
     const fu = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=5`;
     const au = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=us_aqi&timezone=auto`;
-    const [a, b] = await Promise.allSettled([fetch(fu).then(r => r.json()), fetch(au).then(r => r.json())]);
+    const [a, b] = await Promise.allSettled([nfetch(fu).then(r => r.json()), nfetch(au).then(r => r.json())]);
     if (a.status !== 'fulfilled' || !a.value.current) throw new Error('sem clima');
     const j = a.value, d = j.daily;
     W = { ts: Date.now(), city: c.name, cur: { t: Math.round(j.current.temperature_2m), code: j.current.weather_code, day: j.current.is_day },
@@ -656,11 +656,11 @@ async function bk(action, extra, cfg) {
   const b = cfg || S.backend, body = Object.assign({ token: b.token, action }, extra || {});
   let txt;
   try {
-    const r = await fetch(b.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+    const r = await nfetch(b.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
     txt = await r.text();
   } catch (e) {
     const q = Object.keys(body).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(typeof body[k] === 'object' ? JSON.stringify(body[k]) : body[k])).join('&');
-    txt = await fetch(b.url + (b.url.includes('?') ? '&' : '?') + q, { redirect: 'follow' }).then(r => r.text());
+    txt = await nfetch(b.url + (b.url.includes('?') ? '&' : '?') + q, { redirect: 'follow' }).then(r => r.text());
   }
   let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('resposta inválida (confira o endereço /exec)'); }
   if (!j.ok) throw new Error(j.error || 'erro no intermediário');
@@ -738,6 +738,18 @@ function summaryText() {
 /* =====================================================================
    Cartões
    ===================================================================== */
+/* rede: no app usa o plugin nativo do Capacitor direto (o fetch/XHR remendado dele pode estourar a pilha) */
+async function nfetch(url, o = {}) {
+  const http = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorHttp;
+  if (http && http.request) {
+    try {
+      const r = await http.request({ url, method: o.method || 'GET', headers: o.headers || {}, data: o.body, responseType: 'text', connectTimeout: 15000, readTimeout: 15000 });
+      const txt = typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+      return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => txt, json: async () => JSON.parse(txt) };
+    } catch (e) { /* cai para o fetch comum */ }
+  }
+  return fetch(url, o);
+}
 let cur = 'home';
 const emptyConnect = nome => `<div class="empty">Conecte ${nome} em Config > Contas para ver aqui.</div>`;
 const demoTag = () => (S.demo && !isConn()) ? '<span class="tag">exemplo</span>' : '';
@@ -1119,7 +1131,7 @@ async function citySearch() {
   const q = $('#f-city').value.trim(); if (!q) return;
   const box = $('#f-res'); box.innerHTML = '<div class="empty">Buscando…</div>';
   try {
-    const j = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=pt`).then(r => r.json());
+    const j = await nfetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=pt`).then(r => r.json());
     const r = j.results || []; box.innerHTML = r.length ? r.map((c, i) => `<button data-act="city:pick:${i}">${esc(c.name)}${c.admin1 ? ', ' + esc(c.admin1) : ''} · ${esc(c.country_code || '')}</button>`).join('') : '<div class="empty">Nada encontrado.</div>';
     box._r = r;
   } catch (e) { box.innerHTML = '<div class="empty">Sem conexão para buscar.</div>'; }
@@ -1193,8 +1205,7 @@ async function checkUpdate(manual) {
   if (!window.Capacitor && !native()) { if (manual) toast('Atualização automática só no app Android'); return; }
   try {
     const url = REMOTE + '?t=' + Date.now();
-    const t = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .catch(err => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.onload = () => x.status === 200 ? ok(x.responseText) : no(new Error('HTTP ' + x.status)); x.onerror = () => no(new Error(err && err.message ? err.message : 'rede')); x.timeout = 15000; x.ontimeout = () => no(new Error('tempo esgotado')); x.send(); }));
+    const t = await nfetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
     const m = t.match(/name="deskdash-build" content="([^"]+)"/);
     if (!m || m[1] === 'dev') { if (manual) toast('Versão remota indisponível'); return; }
     const mine = $('meta[name=deskdash-build]').content;

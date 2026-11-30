@@ -239,6 +239,63 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /** Abre um endereço no navegador do aparelho. */
+        @JavascriptInterface
+        public void openUrl(String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception e) {
+                // sem navegador disponível
+            }
+        }
+
+        /** Pede a permissão de notificações (Android 13+). */
+        @JavascriptInterface
+        public void askNotif() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 7);
+                        }
+                    } catch (Exception e) {
+                        // ignora
+                    }
+                }
+            });
+        }
+
+        /** Mostra uma notificação do sistema (lembretes e contagens). */
+        @JavascriptInterface
+        public void notify(final String title, final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 7);
+                            return;
+                        }
+                        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                        android.app.Notification.Builder b;
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            nm.createNotificationChannel(new android.app.NotificationChannel("deskdash", "Lembretes", android.app.NotificationManager.IMPORTANCE_HIGH));
+                            b = new android.app.Notification.Builder(MainActivity.this, "deskdash");
+                        } else {
+                            b = new android.app.Notification.Builder(MainActivity.this);
+                        }
+                        b.setContentTitle(title).setContentText(text).setSmallIcon(getApplicationInfo().icon).setAutoCancel(true);
+                        nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
+                    } catch (Exception e) {
+                        // ignora
+                    }
+                }
+            });
+        }
+
         /** JSON com o que está tocando: access, active, pkg, title, artist, album, duration, position, playing, art. */
         @JavascriptInterface
         public String getMedia() {
@@ -409,7 +466,7 @@ fs.writeFileSync(path.join(root, 'android/app/src/main/res/values/styles.xml'), 
 /* manifesto: permissões (microfone, localização opcional) e o serviço de leitura de mídia */
 const manifestPath = path.join(root, 'android/app/src/main/AndroidManifest.xml');
 let manifest = fs.readFileSync(manifestPath, 'utf8');
-for (const perm of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
+for (const perm of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'POST_NOTIFICATIONS']) {
   if (!manifest.includes('android.permission.' + perm)) {
     manifest = manifest.replace('<application', `<uses-permission android:name="android.permission.${perm}" />\n    <application`);
   }

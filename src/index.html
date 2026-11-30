@@ -341,6 +341,10 @@ input{user-select:text;-webkit-user-select:text}
 @media (orientation:landscape){
   :root[data-style="neu"] #nav{margin:.9rem 0 .9rem .9rem;border-radius:1.7rem;width:4.1rem;padding:.7rem .3rem;align-items:center;gap:.3rem}
   :root[data-style="neu"] #nav button{width:2.7rem}
+  :root[data-style="glass"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.7rem;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
+  :root[data-style="glass"] #nav button.on{background:var(--accent-soft);border-radius:1.1rem}
+  :root[data-style="glass"] #nav button,:root[data-style="neu"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
+  :root[data-style="glass"] #nav button{width:2.7rem}
 }
 :root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
 :root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
@@ -1059,6 +1063,10 @@ function tick() {
   const dt = $('#dt'); if (dt) dt.textContent = `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
+let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { LAST_TOUCH = Date.now(); }, true));
+/* atualização automática só entra com o app parado na tela inicial (nunca no meio do uso) */
+setInterval(() => { if (PENDING_UPDATE && cur === 'home' && Date.now() - LAST_TOUCH > 120000) location.reload(); }, 30000);
 async function checkUpdate(manual) {
   if (!window.Capacitor && !native()) { if (manual) toast('Atualização automática só no app Android'); return; }
   try {
@@ -1067,9 +1075,10 @@ async function checkUpdate(manual) {
       .catch(err => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.onload = () => x.status === 200 ? ok(x.responseText) : no(new Error('HTTP ' + x.status)); x.onerror = () => no(new Error(err && err.message ? err.message : 'rede')); x.timeout = 15000; x.ontimeout = () => no(new Error('tempo esgotado')); x.send(); }));
     const m = t.match(/name="deskdash-build" content="([^"]+)"/);
     if (!m || m[1] === 'dev') { if (manual) toast('Versão remota indisponível'); return; }
-    if (m[1] !== $('meta[name=deskdash-build]').content) {
+    const mine = $('meta[name=deskdash-build]').content;
+    if (mine !== 'dev' && m[1] > mine) {
       localStorage.setItem('deskdash.remote.html', t); localStorage.setItem('deskdash.remote.tries', '0');
-      toast('Atualizando…'); setTimeout(() => location.reload(), 700);
+      if (manual) { toast('Atualizando…'); setTimeout(() => location.reload(), 700); } else PENDING_UPDATE = true;
     } else if (manual) toast('Você já está na versão mais recente');
   } catch (e) { if (manual) toast('Sem conexão para verificar' + (e && e.message ? ' (' + e.message + ')' : '')); }
 }

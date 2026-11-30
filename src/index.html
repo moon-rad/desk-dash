@@ -543,7 +543,10 @@ input{user-select:text;-webkit-user-select:text}
 @media (orientation:landscape){
   .focus{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:stretch}
   .fring .ring{--sz:min(62vh,18rem)}
-  .fside{justify-content:flex-end}
+  .fside{justify-content:center;gap:clamp(.9rem,4vh,1.6rem);padding:0 1.2rem}
+  .fside .today{width:100%}
+  .fside .seg{margin-bottom:0}
+  .fside .fctl{margin:.6rem 0 0}
 }
 /* neumorfismo: itens de confirmar ficam "saltados" e afundam ao marcar */
 :root[data-style="neu"] .chk{border:0;background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}

@@ -643,7 +643,7 @@ input{user-select:text;-webkit-user-select:text}
 .mcard.open .bar{height:5px;margin-top:1.5rem}
 .mcard.open .ctrl{margin-top:1.3rem;gap:2.2rem}
 .mcard.open .ctrl .play{width:3.7rem;height:3.7rem}
-@media (orientation:landscape){#s-home .L .mcard.open{height:auto}.mcard.open .art{width:4.2rem;height:4.2rem}.mcard.open{margin-top:auto}.mcard.open .ctrl .play{width:3rem;height:3rem}.mcard.open .ctrl{gap:1.2rem;margin-top:.4rem}}
+@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;align-content:space-evenly;padding-top:.7rem;padding-bottom:.7rem;row-gap:.35rem}.mcard.open .music{flex:0 0 100%;min-width:0}.mcard.open .ctrl{width:100%;justify-content:center;margin-top:0;gap:2.4rem}.mcard.open .bar{margin:0}.mcard.open .art{width:3.9rem;height:3.9rem}.mcard.open .ctrl .play{width:2.9rem;height:2.9rem}.summary.gone{margin-bottom:max(0px,calc(var(--gap) - var(--pmb,0px)))}}
 /* relógio expansível (duplo toque): o player some e o relógio cresce */
 .mcard.cc,.summary.cc{display:none!important}
 .plate .clock{transform-origin:50% 50%;will-change:transform}
@@ -728,9 +728,31 @@ input{user-select:text;-webkit-user-select:text}
 .ring svg{overflow:visible}
 .ring .pls{fill:none;stroke:var(--tmc,var(--accent));opacity:0;transform-origin:50px 50px;pointer-events:none}
 /* sombra de elevação nos números do relógio */
-.clock{filter:drop-shadow(0 .1rem .08rem rgba(0,0,0,.32)) drop-shadow(0 .45rem .7rem rgba(0,0,0,.28))}
-:root[data-mode="day"] .clock{filter:drop-shadow(0 .1rem .08rem rgba(60,40,20,.22)) drop-shadow(0 .45rem .7rem rgba(60,40,20,.18))}
-:root[data-style="px"] .clock{filter:drop-shadow(.14rem .14rem 0 rgba(20,0,40,.75))}
+.clock{filter:drop-shadow(0 .22rem .12rem rgba(0,0,0,.4)) drop-shadow(0 .9rem .9rem rgba(0,0,0,.38)) drop-shadow(0 1.7rem 1.7rem rgba(0,0,0,.3))}
+:root[data-mode="day"] .clock{filter:drop-shadow(0 .22rem .12rem rgba(60,40,20,.28)) drop-shadow(0 .9rem .9rem rgba(60,40,20,.24)) drop-shadow(0 1.7rem 1.7rem rgba(60,40,20,.18))}
+:root[data-style="px"] .clock{filter:drop-shadow(.14rem .3rem 0 rgba(20,0,40,.8)) drop-shadow(0 1rem .5rem rgba(0,0,0,.45))}
+/* 8 bits: um bichinho original come os pontinhos ao redor do anel */
+.ring .pels,.ring .cr{display:none}
+:root[data-style="px"] .ring .pels,:root[data-style="px"] .ring .cr{display:block}
+:root[data-style="px"] .ring .tk,:root[data-style="px"] .ring .fg,:root[data-style="px"] .ring .hd{display:none}
+.ring .pel{fill:var(--tmc,var(--accent));opacity:0;shape-rendering:crispEdges}
+.ring .pel.lit{opacity:1}
+.ring.run .pel.bg5.lit{animation:pelb .5s steps(2,end) infinite}
+@keyframes pelb{0%{opacity:1}100%{opacity:.25}}
+.ring .cr{shape-rendering:crispEdges}
+.ring .cr .bd{fill:#3de3c1}
+.ring .cr .ey{fill:#0b0620}
+.ring .cr .mc{fill:#3de3c1}
+.ring.run .cr .mc{animation:chomp .4s steps(1,end) infinite}
+@keyframes chomp{0%{opacity:0}50%{opacity:1}}
+:root[data-style="px"][data-mode="day"] .ring .cr .bd,:root[data-style="px"][data-mode="day"] .ring .cr .mc{fill:#0e9f87}
+:root[data-style="px"] .ring .bg{stroke-dasharray:.8 1.6;stroke-width:.5}
+/* trilho do tempo já passado: mais escuro que o fundo, dá sensação de profundidade */
+:root[data-style="glass"][data-mode="night"] .ring .bg{stroke:rgba(0,0,0,.42);stroke-width:1.1}
+:root[data-style="glass"][data-mode="day"] .ring .bg{stroke:rgba(70,35,10,.2);stroke-width:1.1}
+:root[data-style="neu"] .ring .bg{stroke-width:2.4;filter:drop-shadow(0 .6px .4px var(--hl,rgba(255,255,255,.1)))}
+:root[data-style="neu"][data-mode="night"] .ring .bg{stroke:rgba(4,5,14,.62);--hl:rgba(255,255,255,.09)}
+:root[data-style="neu"][data-mode="day"] .ring .bg{stroke:rgba(50,50,110,.24);--hl:rgba(255,255,255,.9)}
 </style>
 </head>
 <body>
@@ -1090,17 +1112,17 @@ function musicOpen() {
   const pl = $('#s-home .plate'); if (pl) document.documentElement.style.setProperty('--pmb', getComputedStyle(pl).marginBottom);
   const h0 = c.offsetHeight, s0 = sm.offsetHeight;
   // mede o estado final sem transições
-  c.classList.add('nt'); sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = 'auto';
+  c.classList.add('nt'); sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = open ? '0px' : 'auto';
   c.classList.toggle('open', open); sm.classList.toggle('gone', open);
   const h1 = c.offsetHeight, s1 = open ? 0 : sm.offsetHeight;
   // volta ao inicial, liga as transições e vai para o final
   c.classList.toggle('open', !open); sm.classList.toggle('gone', !open);
-  c.style.height = h0 + 'px'; sm.style.height = s0 + 'px'; void c.offsetWidth;
+  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px'; void c.offsetWidth;
   c.classList.remove('nt'); sm.style.transition = ''; c.style.transition = ''; if (!open) c.style.overflow = 'hidden';
   void c.offsetWidth;
   c.classList.toggle('open', open); sm.classList.toggle('gone', open);
   c.style.height = h1 + 'px'; sm.style.height = s1 + 'px';
-  setTimeout(() => { c.style.height = ''; c.style.overflow = ''; sm.style.height = ''; }, 650);
+  setTimeout(() => { c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = ''; }, 650);
 }
 const fullDay = d => dateLine(d);
 function cardEvent() {
@@ -1288,7 +1310,6 @@ function ringPulse(big) {
     : [{ opacity: .5, transform: 'scale(1)', strokeWidth: 1 }, { opacity: 0, transform: 'scale(1.035)', strokeWidth: .3 }],
     { duration: big ? 1500 : 850, easing: ez });
   if (big) {
-    r.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .25 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
     $$('.tk', r).forEach((l, i) => { if (l.classList.contains('lit')) l.animate([{ strokeWidth: 2.1 }, { strokeWidth: l.getAttribute('stroke-width') || .9 }], { duration: 700, delay: i * 8, easing: 'ease-out' }); });
   }
 }
@@ -1297,6 +1318,9 @@ function ringFx() {
   const f = TM.total ? Math.max(0, Math.min(1, TM.left / TM.total)) : 0, th = 2 * Math.PI * (1 - f), hd = $('#tm-hd');
   r.classList.toggle('run', !!TM.run);
   if (hd) { hd.setAttribute('cx', (50 + 46 * Math.cos(th)).toFixed(2)); hd.setAttribute('cy', (50 + 46 * Math.sin(th)).toFixed(2)); hd.style.opacity = f > 0 && f < 1 ? '1' : '0'; }
+  const cr = $('#tm-cr'); if (cr) cr.setAttribute('transform', crPos(f));
+  const pl = $('.pls', r), Cc = 2 * Math.PI * 46; if (pl) { pl.style.strokeDasharray = `${Cc * f} ${Cc}`; pl.style.strokeDashoffset = String(-Cc * (1 - f)); }
+  $$('.pel', r).forEach((l, i) => l.classList.toggle('lit', i / 60 >= 1 - f - 1e-9));
   $$('.tk', r).forEach((l, i) => { const lit = i / 60 >= 1 - f - 1e-9; if (lit !== l.classList.contains('lit')) { l.classList.toggle('lit', lit); if (!lit) { l.classList.remove('pop'); void l.getBoundingClientRect(); l.classList.add('pop'); } } });
 }
 function tmPaint() {
@@ -1305,12 +1329,20 @@ function tmPaint() {
   const C = 2 * Math.PI * 46, f = TM.total ? TM.left / TM.total : 0, g = $('#tm-fg'); g.style.strokeDasharray = `${C * f} ${C}`; g.style.strokeDashoffset = String(-C * (1 - f)); g.style.opacity = TM.left > 0 ? '' : '0'; ringFx();
   const p = $('#tm-play'); if (p) p.innerHTML = ic(TM.run ? 'pause' : 'play');
 }
+const crPos = f => { const th = 2 * Math.PI * (1 - f); return `translate(${(50 + 46 * Math.cos(th)).toFixed(2)} ${(50 + 46 * Math.sin(th)).toFixed(2)}) rotate(${(th * 180 / Math.PI + 90).toFixed(1)})`; };
+const pelMark = f => `<g class="pels">${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI, big = i % 5 === 0, z = big ? 2.4 : 1.4; return `<rect class="pel ${big ? 'bg5' : ''} ${i / 60 >= 1 - f - 1e-9 ? 'lit' : ''}" x="${(50 + 46 * Math.cos(a) - z / 2).toFixed(2)}" y="${(50 + 46 * Math.sin(a) - z / 2).toFixed(2)}" width="${z}" height="${z}"/>`; }).join('')}</g>`;
+const crMark = f => {
+  const M = ['.XXXXX.', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', '.XXXXX.'], R = (x, y, c = '') => `<rect ${c ? `class="${c}" ` : ''}x="${x}" y="${y}" width="1.04" height="1.04"/>`;
+  let bd = '', mc = '';
+  M.forEach((r, y) => [...r].forEach((c, x) => { if (c !== 'X') return; if (x >= 5 && y >= 2 && y <= 4) mc += R(x, y); else bd += R(x, y); }));
+  return `<g id="tm-cr" class="cr" transform="${crPos(f)}"><g transform="scale(1.45) translate(-3.5 -3.5)"><g class="bd">${bd}${R(1, -1)}${R(5, -1)}${R(1, 7)}${R(5, 7)}</g><g class="mc">${mc}</g><g class="ey">${R(4, 1)}${R(4, 5)}</g></g></g>`;
+};
 function cardTimer() {
   const C = 2 * Math.PI * 46, n = cyclesToday();
   const lab = TM.mode === 'pomodoro' ? `Foco · ciclo ${(n % 4) + 1} de 4` : TM.mode === 'pausa' ? 'Pausa' : TM.run ? 'Timer' : 'Timer · toque duplo';
   const mins = n * 25, tot = mins >= 60 ? `${Math.floor(mins / 60)}h${pad(mins % 60)}` : `${mins} min`;
   return `<div class="focus" data-card="timer" data-tm="${TM.mode}">
-    <div class="fring"><div class="ring ${TM.run ? 'run' : ''}"><svg viewBox="0 0 100 100"><g class="ticks">${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a), r1 = i % 5 === 0 ? 38.6 : 40; return `<line class="tk ${i / 60 >= 1 - TM.left / TM.total - 1e-9 ? 'lit' : ''}" x1="${(50 + r1 * c).toFixed(2)}" y1="${(50 + r1 * sn).toFixed(2)}" x2="${(50 + 42.2 * c).toFixed(2)}" y2="${(50 + 42.2 * sn).toFixed(2)}"/>`; }).join('')}</g><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tm-fg" cx="50" cy="50" r="46" stroke-dasharray="${C * TM.left / TM.total} ${C}" stroke-dashoffset="${-C * (1 - TM.left / TM.total)}" style="${TM.left > 0 ? '' : 'opacity:0'}"/><circle class="pls" cx="50" cy="50" r="46"/><circle class="hd" id="tm-hd" r="1.9" cx="${(50 + 46 * Math.cos(2 * Math.PI * (1 - TM.left / TM.total))).toFixed(2)}" cy="${(50 + 46 * Math.sin(2 * Math.PI * (1 - TM.left / TM.total))).toFixed(2)}"/></svg>
+    <div class="fring"><div class="ring ${TM.run ? 'run' : ''}"><svg viewBox="0 0 100 100"><g class="ticks">${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a), r1 = i % 5 === 0 ? 38.6 : 40; return `<line class="tk ${i / 60 >= 1 - TM.left / TM.total - 1e-9 ? 'lit' : ''}" x1="${(50 + r1 * c).toFixed(2)}" y1="${(50 + r1 * sn).toFixed(2)}" x2="${(50 + 42.2 * c).toFixed(2)}" y2="${(50 + 42.2 * sn).toFixed(2)}"/>`; }).join('')}</g><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tm-fg" cx="50" cy="50" r="46" stroke-dasharray="${C * TM.left / TM.total} ${C}" stroke-dashoffset="${-C * (1 - TM.left / TM.total)}" style="${TM.left > 0 ? '' : 'opacity:0'}"/><circle class="pls" cx="50" cy="50" r="46"/>${pelMark(TM.left / TM.total)}<circle class="hd" id="tm-hd" r="1.9" cx="${(50 + 46 * Math.cos(2 * Math.PI * (1 - TM.left / TM.total))).toFixed(2)}" cy="${(50 + 46 * Math.sin(2 * Math.PI * (1 - TM.left / TM.total))).toFixed(2)}"/>${crMark(TM.left / TM.total)}</svg>
       <div class="mid"><b id="tm-time">${fmt(TM.left)}</b><span class="eyebrow">${lab}</span></div></div></div>
     <div class="fside">
     <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div>

@@ -344,6 +344,29 @@ input{user-select:text;-webkit-user-select:text}
 }
 :root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
 :root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
+/* ---------- calculadora ---------- */
+.calc{max-width:21rem;margin:0 auto;display:flex;flex-direction:column;gap:.8rem}
+.calc .cdisp{text-align:right;padding:.9rem 1rem .8rem;min-height:5.2rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;overflow:hidden}
+.calc .cexp{font-size:.7rem;color:var(--ink2);letter-spacing:.04em;min-height:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc .cval{font-size:2.3rem;font-weight:300;letter-spacing:-.01em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc .cval.sm{font-size:1.7rem}.calc .cval.xs{font-size:1.25rem}
+.calc .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.ckey{height:3.3rem;border-radius:1.1rem;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);color:var(--ink);font-size:1.15rem;font-weight:300;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.ckey:active{transform:scale(.95)}
+.ckey .ic{width:1.2rem;height:1.2rem}
+.ckey.fn{color:var(--ink2);font-size:1rem}
+.ckey.op{color:var(--ink);background:var(--accent-soft)}
+.ckey.eq{background:var(--accent);color:var(--on-accent);border-color:transparent}
+@media (orientation:landscape){
+  .calc{max-width:none;display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:1rem}
+  .calc .cdisp{min-height:0;height:100%;justify-content:center}
+  .ckey{height:2.6rem;font-size:1rem}
+}
+:root[data-style="neu"] .ckey{background:var(--solid);box-shadow:var(--raise-s);border:0}
+:root[data-style="neu"] .ckey:active{box-shadow:var(--inset);transform:none}
+:root[data-style="neu"] .ckey.op{color:var(--accent);background:var(--solid)}
+:root[data-style="neu"] .ckey.eq{background:var(--accent);color:var(--on-accent)}
+:root[data-style="neu"] .calc .cdisp{background:var(--solid);box-shadow:var(--inset);border:0}
 </style>
 </head>
 <body>
@@ -354,6 +377,7 @@ input{user-select:text;-webkit-user-select:text}
     <section class="screen" id="s-tarefas"></section>
     <section class="screen" id="s-lembretes"></section>
     <section class="screen" id="s-foco"></section>
+    <section class="screen" id="s-calc"></section>
     <section class="screen" id="s-assist"></section>
     <section class="screen" id="s-cartoes"></section>
   </div>
@@ -406,6 +430,7 @@ const P = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12h8l1-12"/>',
+  calc:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
   note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -655,6 +680,70 @@ function cardCountdown() {
     <div class="add"><button class="btn" data-act="cd:add">${ic('plus')} Adicionar</button>${S.countdowns.length ? '<button class="btn" data-act="cd:del">Remover último</button>' : ''}</div></div>`;
 }
 
+/* ---------- Calculadora ---------- */
+const CALC = { cur: '0', acc: null, op: null, fresh: false, expr: '', rep: null, err: false };
+const OPSYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+function calcNum(x) { x = parseFloat(Number(x).toPrecision(12)); return Math.abs(x) >= 1e15 || (x !== 0 && Math.abs(x) < 1e-9) ? x.toExponential(6).replace(/\.?0+e/, 'e') : String(x); }
+function calcFmt(str) {
+  if (str.includes('e')) return str.replace('.', ',');
+  const neg = str[0] === '-', [i, d] = (neg ? str.slice(1) : str).split('.');
+  return (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d !== undefined ? ',' + d : '');
+}
+function calcOp(a, o, b) { return o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : b === 0 ? NaN : a / b; }
+function calcKey(k) {
+  const C = CALC;
+  if (C.err) { Object.assign(C, { cur: '0', acc: null, op: null, fresh: false, expr: '', rep: null, err: false }); if (k === 'ac' || k === 'back') return; }
+  if (/^\d$/.test(k)) {
+    if (C.fresh) { C.cur = k; C.fresh = false; if (C.op === null) C.expr = ''; }
+    else if (C.cur.replace(/[-.]/g, '').length < 15) C.cur = C.cur === '0' ? k : C.cur === '-0' ? '-' + k : C.cur + k;
+  } else if (k === '.') {
+    if (C.fresh) { C.cur = '0.'; C.fresh = false; if (C.op === null) C.expr = ''; } else if (!C.cur.includes('.')) C.cur += '.';
+  } else if (k in OPSYM) {
+    if (C.op !== null && !C.fresh) {
+      const r = calcOp(C.acc, C.op, +C.cur);
+      if (isNaN(r)) { C.cur = 'Erro'; C.err = true; C.expr = ''; return render('calc'); }
+      C.acc = r; C.cur = calcNum(r);
+    } else C.acc = +C.cur;
+    C.op = k; C.fresh = true; C.rep = null; C.expr = calcFmt(calcNum(C.acc)) + ' ' + OPSYM[k];
+  } else if (k === '=') {
+    if (C.op !== null) {
+      const b = C.fresh ? C.acc : +C.cur, r = calcOp(C.acc, C.op, b);
+      if (isNaN(r)) { C.cur = 'Erro'; C.err = true; C.expr = ''; return render('calc'); }
+      C.expr = calcFmt(calcNum(C.acc)) + ' ' + OPSYM[C.op] + ' ' + calcFmt(calcNum(b)) + ' =';
+      C.rep = { op: C.op, b }; C.cur = calcNum(r); C.acc = null; C.op = null; C.fresh = true;
+    } else if (C.rep) {
+      const a = +C.cur, r = calcOp(a, C.rep.op, C.rep.b);
+      if (isNaN(r)) { C.cur = 'Erro'; C.err = true; C.expr = ''; return render('calc'); }
+      C.expr = calcFmt(calcNum(a)) + ' ' + OPSYM[C.rep.op] + ' ' + calcFmt(calcNum(C.rep.b)) + ' ='; C.cur = calcNum(r); C.fresh = true;
+    }
+  } else if (k === '%') {
+    const v = +C.cur; C.cur = calcNum(C.acc !== null && (C.op === '+' || C.op === '-') ? C.acc * v / 100 : v / 100); C.fresh = false;
+  } else if (k === 'neg') {
+    if (C.cur !== 'Erro') C.cur = C.cur[0] === '-' ? C.cur.slice(1) : '-' + C.cur;
+    if (C.fresh && C.op === null) C.expr = '';
+  } else if (k === 'back') {
+    if (!C.fresh) C.cur = C.cur.length > 1 && !(C.cur.length === 2 && C.cur[0] === '-') ? C.cur.slice(0, -1) : '0';
+  } else if (k === 'ac') Object.assign(C, { cur: '0', acc: null, op: null, fresh: false, expr: '', rep: null, err: false });
+  if (cur === 'calc') render('calc');
+}
+function calcHtml() {
+  const v = CALC.err ? 'Erro' : calcFmt(CALC.cur), cls = v.length > 14 ? 'xs' : v.length > 10 ? 'sm' : '';
+  const k = (key, label, c = '') => `<button class="ckey ${c}" data-act="calc:${key}" aria-label="${label}">${label}</button>`;
+  return `<div class="calc"><div class="card cdisp"><div class="cexp">${CALC.expr}</div><div class="cval ${cls}">${v}</div></div>
+    <div class="ckeys">
+      ${k('ac', CALC.cur === '0' && CALC.acc === null ? 'AC' : 'C', 'fn')}${k('neg', '±', 'fn')}${k('%', '%', 'fn')}${k('/', '÷', 'op')}
+      ${k('7', '7')}${k('8', '8')}${k('9', '9')}${k('*', '×', 'op')}
+      ${k('4', '4')}${k('5', '5')}${k('6', '6')}${k('-', '−', 'op')}
+      ${k('1', '1')}${k('2', '2')}${k('3', '3')}${k('+', '+', 'op')}
+      <button class="ckey fn" data-act="calc:back" aria-label="Apagar">⌫</button>${k('0', '0')}${k('.', ',')}${k('=', '=', 'eq')}
+    </div></div>`;
+}
+document.addEventListener('keydown', e => {
+  if (cur !== 'calc' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+  const m = { Enter: '=', '=': '=', ',': '.', '.': '.', Backspace: 'back', Escape: 'ac', Delete: 'ac', '%': '%' }, k = /^[\d+\-*/]$/.test(e.key) ? e.key : m[e.key];
+  if (k) { e.preventDefault(); calcKey(k); }
+});
+
 /* ---------- Foco (timer / pomodoro) ---------- */
 const TM = { mode: 'pomodoro', total: 1500, left: 1500, run: false, end: 0, modes: { pomodoro: 1500, pausa: 300, timer: 900 } };
 const fmt = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
@@ -751,6 +840,7 @@ const SCREENS = {
   agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   tarefas: () => head('Caixa e tarefas') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  calc: () => head('Calculadora') + calcHtml(),
   foco: () => head('Foco') + (cardsFor('foco').length ? cardTimer() : noCards),
   assist: renderAssist,
   cartoes: renderConfig
@@ -849,7 +939,7 @@ function bindDrag() {
 }
 
 /* ---------- navegação ---------- */
-const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calculadora', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 function renderNav() {
   $('#nav').innerHTML = TABS.map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
@@ -954,6 +1044,7 @@ document.addEventListener('click', e => {
     else if (b === 'sync') { closeModal(); toast('Atualizando…'); refreshAll().then(() => toast('Atualizado')); }
   }
   else if (a === 'coffee') { if (b === 'toggle') { coffeeOpen = !coffeeOpen; render('cartoes'); } else copyPix(); }
+  else if (a === 'calc') calcKey(b);
   else if (a === 'update') checkUpdate(true);
   else if (a === 'modal') closeModal();
 });
@@ -970,14 +1061,16 @@ const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 async function checkUpdate(manual) {
   if (!window.Capacitor && !native()) { if (manual) toast('Atualização automática só no app Android'); return; }
   try {
-    const t = await fetch(REMOTE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const url = REMOTE + '?t=' + Date.now();
+    const t = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .catch(err => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.onload = () => x.status === 200 ? ok(x.responseText) : no(new Error('HTTP ' + x.status)); x.onerror = () => no(new Error(err && err.message ? err.message : 'rede')); x.timeout = 15000; x.ontimeout = () => no(new Error('tempo esgotado')); x.send(); }));
     const m = t.match(/name="deskdash-build" content="([^"]+)"/);
     if (!m || m[1] === 'dev') { if (manual) toast('Versão remota indisponível'); return; }
     if (m[1] !== $('meta[name=deskdash-build]').content) {
       localStorage.setItem('deskdash.remote.html', t); localStorage.setItem('deskdash.remote.tries', '0');
       toast('Atualizando…'); setTimeout(() => location.reload(), 700);
     } else if (manual) toast('Você já está na versão mais recente');
-  } catch (e) { if (manual) toast('Sem conexão para verificar'); }
+  } catch (e) { if (manual) toast('Sem conexão para verificar' + (e && e.message ? ' (' + e.message + ')' : '')); }
 }
 
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */

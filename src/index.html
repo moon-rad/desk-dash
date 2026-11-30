@@ -107,7 +107,7 @@ svg{display:block}
 body.big .clock{font-size:5.6rem}
 .date{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:400;padding-bottom:.85rem;border-bottom:1px solid var(--line)}
 .summary{font-size:.78rem;line-height:1.55;color:var(--ink2);margin:.75rem 0 1rem;max-width:26rem}
-.wx{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.wx{display:flex;align-items:center;gap:.8rem}
 .wx .big{width:2.4rem;height:2.4rem;stroke-width:1.25;color:var(--warm)}
 .wx .deg{font-size:2.9rem;font-weight:200;line-height:1;letter-spacing:-.03em}
 .wx .deg sup{font-size:.45em;vertical-align:top;position:relative;top:.1em;font-weight:300}
@@ -577,7 +577,7 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="px"] .list>*{border-top:2px dashed var(--line)}
 :root[data-style="px"] .list>*:first-child{border-top:0}
 :root[data-style="px"] .list .m small{font-size:1rem}
-:root[data-style="px"] .wx{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.7rem;margin-bottom:.4rem}
+:root[data-style="px"] .wx{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.7rem}
 :root[data-style="px"] .wx .big{width:2.6rem;height:2.6rem}
 :root[data-style="px"] .wx .deg{font-size:1.5rem;line-height:1;white-space:nowrap}
 :root[data-style="px"] .wx .deg sup{font-size:.55em;top:0}
@@ -607,20 +607,21 @@ input{user-select:text;-webkit-user-select:text}
 .fc .fr{display:flex;align-items:center;justify-content:center;gap:.35rem}
 :root[data-style="neu"] .fc>div{padding:.5rem 0}
 :root[data-style="px"] .fc{padding:.3rem .2rem}
-/* seleção orgânica do modo (Foco) */
-.seg.ps{position:relative;overflow:hidden}
-.seg.ps .pill{position:absolute;top:.28rem;bottom:.28rem;left:.28rem;width:calc((100% - .56rem) / var(--n,3));border-radius:var(--r-pill);background:var(--accent);transform:translateX(calc(var(--i,0) * 100%));transition:transform .6s cubic-bezier(.34,1.3,.5,1);pointer-events:none}
-.seg.ps button{position:relative;z-index:1;transition:color .35s ease}
-.seg.ps button.on{background:none!important;box-shadow:none!important}
-.pill.jelly{animation:jelly .65s cubic-bezier(.3,1.4,.5,1)}
+/* seleção do modo (Foco): o destaque "floresce" do centro do botão tocado */
+.seg.ps{position:relative;overflow:hidden;isolation:isolate}
+.seg.ps .pill{display:none}
+.seg.ps button{position:relative;z-index:1;transition:color .4s ease,letter-spacing .5s cubic-bezier(.2,.9,.3,1.3)}
+.seg.ps button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--accent);z-index:-1;opacity:0;transform:scale(.25,.55);transition:transform .55s cubic-bezier(.2,1.1,.3,1.25),opacity .3s ease}
+.seg.ps button.on{background:none!important;box-shadow:none!important;letter-spacing:.2em}
+.seg.ps button.on::before{opacity:1;transform:scale(1)}
+:root[data-style="glass"][data-mode="day"] .seg.ps button::before{background:var(--tog-on)}
+:root[data-style="neu"] .seg.ps button::before{background:var(--solid);box-shadow:var(--raise-s)}
+:root[data-style="px"] .seg.ps button::before{display:none}
+:root[data-style="px"] .seg.ps button.on{background:var(--accent)!important}
+:root[data-style="px"] .seg.ps button.jelly{animation:jelly .5s steps(5,end)}
 @keyframes jelly{0%{scale:1 1}30%{scale:1.16 .86}60%{scale:.95 1.07}100%{scale:1 1}}
 #tm-time.swap{animation:tswap .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes tswap{0%{opacity:.2;transform:scale(.88)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
-:root[data-style="glass"][data-mode="day"] .seg.ps .pill{background:var(--tog-on)}
-:root[data-style="neu"] .seg.ps .pill{background:var(--solid);box-shadow:var(--raise-s)}
-:root[data-style="px"] .seg.ps .pill{display:none}
-:root[data-style="px"] .seg.ps button.on{background:var(--accent)!important}
-:root[data-style="px"] .seg.ps button.jelly{animation:jelly .5s steps(5,end)}
 </style>
 </head>
 <body>
@@ -693,12 +694,12 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 /* ---------- configurações (guardadas no aparelho) ---------- */
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
-  style: 'glass', mode: 'auto', seconds: false, big: false, forecast: true, demo: true, speak: true, assist: 'Alfred',
+  style: 'glass', mode: 'auto', seconds: false, big: false, forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
-const PREF_KEYS = ['name', 'city', 'style', 'mode', 'seconds', 'big', 'forecast', 'demo', 'speak', 'assist'];
+const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'seconds', 'big', 'forecast', 'demo', 'speak', 'assist'];
 const save = () => {
   try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {}
   try { const o = {}; PREF_KEYS.forEach(k => o[k] = S[k]); document.cookie = 'dd_pref=' + encodeURIComponent(JSON.stringify(o)) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {}
@@ -708,21 +709,21 @@ addEventListener('pagehide', () => save()); document.addEventListener('visibilit
 DEFAULTS.order.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
 
 /* ---------- datas, lua, sol ---------- */
-const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const WDL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+let WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+let WDL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+let MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const daysUntil = d => Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5);
-const dayLabel = off => off === 0 ? 'hoje' : off === 1 ? 'amanhã' : WD[(new Date().getDay() + off) % 7];
+const dayLabel = off => off === 0 ? tr('hoje') : off === 1 ? tr('amanhã') : WD[(new Date().getDay() + off) % 7];
 
 function moonInfo(date = new Date()) {
   const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
   const f = (((date.getTime() - ref) / 864e5) % syn + syn) % syn / syn;
   const illum = Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100);
   const names = [[.03, 'Nova'], [.22, 'Crescente'], [.28, 'Q. crescente'], [.47, 'Gibosa cresc.'], [.53, 'Cheia'], [.72, 'Gibosa min.'], [.78, 'Q. minguante'], [.97, 'Minguante'], [1.01, 'Nova']];
-  return { illum, name: names.find(n => f < n[0])[1] };
+  return { illum, name: tr(names.find(n => f < n[0])[1]) };
 }
 function sunTimes(date, lat, lon) { // fórmula do nascer/pôr do sol (offline)
   const rad = Math.PI / 180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, J0 = 0.0009;
@@ -740,7 +741,8 @@ const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 
 /* ---------- clima (Open-Meteo, sem login) ---------- */
 let W = (() => { try { return JSON.parse(localStorage.getItem('deskdash.wx') || 'null'); } catch (e) { return null; } })();
-const WMO = c => c === 0 ? ['Céu limpo', 'limpo', 'sun'] : c <= 2 ? ['Parcialmente nublado', 'com poucas nuvens', 'partly'] : c === 3 ? ['Nublado', 'nublado', 'cloud']
+const WMO = c => { const r = WMO0(c); return [tr(r[0]), tr(r[1]), r[2]]; };
+const WMO0 = c => c === 0 ? ['Céu limpo', 'limpo', 'sun'] : c <= 2 ? ['Parcialmente nublado', 'com poucas nuvens', 'partly'] : c === 3 ? ['Nublado', 'nublado', 'cloud']
   : c <= 48 ? ['Neblina', 'com neblina', 'fog'] : c <= 57 ? ['Garoa', 'com garoa', 'rain'] : c <= 67 ? ['Chuva', 'com chuva', 'rain'] : c <= 77 ? ['Neve', 'com neve', 'snow']
   : c <= 82 ? ['Pancadas de chuva', 'com pancadas de chuva', 'rain'] : ['Tempestade', 'com tempestade', 'storm'];
 async function fetchWeather() {
@@ -758,7 +760,7 @@ async function fetchWeather() {
     applyMode(); if (cur === 'home') render('home');
   } catch (e) { /* mantém o último clima guardado */ }
 }
-const aqiLabel = v => v == null ? '—' : v <= 50 ? 'ar bom' : v <= 100 ? 'ar moderado' : v <= 150 ? 'ar ruim' : 'ar muito ruim';
+const aqiLabel = v => v == null ? '—' : tr(v <= 50 ? 'ar bom' : v <= 100 ? 'ar moderado' : v <= 150 ? 'ar ruim' : 'ar muito ruim');
 
 /* ---------- modo dia/noite ---------- */
 function isNightNow() {
@@ -840,7 +842,7 @@ function remIcon(n) { n = n.toLowerCase(); return /luz|conta|boleto|fatura|banco
 function remWhen(r) {
   const d = r.date ? parseYmd(r.date) : null;
   if (r.repeat === 'daily') return 'todo dia';
-  if (r.repeat === 'weekly') return d ? 'toda ' + WD[d.getDay()] : 'toda semana';
+  if (r.repeat === 'weekly') return d ? ({ pt: 'toda ', es: 'cada ', en: 'every ' }[S.lang || 'pt'] + WD[d.getDay()]) : tr('toda semana');
   if (r.repeat === 'monthly') return d ? 'dia ' + d.getDate() : 'todo mês';
   if (!d) return '';
   const off = daysUntil(d); return off === 0 ? 'hoje' : off === 1 ? 'amanhã' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
@@ -870,15 +872,17 @@ function cdList() {
 
 /* ---------- resumo do dia ---------- */
 function summaryText() {
-  const parts = [];
+  const L = S.lang || 'pt', parts = [];
   if (W && W.cur) {
-    const t = W.cur.t, adj = t < 12 ? 'frio' : t < 20 ? 'ameno' : t < 27 ? 'agradável' : t < 32 ? 'quente' : 'muito quente';
-    parts.push(`Dia ${adj} e ${WMO(W.cur.code)[1]}.`);
-  } else parts.push('Buscando o clima…');
+    const t = W.cur.t, k = t < 12 ? 0 : t < 20 ? 1 : t < 27 ? 2 : t < 32 ? 3 : 4, cond = WMO(W.cur.code)[1];
+    const adj = { pt: ['frio', 'ameno', 'agradável', 'quente', 'muito quente'], es: ['frío', 'templado', 'agradable', 'caluroso', 'muy caluroso'], en: ['Cold', 'Mild', 'Pleasant', 'Hot', 'Very hot'] }[L][k];
+    parts.push(L === 'pt' ? `Dia ${adj} e ${cond}.` : L === 'es' ? `Día ${adj} y ${cond}.` : `${adj} day, ${cond}.`);
+  } else parts.push(tr('Buscando o clima…'));
   const m = nextMeeting();
   const due = remList().filter(r => r.repeat !== 'daily' && remDueToday(r) && !remDone(r));
-  const a = m ? (m.off === 0 ? `Um evento às ${m.t}` : `Próximo evento ${dayLabel(m.off)} às ${m.t}`) : 'Sem eventos hoje';
-  const b = due.length ? `${due.map(r => r.name.toLowerCase()).slice(0, 2).join(' e ')} ${due.length > 1 ? 'vencem' : 'vence'} hoje` : 'nenhuma conta vence hoje';
+  const a = m ? (m.off === 0 ? { pt: `Um evento às ${m.t}`, es: `Un evento a las ${m.t}`, en: `An event at ${m.t}` }[L] : { pt: `Próximo evento ${dayLabel(m.off)} às ${m.t}`, es: `Próximo evento ${dayLabel(m.off)} a las ${m.t}`, en: `Next event ${dayLabel(m.off)} at ${m.t}` }[L]) : { pt: 'Sem eventos hoje', es: 'Sin eventos hoy', en: 'No events today' }[L];
+  const names = due.map(r => r.name.toLowerCase()).slice(0, 2).join({ pt: ' e ', es: ' y ', en: ' and ' }[L]);
+  const b = due.length ? { pt: `${names} ${due.length > 1 ? 'vencem' : 'vence'} hoje`, es: `${names} ${due.length > 1 ? 'vencen' : 'vence'} hoy`, en: `${names} due today` }[L] : { pt: 'nenhuma conta vence hoje', es: 'ninguna cuenta vence hoy', en: 'no bills due today' }[L];
   parts.push(`${a}, ${b}.`);
   return parts.join(' ');
 }
@@ -924,7 +928,7 @@ function cardMusic() {
     <div id="m-msg"></div></div>`;
 }
 let SEL = null;
-const fullDay = d => `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+const fullDay = d => dateLine(d);
 function cardEvent() {
   const e = events().slice(0, 8)[SEL]; if (!e) return '';
   const when = e.allDay ? 'Dia todo' : e.end ? `${hhmm(e.s)} – ${hhmm(e.end)}` : e.t;
@@ -1057,7 +1061,7 @@ function segAnim(oi, ni, of) {
   void sg.offsetWidth;
   requestAnimationFrame(() => {
     sg.style.setProperty('--i', ni); bt.forEach((x, i) => x.classList.toggle('on', i === ni));
-    [pill, bt[ni]].forEach(x => { if (!x) return; x.classList.remove('jelly'); void x.offsetWidth; x.classList.add('jelly'); });
+    [document.documentElement.dataset.style === 'px' ? bt[ni] : null].forEach(x => { if (!x) return; x.classList.remove('jelly'); void x.offsetWidth; x.classList.add('jelly'); });
     if (fg) { fg.style.transition = 'stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)'; fg.style.strokeDashoffset = String(C * (1 - TM.left / TM.total)); }
     if (tt) { tt.classList.remove('swap'); void tt.offsetWidth; tt.classList.add('swap'); }
   });
@@ -1126,7 +1130,7 @@ const RENDER_CARD = { music: cardMusic, agenda: cardAgenda, meeting: cardMeeting
 const noCards = '<div class="empty">Todos os cartões desta tela estão ocultos. Ative-os na configuração.</div>';
 
 function renderHome() {
-  const d = new Date(), h = d.getHours(), greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const d = new Date(), h = d.getHours(), greet = tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
   const has = W && W.cur, today = W && W.days && W.days[0];
   const [label, , icon] = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'];
   const icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : icon;
@@ -1178,7 +1182,7 @@ function renderAssist() {
 const MIC = { on: false };
 function assistPaint() { if (cur !== 'assist') return; render('assist'); const c = $('.screen.on .chat'); if (c) c.scrollTop = c.scrollHeight; }
 function speak(t) {
-  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = { pt: 'pt-BR', es: 'es-ES', en: 'en-US' }[S.lang] || 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 async function askAI(text) {
   text = (text || '').trim(); if (!text || CH.busy) return;
@@ -1219,6 +1223,7 @@ function renderConfig() {
   const st = ok => ok ? '<span class="val">Configurado</span>' : '<span class="val">Falta no script</span>';
   const build = ($('meta[name=deskdash-build]') || {}).content || 'dev';
   return head('Cartões', 'Arraste · ative · oculte') + `<div class="cols"><div>
+    <div class="sec"><span class="eyebrow">Exibição</span></div>
     <div class="card"><ul class="tl" id="order">${S.order.filter(id => CARDS[id]).map(id => `<li data-id="${id}"><span class="grip">${ic('grip')}</span><span>${CARDS[id].label}</span><span class="sp"></span>${tg('card:' + id, visible(id))}</li>`).join('')}</ul></div>
     <div class="sec"><span class="eyebrow">Início</span></div>
     <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Mostrar segundos', tg('set:seconds', S.seconds))}${row('Relógio grande', tg('set:big', S.big))}</div></div>
@@ -1228,7 +1233,7 @@ function renderConfig() {
     <div class="sec"><span class="eyebrow">Aparência</span></div>
     <div class="card"><div class="tl">${row('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits']]))}${row('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
     <div class="sec"><span class="eyebrow">Geral</span></div>
-    <div class="card"><div class="tl">${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
+    <div class="card"><div class="tl">${row('Idioma', pick('lang', S.lang, [['pt', 'PT'], ['es', 'ES'], ['en', 'US']]))}${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     <div class="sec"><span class="eyebrow">Contas</span></div>
     <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}</div></div>
     <div class="sec"><span class="eyebrow">Apoie</span></div>
@@ -1342,7 +1347,7 @@ document.addEventListener('click', e => {
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); }
   else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
-  else if (a === 'pick') { S[b] = c; save(); applyMode(); render('cartoes'); }
+  else if (a === 'pick') { S[b] = c; save(); applyMode(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
   else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
   else if (a === 'tm') {
     if (b === 'toggle') { if (TM.run) { TM.run = false; } else { if (TM.left <= 0) TM.left = TM.total; TM.run = true; TM.end = Date.now() + TM.left * 1000; } tmPaint(); }
@@ -1399,7 +1404,7 @@ document.addEventListener('submit', e => { if (e.target.id === 'askform') { e.pr
 function tick() {
   const d = new Date(), c = $('#clk');
   if (c) c.innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + (S.seconds ? `<small>:${pad(d.getSeconds())}</small>` : '');
-  const dt = $('#dt'); if (dt) dt.textContent = `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
@@ -1443,6 +1448,87 @@ setInterval(checkAlerts, 20000); setTimeout(checkAlerts, 3000);
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
 function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = Math.min(Math.min(w, h) / 24, 22) + 'px'; }
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
+/* ---------- idiomas: PT (padrão), ES e US ---------- */
+const DICT = [
+  ['Início', 'Inicio', 'Home'], ['Agenda', 'Agenda', 'Agenda'], ['Tarefas', 'Tareas', 'Tasks'], ['Lembretes', 'Recordatorios', 'Reminders'], ['Foco', 'Enfoque', 'Focus'], ['Calc', 'Calc', 'Calc'], ['Assistente', 'Asistente', 'Assistant'], ['Config', 'Ajustes', 'Settings'], ['Configuração', 'Configuración', 'Settings'], ['Calculadora', 'Calculadora', 'Calculator'],
+  ['Inbox & Tasks', 'Inbox y tareas', 'Inbox & Tasks'],
+  ['Próximo evento', 'Próximo evento', 'Next event'], ['Detalhes do evento', 'Detalles del evento', 'Event details'], ['Abrir no Google Agenda', 'Abrir en Google Calendar', 'Open in Google Calendar'], ['Quando', 'Cuándo', 'When'], ['Horário', 'Horario', 'Time'], ['Convidados', 'Invitados', 'Guests'], ['Dia todo', 'Todo el día', 'All day'], ['dia todo', 'todo el día', 'all day'],
+  ['Fechar', 'Cerrar', 'Close'], ['Abrir', 'Abrir', 'Open'], ['Cancelar', 'Cancelar', 'Cancel'], ['Salvar', 'Guardar', 'Save'], ['Excluir', 'Eliminar', 'Delete'], ['Adicionar', 'Añadir', 'Add'], ['Enviar', 'Enviar', 'Send'], ['Buscar', 'Buscar', 'Search'], ['Conectar', 'Conectar', 'Connect'], ['Conectado', 'Conectado', 'Connected'], ['Desconectar', 'Desconectar', 'Disconnect'], ['Desconectado', 'Desconectado', 'Disconnected'], ['Ligar', 'Activar', 'Enable'], ['Ligar acesso', 'Activar acceso', 'Enable access'], ['Ligado', 'Activado', 'On'], ['Configurado', 'Configurado', 'Configured'], ['Falta no script', 'Falta en el script', 'Missing in script'], ['Testar e salvar', 'Probar y guardar', 'Test & save'], ['Atualizar agora', 'Actualizar ahora', 'Refresh now'], ['Verificar atualização', 'Buscar actualización', 'Check for updates'], ['Versão', 'Versión', 'Version'], ['Apoie', 'Apoya', 'Support'], ['Copiar chave Pix', 'Copiar clave Pix', 'Copy Pix key'], ['☕ Me pague um café', '☕ Invítame un café', '☕ Buy me a coffee'],
+  ['Gostou do Desk Dash? Se quiser ajudar, um café via Pix é bem-vindo (ou pelo GitHub Sponsors, de qualquer país). Obrigado!', '¿Te gusta Desk Dash? Si quieres ayudar, un café por Pix es bienvenido (o por GitHub Sponsors, desde cualquier país). ¡Gracias!', 'Enjoying Desk Dash? If you want to help, a coffee via Pix is welcome (or GitHub Sponsors, from any country). Thank you!'],
+  ['Hoje', 'Hoy', 'Today'], ['hoje', 'hoy', 'today'], ['amanhã', 'mañana', 'tomorrow'], ['Amanhã', 'Mañana', 'Tomorrow'], ['ontem', 'ayer', 'yesterday'],
+  ['Música', 'Música', 'Music'], ['Música · tocando agora', 'Música · sonando ahora', 'Music · now playing'], ['Nada tocando', 'Nada sonando', 'Nothing playing'], ['Tocar ou pausar', 'Reproducir o pausar', 'Play or pause'], ['Anterior', 'Anterior', 'Previous'], ['Próxima', 'Siguiente', 'Next'],
+  ['Gmail', 'Gmail', 'Gmail'], ['Google Agenda · próximos', 'Google Calendar · próximos', 'Google Calendar · upcoming'], ['Google Agenda', 'Google Calendar', 'Google Calendar'], ['Notion · tarefas', 'Notion · tareas', 'Notion · tasks'],
+  ['Caixa de entrada em dia.', 'Bandeja de entrada al día.', 'Inbox is clear.'], ['Carregando…', 'Cargando…', 'Loading…'], ['Buscando…', 'Buscando…', 'Searching…'], ['Nenhuma tarefa no banco.', 'Ninguna tarea en la base.', 'No tasks in the database.'], ['Nenhum compromisso nos próximos 7 dias.', 'Ningún compromiso en los próximos 7 días.', 'No events in the next 7 days.'], ['Sem conexão para buscar.', 'Sin conexión para buscar.', 'No connection to search.'], ['Sem agenda conectada', 'Sin agenda conectada', 'No calendar connected'], ['Sem eventos à vista', 'Sin eventos a la vista', 'No upcoming events'], ['Sem título', 'Sin título', 'Untitled'],
+  ['Todos os cartões desta tela estão ocultos. Ative-os na configuração.', 'Todas las tarjetas de esta pantalla están ocultas. Actívalas en ajustes.', 'All cards on this screen are hidden. Turn them on in settings.'],
+  ['Recorrentes', 'Recurrentes', 'Recurring'], ['Contagem regressiva', 'Cuenta atrás', 'Countdown'], ['Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.', 'Aún no hay recordatorios. Toca añadir para crear el primero.', 'No reminders yet. Tap add to create the first one.'], ['Marcar como feito', 'Marcar como hecho', 'Mark as done'], ['Novo lembrete', 'Nuevo recordatorio', 'New reminder'], ['Editar lembrete', 'Editar recordatorio', 'Edit reminder'], ['Nova contagem regressiva', 'Nueva cuenta atrás', 'New countdown'], ['Editar contagem', 'Editar cuenta', 'Edit countdown'], ['Ex.: Conta de luz', 'Ej.: Factura de la luz', 'E.g. Electric bill'], ['Ex.: Viagem', 'Ej.: Viaje', 'E.g. Trip'], ['Lembrete', 'Recordatorio', 'Reminder'],
+  ['Uma vez', 'Una vez', 'Once'], ['Todo dia', 'Cada día', 'Every day'], ['Toda semana', 'Cada semana', 'Every week'], ['Todo mês', 'Cada mes', 'Every month'], ['todo dia', 'cada día', 'every day'], ['toda semana', 'cada semana', 'every week'], ['todo mês', 'cada mes', 'every month'],
+  ['Avisa uma vez, na data e hora escolhidas.', 'Avisa una vez, en la fecha y hora elegidas.', 'Notifies once, on the chosen date and time.'], ['Avisa todo dia, na hora escolhida (a data só marca o começo).', 'Avisa cada día, a la hora elegida (la fecha solo marca el inicio).', 'Notifies every day at the chosen time (the date only marks the start).'], ['Avisa toda semana, no mesmo dia da semana da data escolhida.', 'Avisa cada semana, el mismo día de la semana de la fecha elegida.', 'Notifies every week, on the same weekday as the chosen date.'], ['Avisa todo mês, no mesmo dia do mês da data escolhida.', 'Avisa cada mes, el mismo día del mes de la fecha elegida.', 'Notifies every month, on the same day of the month as the chosen date.'], ['Mostra quantos dias faltam. No dia, o app avisa às 9h.', 'Muestra cuántos días faltan. El día, la app avisa a las 9:00.', 'Shows how many days are left. On the day, the app notifies at 9am.'],
+  ['Dê um nome ao lembrete', 'Ponle un nombre al recordatorio', 'Give the reminder a name'], ['Preencha nome e data', 'Completa nombre y fecha', 'Fill in name and date'], ['Chegou o dia: ', 'Llegó el día: ', 'The day is here: '], ['Natal', 'Navidad', 'Christmas'], ['DIAS', 'DÍAS', 'DAYS'], ['DIA', 'DÍA', 'DAY'],
+  ['Pomodoro 25', 'Pomodoro 25', 'Pomodoro 25'], ['Pausa 5', 'Pausa 5', 'Break 5'], ['Pausa', 'Pausa', 'Break'], ['Timer', 'Temporizador', 'Timer'], ['Zerar', 'Reiniciar', 'Reset'], ['Pular', 'Saltar', 'Skip'], ['Iniciar ou pausar', 'Iniciar o pausar', 'Start or pause'], ['Ciclo concluído. Hora da pausa.', 'Ciclo completado. Hora de la pausa.', 'Cycle complete. Time for a break.'], ['Pausa terminou.', 'La pausa terminó.', 'Break is over.'], ['Tempo!', '¡Tiempo!', "Time's up!"], ['− 5 min', '− 5 min', '− 5 min'],
+  ['Voz', 'Voz', 'Voice'], ['Falar', 'Hablar', 'Speak'], ['Escreva sua pergunta', 'Escribe tu pregunta', 'Type your question'], ['Pensando…', 'Pensando…', 'Thinking…'], ['Ouvindo…', 'Escuchando…', 'Listening…'], ['Toque e fale', 'Toca y habla', 'Tap and speak'], ['Voz só no app Android', 'Voz solo en la app Android', 'Voice only in the Android app'], ['Voz só no app Android; escreva abaixo', 'Voz solo en la app Android; escribe abajo', 'Voice only in the Android app; type below'], ['Voz indisponível', 'Voz no disponible', 'Voice unavailable'], ['Toque no microfone e fale, ou escreva abaixo.', 'Toca el micrófono y habla, o escribe abajo.', 'Tap the mic and speak, or type below.'], ['Qual minha agenda de amanhã?', '¿Cuál es mi agenda de mañana?', "What's on my agenda tomorrow?"], ['Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.', 'Mañana tienes el club de lectura a las 20:00. El resto del día está libre.', "Tomorrow you have book club at 8:00 PM. The rest of the day is free."],
+  ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
+  ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
+  ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Mostrar segundos', 'Mostrar segundos', 'Show seconds'], ['Relógio grande', 'Reloj grande', 'Large clock'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
+  ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.', 'Generado por la guía en backend/LEIA-ME.md. Se queda solo en este dispositivo.', 'Generated by the guide in backend/LEIA-ME.md. Stays on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
+  ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
+  ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
+  ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Alfred.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Alfred.', 'Connect the gateway in Settings > Accounts to talk to Alfred.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
+  ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
+  ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],
+  ['Nova', 'Nueva', 'New'], ['Crescente', 'Creciente', 'Waxing'], ['Q. crescente', 'C. creciente', 'First qtr'], ['Gibosa cresc.', 'Gibosa cre.', 'Waxing gib.'], ['Cheia', 'Llena', 'Full'], ['Gibosa min.', 'Gibosa men.', 'Waning gib.'], ['Q. minguante', 'C. menguante', 'Last qtr'], ['Minguante', 'Menguante', 'Waning'],
+  ['Bom dia', 'Buenos días', 'Good morning'], ['Boa tarde', 'Buenas tardes', 'Good afternoon'], ['Boa noite', 'Buenas noches', 'Good evening'],
+  ['Buscando o clima…', 'Buscando el clima…', 'Fetching the weather…'], ['Contagens', 'Cuentas atrás', 'Countdowns'], ['Timer / Pomodoro', 'Temporizador / Pomodoro', 'Timer / Pomodoro'], ['Artista exemplo', 'Artista de ejemplo', 'Sample artist']
+];
+const DICTS = { es: {}, en: {} };
+DICT.forEach(r => { DICTS.es[r[0]] = r[1]; DICTS.en[r[0]] = r[2]; });
+const DAYS_I = { es: { wd: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], wdl: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], mo: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] },
+  en: { wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], wdl: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], mo: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] } };
+const PT_DAYS = { wd: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], wdl: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], mo: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] };
+function tr(s) { const L = S.lang; if (!L || L === 'pt' || typeof s !== 'string') return s; const d = DICTS[L]; return d && Object.prototype.hasOwnProperty.call(d, s) ? d[s] : s; }
+function setLang() {
+  const L = S.lang || 'pt', D2 = L === 'pt' ? PT_DAYS : DAYS_I[L];
+  WD = D2.wd; WDL = D2.wdl; MONTHS = D2.mo;
+  document.documentElement.lang = { pt: 'pt-BR', es: 'es', en: 'en-US' }[L] || 'pt-BR';
+}
+function dateLine(d) { const L = S.lang; return L === 'en' ? `${WDL[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}` : `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`; }
+/* padrões com números ou texto dinâmico */
+const PATS = [
+  [/^(\d+) (ciclo concluído|ciclos concluídos)$/, (m, L) => m[1] + ' ' + (m[2] === 'ciclo concluído' ? (L === 'es' ? 'ciclo completado' : 'cycle done') : (L === 'es' ? 'ciclos completados' : 'cycles done'))],
+  [/^Foco · ciclo (\d+) de (\d+)$/, (m, L) => L === 'es' ? `Enfoque · ciclo ${m[1]} de ${m[2]}` : `Focus · cycle ${m[1]} of ${m[2]}`],
+  [/^Lua (\d+)%$/, (m, L) => L === 'es' ? `Luna ${m[1]}%` : `Moon ${m[1]}%`],
+  [/^máx (-?\d+)° · mín (-?\d+)°$/, (m, L) => L === 'es' ? `máx ${m[1]}° · mín ${m[2]}°` : `high ${m[1]}° · low ${m[2]}°`],
+  [/^(Gmail|Notion)( · .*)?$/, null],
+  [/^(Gmail) · (\d+) não lidos(?: · (\d+) importantes)?(.*)$/, (m, L) => `Gmail · ${m[2]} ${L === 'es' ? 'no leídos' : 'unread'}${m[3] ? ' · ' + m[3] + (L === 'es' ? ' importantes' : ' important') : ''}${m[4] || ''}`],
+  [/^(\d+) dias$/, (m, L) => `${m[1]} ${L === 'es' ? 'días' : 'days'}`],
+  [/^toda (dom|seg|ter|qua|qui|sex|sáb)$/, (m, L) => (L === 'es' ? 'cada ' : 'every ') + DAYS_I[L].wd[PT_DAYS.wd.indexOf(m[1])]],
+  [/^dia (\d+)$/, (m, L) => (L === 'es' ? 'día ' : 'day ') + m[1]],
+  [/^Erro de voz: (.*)$/, (m, L) => (L === 'es' ? 'Error de voz: ' : 'Voice error: ') + m[1]],
+  [/^(Lembrete|Contagem regressiva): (.*)$/, (m, L) => tr(m[1]) + ': ' + m[2]]
+].filter(p => p[1]);
+function trText(s) {
+  const L = S.lang; if (!L || L === 'pt') return s;
+  const t = s.trim(); if (!t) return s;
+  let r = tr(t);
+  if (r === t) { for (const [re, fn] of PATS) { const m = re.exec(t); if (m) { r = fn(m, L); break; } } }
+  if (r === t) { const g = /^(Bom dia|Boa tarde|Boa noite) · (.*)$/.exec(t); if (g) r = tr(g[1]) + ' · ' + g[2]; }
+  return r === t ? s : s.replace(t, r);
+}
+let I18N_BUSY = false;
+function i18nNode(root) {
+  if (S.lang === 'pt' || I18N_BUSY || !root) return;
+  I18N_BUSY = true;
+  try {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(n => { const p = n.parentElement; if (!p || p.closest('script,style,[data-i18n="off"],input,textarea')) return; const v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+    const els = root.nodeType === 1 ? [root, ...root.querySelectorAll('[placeholder],[aria-label],[title]')] : [...root.querySelectorAll('[placeholder],[aria-label],[title]')];
+    els.forEach(e => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v) { const r = trText(v); if (r !== v) e.setAttribute(a, r); } }));
+  } finally { I18N_BUSY = false; }
+}
+new MutationObserver(ms => { if (S.lang === 'pt' || I18N_BUSY) return; ms.forEach(m => { if (m.type === 'characterData') { const p = m.target.parentElement; if (p && !p.closest('script,style,input,textarea')) { I18N_BUSY = true; const v = trText(m.target.nodeValue); if (v !== m.target.nodeValue) m.target.nodeValue = v; I18N_BUSY = false; } } else m.addedNodes.forEach(x => { if (x.nodeType === 1) i18nNode(x); else if (x.nodeType === 3 && x.parentElement) i18nNode(x.parentElement); }); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+setLang();
 applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);

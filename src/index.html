@@ -28,7 +28,7 @@ html{font-size:min(calc(100vw/24),22px)}
   --accent:#16161b; --on-accent:#fff; --accent-soft:rgba(22,22,27,.07);
   --warm:#f06a3c; --good:#2f9e6f;
   --nav:rgba(255,255,255,.55); --nav-line:rgba(255,255,255,.8);
-  --tog-off:rgba(22,22,27,.16); --art:linear-gradient(135deg,#f6e6fb,#e3cdf6);
+  --tog-off:rgba(22,22,27,.16); --tog-on:linear-gradient(135deg,#8a66e0,#c862c4); --art:linear-gradient(135deg,#f6e6fb,#e3cdf6);
   color-scheme:light;
 }
 :root[data-style="glass"][data-mode="night"]{
@@ -197,7 +197,8 @@ body.big .clock{font-size:5.6rem}
 .grip .ic{width:.9rem;height:.9rem}
 .tg{width:2.5rem;height:1.45rem;border-radius:99px;background:var(--tog-off);position:relative;flex:none;transition:background .2s}
 .tg::after{content:'';position:absolute;top:.17rem;left:.17rem;width:1.11rem;height:1.11rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.tg.on{background:var(--accent)}
+.tg.on{background:var(--tog-on,var(--accent))}
+:root[data-style="glass"][data-mode="day"] .seg button.on,:root[data-style="glass"][data-mode="day"] .pick button.on{background:var(--tog-on);color:#fff}
 :root[data-mode="night"] .tg.on::after{background:var(--on-accent)}
 .tg.on::after{transform:translateX(1.05rem)}
 .val{color:var(--ink3);font-size:.62rem;letter-spacing:.06em}
@@ -341,6 +342,8 @@ input{user-select:text;-webkit-user-select:text}
   :root[data-style="neu"] #nav{margin:.9rem 0 .9rem .9rem;border-radius:1.7rem;width:4.1rem;padding:.7rem .3rem;align-items:center;gap:.3rem}
   :root[data-style="neu"] #nav button{width:2.7rem}
 }
+:root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
+:root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
 </style>
 </head>
 <body>

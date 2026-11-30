@@ -481,6 +481,103 @@ input{user-select:text;-webkit-user-select:text}
   :root[data-style="px"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:0;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
   :root[data-style="px"] #nav button{width:2.7rem;height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
 }
+
+/* ---------- sem rolagem em nenhuma tela (exceto Config) ---------- */
+@media (orientation:landscape){
+  .mcard{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.7rem .9rem}
+  .mcard .eyebrow{width:100%;margin:0}
+  .mcard .music{flex:1;min-width:0}
+  .mcard .bar{width:100%;margin:.3rem 0}
+  .mcard .ctrl{gap:.6rem}
+  .mcard .ctrl .play{width:2.6rem;height:2.6rem}
+  .mcard #m-msg{width:100%}
+  .mcard .art{width:2.8rem;height:2.8rem}
+}
+.screen{overflow:hidden}
+#s-cartoes{overflow-y:auto}
+.screen.on{display:flex;flex-direction:column}
+.screen>.head{flex:none}
+.screen>.cols{flex:1;min-height:0}
+.evrow{cursor:pointer}
+.evrow.sel{background:var(--accent-soft)}
+.list .t,.list .w{white-space:nowrap}
+.list .t{width:auto;min-width:2.9rem}
+.editable{cursor:pointer}
+.pen{opacity:.5;display:grid}
+.pen .ic{width:.9rem;height:.9rem}
+.evd .evh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.evd .evh .eyebrow{margin:0}
+.evd .evt{font-size:1.25rem;font-weight:400;margin:.2rem 0 .8rem;line-height:1.25}
+.evd .evl{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:.74rem}
+.evd .evl span{color:var(--ink3)}
+.evd .evl b{font-weight:400;text-align:right}
+#modal .two{display:flex;gap:.5rem}
+#modal .two input{flex:1;min-width:0}
+#modal .pick{flex-wrap:wrap;margin-bottom:.4rem}
+.meet[data-act]{cursor:pointer}
+/* calculadora preenche a altura disponível */
+.screen>.calc{flex:1;min-height:0;width:100%;max-height:34rem}
+.calc .cdisp{min-height:3.8rem;flex:none}
+.calc .ckeys{flex:1;min-height:0;grid-template-rows:repeat(5,minmax(0,1fr))}
+.ckey{height:auto;min-height:0}
+@media (orientation:landscape){.screen>.calc{max-height:none}.calc .ckeys{gap:.4rem}.calc .cdisp{min-height:0}}
+/* assistente sem rolagem: mostra só o fim da conversa */
+.assist{min-height:0}
+@media (orientation:portrait){
+  .screen>.assist{flex:1;min-height:0}
+  .assist>div:first-child{flex:1;min-height:0;display:flex;flex-direction:column}
+  .assist .micwrap{padding:.2rem 0 .1rem;gap:.3rem;flex:none}
+  .assist .mic{width:4.2rem;height:4.2rem}
+  .assist .mic i{width:2.9rem;height:2.9rem}
+}
+.chat{flex:1;min-height:0;overflow:hidden;justify-content:flex-end;padding:.6rem 0}
+@media (orientation:landscape){.screen>.assist{flex:1;min-height:0}.assist>div:first-child{display:flex;flex-direction:column;min-height:0}}
+/* foco: contador fixo e centralizado; comandos embaixo */
+.focus{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+.fring{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.fring .ring{--sz:min(66vw,36vh,16rem);margin:0}
+.fside{gap:.6rem}
+.fside .today{margin-top:0}
+.fside .adj{min-height:2.2rem;display:flex;gap:.5rem;justify-content:center;align-items:center}
+.fside .fctl{margin:.2rem 0 0}
+@media (orientation:landscape){
+  .focus{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:stretch}
+  .fring .ring{--sz:min(62vh,18rem)}
+  .fside{justify-content:flex-end}
+}
+/* neumorfismo: itens de confirmar ficam "saltados" e afundam ao marcar */
+:root[data-style="neu"] .chk{border:0;background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
+:root[data-style="neu"] .chk.on{background:var(--solid);box-shadow:var(--inset);color:var(--accent)}
+:root[data-style="neu"] .btn:active,:root[data-style="neu"] .roundbtn:active,:root[data-style="neu"] .pick button:active,:root[data-style="neu"] .seg button:active,:root[data-style="neu"] .ctrl button:active,:root[data-style="neu"] .fctl button:active{box-shadow:var(--inset)}
+:root[data-style="neu"] .evrow.sel{background:none;box-shadow:var(--inset);border-radius:1rem}
+/* 8 bits: barra de progresso em degradê, lista e clima alinhados */
+:root[data-style="px"] .bar{margin:.9rem 4px .8rem;position:relative}
+:root[data-style="px"] .bar i{width:100%!important;background:linear-gradient(90deg,#ff5d8f,#ff8a3d 55%,#ffd36b);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent 0 5%);clip-path:inset(0 calc(100% - var(--pct,0%)) 0 0);box-shadow:none}
+:root[data-style="px"][data-mode="day"] .bar i{background:linear-gradient(90deg,#f5a85c,#a8501a 55%,#2b1205)}
+:root[data-style="px"] .list>*{font-size:1.2rem;line-height:1.05;gap:.6rem}
+:root[data-style="px"] .list .t{font-family:var(--font);font-size:1.2rem;color:var(--accent)}
+:root[data-style="px"][data-mode="day"] .list .t{color:var(--ink)}
+:root[data-style="px"] .list .w{font-family:var(--pxf);font-size:.45rem;color:var(--ink3);letter-spacing:.04em}
+:root[data-style="px"] .list>*{border-top:2px dashed var(--line)}
+:root[data-style="px"] .list>*:first-child{border-top:0}
+:root[data-style="px"] .list .m small{font-size:1rem}
+:root[data-style="px"] .wx{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.7rem;margin-bottom:.4rem}
+:root[data-style="px"] .wx .big{width:2.6rem;height:2.6rem}
+:root[data-style="px"] .wx .deg{font-size:1.5rem;line-height:1;white-space:nowrap}
+:root[data-style="px"] .wx .deg sup{font-size:.55em;top:0}
+:root[data-style="px"] .wx .side{min-width:0}
+:root[data-style="px"] .wx .side b{display:block;font-size:1.15rem;line-height:1}
+:root[data-style="px"] .wx .side span{display:block;margin-top:.35rem;font-size:.42rem;white-space:nowrap}
+:root[data-style="px"] .fc{padding:.5rem .3rem}
+:root[data-style="px"] .fc>div{gap:.3rem;margin:2px}
+:root[data-style="px"] .fc>div b{font-family:var(--pxf);font-size:.6rem}
+:root[data-style="px"] .fc small{font-family:var(--pxf);font-size:.45rem}
+:root[data-style="px"] .chip{min-width:0;padding:.6rem .15rem .5rem}
+:root[data-style="px"] .chip b{font-size:1.05rem;line-height:1;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+:root[data-style="px"] .chip span{white-space:nowrap}
+:root[data-style="px"] .evd .evl{border-top:2px dashed var(--line);font-size:1.05rem}
+:root[data-style="px"] .evd .evl span{font-family:var(--pxf);font-size:.45rem;color:var(--ink3);align-self:center}
+:root[data-style="px"] .evd .evt{font-family:var(--pxf);font-weight:400;font-size:.8rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -541,6 +638,7 @@ const P = {
   prev:'<path d="M7 6h2v12H7zM19 6v12L10 12z"/>',
   next:'<path d="M15 6h2v12h-2zM5 6v12l9-6z"/>',
   close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12h8l1-12"/>',
@@ -557,7 +655,13 @@ const DEFAULTS = {
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
-const save = () => { try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {} };
+const PREF_KEYS = ['name', 'city', 'style', 'mode', 'seconds', 'big', 'forecast', 'demo', 'speak', 'assist'];
+const save = () => {
+  try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {}
+  try { const o = {}; PREF_KEYS.forEach(k => o[k] = S[k]); document.cookie = 'dd_pref=' + encodeURIComponent(JSON.stringify(o)) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {}
+};
+try { const m = document.cookie.match(/(?:^|; )dd_pref=([^;]*)/); if (m) Object.assign(S, JSON.parse(decodeURIComponent(m[1]))); } catch (e) {}
+addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 DEFAULTS.order.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
 
 /* ---------- datas, lua, sol ---------- */
@@ -622,11 +726,11 @@ function isNightNow() {
 (() => {
   let sd = 7; const rn = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
   const W = 360, H = 720, vx = 180, vy = 238, o = [];
-  for (let a = 0; a < 360; a += 12) { const r = a * Math.PI / 180; o.push(`<line x1="${vx}" y1="${vy}" x2="${(vx + Math.cos(r) * 2400) | 0}" y2="${(vy + Math.sin(r) * 2400) | 0}" stroke="#7a3cff" stroke-opacity=".3"/>`); }
-  for (let k = 1; k <= 11; k++) { const y = (vy + (H - vy) * Math.pow(k / 11, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#d12a8f" stroke-opacity=".28"/>`); }
-  for (let k = 1; k <= 6; k++) { const y = (vy - vy * Math.pow(k / 6, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#7a3cff" stroke-opacity=".16"/>`); }
+  for (let a = 0; a < 360; a += 12) { const r = a * Math.PI / 180; o.push(`<line x1="${vx}" y1="${vy}" x2="${(vx + Math.cos(r) * 2400) | 0}" y2="${(vy + Math.sin(r) * 2400) | 0}" stroke="#7a3cff" stroke-opacity=".11"/>`); }
+  for (let k = 1; k <= 11; k++) { const y = (vy + (H - vy) * Math.pow(k / 11, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#d12a8f" stroke-opacity=".09"/>`); }
+  for (let k = 1; k <= 6; k++) { const y = (vy - vy * Math.pow(k / 6, 2.1)).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#7a3cff" stroke-opacity=".06"/>`); }
   const cs = ['#f6f1ff', '#f6f1ff', '#ff5d8f', '#5ae6ff', '#ffc24b'];
-  for (let i = 0; i < 46; i++) o.push(`<rect x="${Math.floor(rn() * W / 2) * 2}" y="${Math.floor(rn() * H / 2) * 2}" width="2" height="2" fill="${cs[Math.floor(rn() * 5)]}"/>`);
+  for (let i = 0; i < 46; i++) o.push(`<rect x="${Math.floor(rn() * W / 2) * 2}" y="${Math.floor(rn() * H / 2) * 2}" width="2" height="2" fill-opacity=".45" fill="${cs[Math.floor(rn() * 5)]}"/>`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${o.join('')}</svg>`;
   document.documentElement.style.setProperty('--pxgrid', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
 })();
@@ -647,7 +751,7 @@ const DEMO = {
   chat: [['me', 'Qual minha agenda de amanhã?'], ['bot', 'Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.']],
   cds: [['Aniversário Ana', 41], ['Entrega MVP', 9]]
 };
-const demoEvents = () => DEMO.events.map(([o, t, n]) => ({ off: o, t, n }));
+const demoEvents = () => DEMO.events.map(([o, t, n]) => { const [h, m] = t.split(':').map(Number), s = new Date(); s.setDate(s.getDate() + o); s.setHours(h, m, 0, 0); return { off: o, t, n, s, end: new Date(s.getTime() + 36e5), cal: 'Exemplo', guests: 0 }; });
 /* ---------- intermediário pessoal (Apps Script): Agenda, Gmail, Notion e voz ---------- */
 let D = (() => { try { return JSON.parse(localStorage.getItem('deskdash.data') || '{}'); } catch (e) { return {}; } })();
 const saveD = () => { try { localStorage.setItem('deskdash.data', JSON.stringify(D)); } catch (e) {} };
@@ -667,7 +771,7 @@ async function bk(action, extra, cfg) {
   return j;
 }
 function events() {
-  if (isConn()) return (D.cal || []).filter(e => new Date(e.end) > new Date()).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, allDay: e.allDay }; });
+  if (isConn()) return (D.cal || []).filter(e => new Date(e.end) > new Date()).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, end: new Date(e.end), allDay: e.allDay, cal: e.cal, guests: e.guests }; });
   return S.demo ? demoEvents() : [];
 }
 function nextMeeting() {
@@ -729,7 +833,7 @@ function summaryText() {
   } else parts.push('Buscando o clima…');
   const m = nextMeeting();
   const due = remList().filter(r => r.repeat !== 'daily' && remDueToday(r));
-  const a = m ? (m.off === 0 ? `Uma reunião às ${m.t}` : `Próxima reunião ${dayLabel(m.off)} às ${m.t}`) : 'Sem reuniões hoje';
+  const a = m ? (m.off === 0 ? `Um evento às ${m.t}` : `Próximo evento ${dayLabel(m.off)} às ${m.t}`) : 'Sem eventos hoje';
   const b = due.length ? `${due.map(r => r.name.toLowerCase()).slice(0, 2).join(' e ')} ${due.length > 1 ? 'vencem' : 'vence'} hoje` : 'nenhuma conta vence hoje';
   parts.push(`${a}, ${b}.`);
   return parts.join(' ');
@@ -758,7 +862,7 @@ const errMsg = k => D.err && D.err[k] ? `<div class="empty">${esc(D.err[k])}</di
 const CARDS = {
   music:     { label: 'Música', screen: 'home' },
   agenda:    { label: 'Google Agenda', screen: 'agenda' },
-  meeting:   { label: 'Próxima reunião', screen: 'home' },
+  meeting:   { label: 'Próximo evento', screen: 'home' },
   mail:      { label: 'Gmail', screen: 'tarefas' },
   notion:    { label: 'Notion', screen: 'tarefas' },
   remind:    { label: 'Lembretes', screen: 'lembretes' },
@@ -769,21 +873,35 @@ const visible = id => !S.hidden[id];
 const cardsFor = screen => S.order.filter(id => CARDS[id] && CARDS[id].screen === screen && visible(id));
 
 function cardMusic() {
-  return `<div class="card" data-card="music"><span class="eyebrow">Música · tocando agora${native() ? '' : demoTag()}</span>
+  return `<div class="card mcard" data-card="music"><span class="eyebrow">Música · tocando agora${native() ? '' : demoTag()}</span>
     <div class="music"><div class="art" id="m-art">${ic('note')}</div><div class="meta"><b id="m-title">—</b><span id="m-artist"></span></div></div>
     <div class="bar"><i id="m-bar"></i></div>
     <div class="ctrl"><button data-act="media:prev" aria-label="Anterior">${ic('prev')}</button><button class="play" data-act="media:toggle" id="m-play" aria-label="Tocar ou pausar">${ic('pause')}</button><button data-act="media:next" aria-label="Próxima">${ic('next')}</button></div>
     <div id="m-msg"></div></div>`;
 }
+let SEL = null;
+const fullDay = d => `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+function cardEvent() {
+  const e = events().slice(0, 8)[SEL]; if (!e) return '';
+  const when = e.allDay ? 'Dia todo' : e.end ? `${hhmm(e.s)} – ${hhmm(e.end)}` : e.t;
+  return `<div class="card evd" data-card="evd"><div class="evh"><span class="eyebrow">Detalhes do evento</span><button class="roundbtn" data-act="evt:close" aria-label="Fechar">${ic('close')}</button></div>
+    <h2 class="evt">${esc(e.n)}</h2>
+    <div class="evl"><span>Quando</span><b>${fullDay(e.s)}</b></div>
+    <div class="evl"><span>Horário</span><b>${when}</b></div>
+    ${e.cal ? `<div class="evl"><span>Agenda</span><b>${esc(e.cal)}</b></div>` : ''}
+    ${e.guests ? `<div class="evl"><span>Convidados</span><b>${e.guests}</b></div>` : ''}
+    <div class="add"><button class="btn solid" data-act="evt:open">Abrir no Google Agenda</button><button class="btn" data-act="evt:close">Fechar</button></div></div>`;
+}
+function openUrl(u) { const n = native(); if (n && n.openUrl) n.openUrl(u); else window.open(u, '_blank'); }
 function cardAgenda() {
   const ev = events().slice(0, 8);
-  const body = ev.length ? `<div class="list">${ev.map(e => `<div><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (isConn() ? (errMsg('cal') || '<div class="empty">Nenhum compromisso nos próximos 7 dias.</div>') : emptyConnect('o Google Agenda'));
+  const body = ev.length ? `<div class="list">${ev.map((e, i) => `<div class="evrow ${SEL === i ? 'sel' : ''}" data-act="evt:${i}"><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (isConn() ? (errMsg('cal') || '<div class="empty">Nenhum compromisso nos próximos 7 dias.</div>') : emptyConnect('o Google Agenda'));
   return `<div class="card" data-card="agenda"><span class="eyebrow">Google Agenda · próximos${demoTag()}</span>${body}</div>`;
 }
 function cardMeeting() {
   const m = nextMeeting();
-  const txt = m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : (isConn() ? 'Sem reuniões à vista' : 'Sem agenda conectada');
-  return `<div class="card meet" data-card="meeting"><div><span class="eyebrow">Próxima reunião${demoTag()}</span><b>${txt}</b></div>${ic('arrow', 'arrow')}</div>`;
+  const txt = m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : (isConn() ? 'Sem eventos à vista' : 'Sem agenda conectada');
+  return `<div class="card meet" data-card="meeting" ${m ? 'data-act="evt:next"' : ''}><div><span class="eyebrow">Próximo evento${demoTag()}</span><b>${txt}</b></div>${ic('arrow', 'arrow')}</div>`;
 }
 function mailWhen(iso) { const d = new Date(iso), o = daysUntil(d); return o === 0 ? hhmm(d) : o === -1 ? 'ontem' : WD[d.getDay()]; }
 function cardMail() {
@@ -808,14 +926,14 @@ function cardNotion() {
 }
 function cardRemind() {
   const l = remList();
-  const rows = l.length ? `<div class="list">${l.map((r, i) => `<div>${ic(remIcon(r.name))}<div class="m"><b>${esc(r.name)}</b></div><span class="w">${remWhen(r)}</span>${r.demo ? '' : `<button class="rm" data-act="rem:del:${i}" aria-label="Remover">${ic('trash')}</button>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
+  const rows = l.length ? `<div class="list">${l.map((r, i) => `<div ${r.demo ? '' : `class="editable" data-act="rem:edit:${i}"`}>${ic(remIcon(r.name))}<div class="m"><b>${esc(r.name)}</b></div><span class="w">${remWhen(r)}${r.time ? ' · ' + r.time : ''}</span>${r.demo ? '' : `<span class="pen">${ic('edit')}</span>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
   return `<div class="card" data-card="remind"><span class="eyebrow">Recorrentes${S.demo && !S.reminders.length ? demoTag() : ''}</span>${rows}<div class="add"><button class="btn" data-act="rem:add">${ic('plus')} Adicionar</button></div></div>`;
 }
 function cardCountdown() {
   const l = cdList();
-  return `<div class="card" data-card="countdown"><span class="eyebrow">Contagem regressiva</span><div class="cds">${l.slice(0, 3).map(c => `<div class="cd"><span class="eyebrow">${esc(c.name)}</span><b>${c.days}</b><span>${c.days === 1 ? 'DIA' : 'DIAS'}</span></div>`).join('')}</div>
-    ${l.length > 3 ? `<div class="list" style="margin-top:.6rem">${l.slice(3).map(c => `<div><div class="m"><b>${esc(c.name)}</b></div><span class="w">${c.days} dias</span></div>`).join('')}</div>` : ''}
-    <div class="add"><button class="btn" data-act="cd:add">${ic('plus')} Adicionar</button>${S.countdowns.length ? '<button class="btn" data-act="cd:del">Remover último</button>' : ''}</div></div>`;
+  return `<div class="card" data-card="countdown"><span class="eyebrow">Contagem regressiva</span><div class="cds">${l.slice(0, 3).map(c => `<div class="cd ${c.i === undefined ? '' : 'editable'}" ${c.i === undefined ? '' : `data-act="cd:edit:${c.i}"`}><span class="eyebrow">${esc(c.name)}</span><b>${c.days}</b><span>${c.days === 1 ? 'DIA' : 'DIAS'}</span></div>`).join('')}</div>
+    ${l.length > 3 ? `<div class="list" style="margin-top:.6rem">${l.slice(3).map(c => `<div ${c.i === undefined ? '' : `class="editable" data-act="cd:edit:${c.i}"`}><div class="m"><b>${esc(c.name)}</b></div><span class="w">${c.days} dias</span>${c.i === undefined ? '' : `<span class="pen">${ic('edit')}</span>`}</div>`).join('')}</div>` : ''}
+    <div class="add"><button class="btn" data-act="cd:add">${ic('plus')} Adicionar</button></div></div>`;
 }
 
 /* ---------- Calculadora ---------- */
@@ -909,12 +1027,13 @@ function cardTimer() {
   const lab = TM.mode === 'pomodoro' ? `Foco · ciclo ${(n % 4) + 1} de 4` : TM.mode === 'pausa' ? 'Pausa' : 'Timer';
   const mins = n * 25, tot = mins >= 60 ? `${Math.floor(mins / 60)}h${pad(mins % 60)}` : `${mins} min`;
   return `<div class="focus" data-card="timer">
-    <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tm-fg" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - TM.left / TM.total)}"/></svg>
-      <div class="mid"><b id="tm-time">${fmt(TM.left)}</b><span class="eyebrow">${lab}</span></div></div>
-    <div class="fside"><div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div>
+    <div class="fring"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="tm-fg" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - TM.left / TM.total)}"/></svg>
+      <div class="mid"><b id="tm-time">${fmt(TM.left)}</b><span class="eyebrow">${lab}</span></div></div></div>
+    <div class="fside">
+    <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div>
     <div class="seg"><button class="${TM.mode === 'pomodoro' ? 'on' : ''}" data-act="tm:mode:pomodoro">Pomodoro 25</button><button class="${TM.mode === 'pausa' ? 'on' : ''}" data-act="tm:mode:pausa">Pausa 5</button><button class="${TM.mode === 'timer' ? 'on' : ''}" data-act="tm:mode:timer">Timer</button></div>
-    ${TM.mode === 'timer' && !TM.run ? `<div class="add" style="justify-content:center"><button class="btn" data-act="tm:adj:-300">− 5 min</button><button class="btn" data-act="tm:adj:300">+ 5 min</button></div>` : ''}
-    <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div></div></div>`;
+    <div class="adj">${TM.mode === 'timer' && !TM.run ? `<button class="btn" data-act="tm:adj:-300">− 5 min</button><button class="btn" data-act="tm:adj:300">+ 5 min</button>` : ''}</div>
+    <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
 }
 
 /* ---------- música: lê o que está tocando (APK) ou mostra exemplo ---------- */
@@ -922,7 +1041,7 @@ function updateMusic() {
   const T = $('#m-title'); if (!T) return;
   const set = (title, artist, opts = {}) => {
     T.textContent = title; $('#m-artist').textContent = artist || '';
-    $('#m-bar').style.width = (opts.pct || 0) + '%';
+    $('#m-bar').style.width = (opts.pct || 0) + '%'; $('#m-bar').style.setProperty('--pct', (opts.pct || 0) + '%');
     const art = $('#m-art'); if (opts.art) { art.style.backgroundImage = `url(${opts.art})`; art.innerHTML = ''; } else { art.style.backgroundImage = ''; art.innerHTML = ic('note'); }
     $('#m-play').innerHTML = ic(opts.playing === false ? 'play' : 'pause');
     $('.ctrl', $('[data-card=music]')).style.opacity = opts.dim ? '.35' : '1';
@@ -961,6 +1080,7 @@ function renderHome() {
       <div class="plate"><div class="clock" id="clk"></div>
       <div class="date" id="dt"></div></div>
       <p class="summary" id="sum">${esc(summaryText())}</p>
+      ${visible('music') ? cardMusic() : ''}
     </div><div class="R stack">
       <div class="wx">${ic(icn, 'big')}<div class="deg">${has ? W.cur.t : '—'}<sup>°</sup></div><div class="side"><b>${esc(label)}</b><span>${today ? `máx ${today.max}° · mín ${today.min}°` : ''}</span></div></div>
       ${S.forecast && fc.length ? `<div class="card fc">${fc.map(f => { const dd = parseYmd(f.date); return `<div><span class="eyebrow">${WD[dd.getDay()]}</span>${ic(WMO(f.code)[2])}<b style="font-weight:400">${f.max}°</b><small>${f.min}°</small></div>`; }).join('')}</div>` : ''}
@@ -971,12 +1091,11 @@ function renderHome() {
         <div class="chip">${ic('wind')}<b>${W && W.aqi != null ? W.aqi : '—'}</b><span>${aqiLabel(W && W.aqi)}</span></div>
       </div>
       ${visible('meeting') ? cardMeeting() : ''}
-      ${visible('music') ? cardMusic() : ''}
     </div></div>`;
 }
 const SCREENS = {
   home: renderHome,
-  agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}${SEL !== null ? cardEvent() : ''}</div>`,
   tarefas: () => head('Caixa e tarefas') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   calc: () => head('Calculadora') + calcHtml(),
@@ -1082,10 +1201,25 @@ const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['t
 function renderNav() {
   $('#nav').innerHTML = TABS.map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
+function fitScreen(id) {
+  const el = $('#s-' + id); if (!el || id === 'cartoes' || !el.classList.contains('on')) return;
+  const over = () => el.scrollHeight > el.clientHeight + 1;
+  const hide = ['.fc', '.mcard .bar', '.chips', '.today', '.mcard .eyebrow', '.wx .side span'];
+  let g = 60;
+  while (over() && g--) {
+    const ls = $$('.list', el).filter(l => l.children.length > 1).sort((a, b) => b.children.length - a.children.length);
+    if (ls.length) { ls[0].lastElementChild.remove(); continue; }
+    const h = hide.map(q => $(q, el)).find(x => x && x.style.display !== 'none');
+    if (h) { h.style.display = 'none'; continue; }
+    const cds = $('.cds', el); if (cds && cds.children.length > 1) { cds.lastElementChild.remove(); continue; }
+    break;
+  }
+}
 function render(id) {
   const el = $('#s-' + id); if (!el) return;
   const top = el.scrollTop; el.innerHTML = SCREENS[id]();
   el.scrollTop = top;
+  tick(); fitScreen(id);
   if (id === 'cartoes') bindDrag();
   if (id === 'home') updateMusic();
   if (id === 'foco') tmPaint();
@@ -1101,16 +1235,21 @@ let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 const openModal = html => { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); const i = $('#sheet input'); if (i) setTimeout(() => i.focus(), 50); };
 const closeModal = () => $('#modal').classList.remove('on');
-let repPick = 'none';
-function modalReminder() {
-  repPick = 'none';
-  openModal(`<h3>Novo lembrete</h3><input id="f-name" placeholder="Ex.: Conta de luz"><input id="f-date" type="date" value="${ymd(new Date())}">
-    <div class="pick" id="f-rep">${Object.entries(REP).map(([k, v]) => `<button class="${k === 'none' ? 'on' : ''}" data-act="rep:${k}">${v}</button>`).join('')}</div>
-    <div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="rem:save">Salvar</button></div>`);
+let repPick = 'none', EDIT = null;
+function modalReminder(i) {
+  EDIT = i === undefined ? null : i; const r = EDIT === null ? { name: '', date: ymd(new Date()), repeat: 'none', time: '09:00' } : S.reminders[EDIT];
+  repPick = r.repeat || 'none';
+  openModal(`<h3>${EDIT === null ? 'Novo lembrete' : 'Editar lembrete'}</h3><input id="f-name" placeholder="Ex.: Conta de luz" value="${esc(r.name)}"><div class="two"><input id="f-date" type="date" value="${r.date || ymd(new Date())}"><input id="f-time" type="time" value="${r.time || '09:00'}"></div>
+    <div class="pick" id="f-rep">${Object.entries(REP).map(([k, v]) => `<button class="${k === repPick ? 'on' : ''}" data-act="rep:${k}">${v}</button>`).join('')}</div>
+    <div class="empty" id="f-hint">${repHint(repPick)}</div>
+    <div class="acts">${EDIT === null ? '' : '<button class="btn" data-act="rem:del">Excluir</button>'}<button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="rem:save">Salvar</button></div>`);
 }
-function modalCountdown() {
-  openModal(`<h3>Nova contagem regressiva</h3><input id="f-name" placeholder="Ex.: Viagem"><input id="f-date" type="date" value="${ymd(new Date(Date.now() + 30 * 864e5))}">
-    <div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="cd:save">Salvar</button></div>`);
+const repHint = k => ({ none: 'Avisa uma vez, na data e hora escolhidas.', daily: 'Avisa todo dia, na hora escolhida (a data só marca o começo).', weekly: 'Avisa toda semana, no mesmo dia da semana da data escolhida.', monthly: 'Avisa todo mês, no mesmo dia do mês da data escolhida.' })[k];
+function modalCountdown(i) {
+  EDIT = i === undefined ? null : i; const c = EDIT === null ? { name: '', date: ymd(new Date(Date.now() + 30 * 864e5)) } : S.countdowns[EDIT];
+  openModal(`<h3>${EDIT === null ? 'Nova contagem regressiva' : 'Editar contagem'}</h3><input id="f-name" placeholder="Ex.: Viagem" value="${esc(c.name)}"><input id="f-date" type="date" value="${c.date}">
+    <div class="empty">Mostra quantos dias faltam. No dia, o app avisa às 9h.</div>
+    <div class="acts">${EDIT === null ? '' : '<button class="btn" data-act="cd:del">Excluir</button>'}<button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="cd:save">Salvar</button></div>`);
 }
 function modalName() { openModal(`<h3>Seu nome</h3><input id="f-name" value="${esc(S.name)}"><div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="name:save">Salvar</button></div>`); }
 function modalCity() { openModal(`<h3>Cidade</h3><input id="f-city" placeholder="Digite e busque"><div class="acts"><button class="btn solid" data-act="city:search">Buscar</button></div><div class="res" id="f-res"></div>`); }
@@ -1157,14 +1296,22 @@ document.addEventListener('click', e => {
   }
   else if (a === 'rem') {
     if (b === 'add') modalReminder();
-    else if (b === 'save') { const n = $('#f-name').value.trim(); if (!n) return toast('Dê um nome ao lembrete'); S.reminders.push({ name: n, date: $('#f-date').value, repeat: repPick }); save(); closeModal(); render('lembretes'); }
-    else if (b === 'del') { S.reminders.splice(+c, 1); save(); render('lembretes'); }
+    else if (b === 'edit') modalReminder(+c);
+    else if (b === 'save') { const n = $('#f-name').value.trim(); if (!n) return toast('Dê um nome ao lembrete'); const r = { name: n, date: $('#f-date').value, repeat: repPick, time: $('#f-time').value || '09:00' }; if (EDIT === null) S.reminders.push(r); else S.reminders[EDIT] = r; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); checkAlerts(); }
+    else if (b === 'del') { if (EDIT !== null) { S.reminders.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
-  else if (a === 'rep') { repPick = b; $$('#f-rep button').forEach(x => x.classList.toggle('on', x.dataset.act === 'rep:' + b)); }
+  else if (a === 'evt') {
+    if (b === 'close') { SEL = null; render('agenda'); }
+    else if (b === 'open') { const e = events().slice(0, 8)[SEL]; const d = e ? e.s : new Date(); openUrl(`https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`); }
+    else if (b === 'next') { const m = nextMeeting(); SEL = Math.max(0, events().slice(0, 8).findIndex(e => m && e.n === m.n && e.t === m.t)); go('agenda'); }
+    else { SEL = SEL === +b ? null : +b; render('agenda'); }
+  }
+  else if (a === 'rep') { repPick = b; $$('#f-rep button').forEach(x => x.classList.toggle('on', x.dataset.act === 'rep:' + b)); const h = $('#f-hint'); if (h) h.textContent = repHint(b); }
   else if (a === 'cd') {
     if (b === 'add') modalCountdown();
-    else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-date').value; if (!n || !d) return toast('Preencha nome e data'); S.countdowns.push({ name: n, date: d }); save(); closeModal(); render('lembretes'); }
-    else if (b === 'del') { S.countdowns.pop(); save(); render('lembretes'); }
+    else if (b === 'edit') modalCountdown(+c);
+    else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-date').value; if (!n || !d) return toast('Preencha nome e data'); if (EDIT === null) S.countdowns.push({ name: n, date: d }); else S.countdowns[EDIT] = { name: n, date: d }; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); }
+    else if (b === 'del') { if (EDIT !== null) { S.countdowns.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
   else if (a === 'edit') { b === 'name' ? modalName() : modalCity(); }
   else if (a === 'name') { const n = $('#f-name').value.trim(); if (n) { S.name = n; save(); } closeModal(); render('cartoes'); }
@@ -1216,9 +1363,28 @@ async function checkUpdate(manual) {
   } catch (e) { if (manual) toast('Sem conexão para verificar' + (e && e.message ? ' (' + e.message + ')' : '')); }
 }
 
+/* ---------- avisos: lembretes e contagens (o app precisa estar aberto) ---------- */
+function askNotif() { const n = native(); if (n && n.askNotif) { try { n.askNotif(); } catch (e) {} } }
+function notifyUser(title, text) {
+  beep();
+  const n = native(); if (n && n.notify) { try { n.notify(title, text); } catch (e) {} }
+  if ($('#modal.on')) toast(title + ': ' + text);
+  else openModal(`<h3>${esc(title)}</h3><div class="empty" style="font-size:1rem">${esc(text)}</div><div class="acts"><button class="btn solid" data-act="modal:close">OK</button></div>`);
+}
+function checkAlerts() {
+  const now = new Date(), today = ymd(now), hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  S.fired = S.fired || {}; Object.keys(S.fired).forEach(k => { if (!k.endsWith(today)) delete S.fired[k]; });
+  let ch = false;
+  S.reminders.forEach((r, i) => { const k = 'r' + i + r.name + today; if (!remDueToday(r) || hm < (r.time || '09:00') || S.fired[k]) return; S.fired[k] = 1; ch = true; notifyUser('Lembrete', r.name); });
+  const xm = new Date(now.getFullYear(), 11, 25), cds = S.countdowns.map(c => ({ name: c.name, date: c.date })).concat([{ name: 'Natal', date: ymd(xm) }]);
+  cds.forEach(c => { const k = 'c' + c.name + today; if (c.date !== today || hm < '09:00' || S.fired[k]) return; S.fired[k] = 1; ch = true; notifyUser('Contagem regressiva', 'Chegou o dia: ' + c.name); });
+  if (ch) save();
+}
+setInterval(checkAlerts, 20000); setTimeout(checkAlerts, 3000);
+
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
 function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = Math.min(Math.min(w, h) / 24, 22) + 'px'; }
-addEventListener('resize', setRem); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
+addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
 applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);

@@ -358,10 +358,10 @@ input{user-select:text;-webkit-user-select:text}
 @media (orientation:landscape){
   :root[data-style="neu"] #nav{margin:.9rem 0 .9rem .9rem;border-radius:1.7rem;width:4.1rem;padding:.7rem .3rem;align-items:center;gap:.3rem}
   :root[data-style="neu"] #nav button{width:2.7rem}
-  :root[data-style="glass"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.7rem;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
-  :root[data-style="glass"] #nav button.on{background:var(--accent-soft);border-radius:1.1rem}
-  :root[data-style="glass"] #nav button,:root[data-style="neu"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
-  :root[data-style="glass"] #nav button{width:2.7rem}
+  :root[data-style="glass"] #nav,:root[data-style="rr"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.7rem;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
+  :root[data-style="glass"] #nav button.on,:root[data-style="rr"] #nav button.on{background:var(--accent-soft);border-radius:1.1rem}
+  :root[data-style="glass"] #nav button,:root[data-style="neu"] #nav button,:root[data-style="rr"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
+  :root[data-style="glass"] #nav button,:root[data-style="rr"] #nav button{width:2.7rem}
 }
 :root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
 :root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
@@ -802,7 +802,7 @@ input{user-select:text;-webkit-user-select:text}
 /* tela inicial do rádio: sem menus (fora do fluxo) até tocar */
 :root[data-style="rr"] body[data-scr="home"] #nav{position:fixed;left:0;bottom:0;z-index:30;transition:opacity .4s ease}
 @media (orientation:portrait){:root[data-style="rr"] body[data-scr="home"] #nav{right:0}}
-@media (orientation:landscape){:root[data-style="rr"] body[data-scr="home"] #nav{top:0;margin:0;border-radius:0;background:#000}}
+@media (orientation:landscape){:root[data-style="rr"] body[data-scr="home"] #nav{top:0;bottom:0}}
 :root[data-style="rr"] body[data-scr="home"]:not(.navshow) #nav{opacity:0;pointer-events:none}
 :root:not([data-style="px"]) .ctrl button{border-radius:50%;outline:0}
 :root:not([data-style="px"]) .ctrl button:active,:root:not([data-style="px"]) .ctrl button:focus{border-radius:50%}

@@ -659,8 +659,13 @@ input{user-select:text;-webkit-user-select:text}
 .mcard.open .bar{width:100%;height:5px;margin:0}
 .mcard.open .ctrl{margin-top:.2rem;gap:2.4rem}
 .mcard.open .ctrl .play{width:3.7rem;height:3.7rem}
-@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;padding:.8rem .9rem}.mcard.open .art{width:6rem;height:6rem}.mcard.open .ctrl .play{width:3rem;height:3rem}.mcard.open .music .meta b{font-size:1.05rem}}
-.L.mo .home-top,.L.mo .plate{display:none}
+@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;padding:.8rem .9rem}.mcard.open{row-gap:.5rem;min-height:0}.mcard.open .music{gap:.5rem}.mcard.open .art{width:5.2rem;height:5.2rem}.mcard.open .ctrl{margin-top:0}.mcard.open .ctrl .play{width:2.8rem;height:2.8rem}.mcard.open .music .meta b{font-size:1.05rem}}
+.plate{transition:height var(--ae),padding var(--ae)}
+.plate .clock{transition:font-size var(--ae),margin var(--ae)}
+.date{max-height:3rem;overflow:hidden;transition:max-height var(--ae),opacity .3s ease,padding var(--ae),margin var(--ae),border-color .4s ease}
+.L.mo .plate{flex:none;height:var(--mh);padding-top:calc((var(--mh) - var(--mf)) / 2);padding-bottom:calc((var(--mh) - var(--mf)) / 2);overflow:hidden}
+.L.mo .clock{font-size:var(--mf);margin:0;line-height:1}
+.L.mo .date{max-height:0;opacity:0;padding:0;margin:0;border-color:transparent}
 .date{transition:border-color .4s ease}
 .plate.open .date{border-bottom-color:transparent}
 /* relógio expansível (duplo toque): o player some e o relógio cresce */
@@ -749,7 +754,6 @@ input{user-select:text;-webkit-user-select:text}
 /* sombra de elevação nos números do relógio */
 .clock{filter:drop-shadow(0 .22rem .12rem rgba(0,0,0,.4)) drop-shadow(0 .9rem .9rem rgba(0,0,0,.38)) drop-shadow(0 1.7rem 1.7rem rgba(0,0,0,.3))}
 :root[data-mode="day"] .clock{filter:drop-shadow(0 .22rem .12rem rgba(60,40,20,.28)) drop-shadow(0 .9rem .9rem rgba(60,40,20,.24)) drop-shadow(0 1.7rem 1.7rem rgba(60,40,20,.18))}
-:root[data-style="px"] .clock{filter:drop-shadow(.14rem .3rem 0 rgba(20,0,40,.8)) drop-shadow(0 1rem .5rem rgba(0,0,0,.45))}
 /* 8 bits: um bichinho original come os pontinhos ao redor do anel */
 .ring .pels,.ring .cr{display:none}
 :root[data-style="px"] .ring .pels,:root[data-style="px"] .ring .cr{display:block}
@@ -888,12 +892,12 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 /* ---------- configurações (guardadas no aparelho) ---------- */
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
-  style: 'glass', mode: 'auto', seconds: false, big: false, forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
+  style: 'glass', mode: 'auto', hfmt: '24', big: false, forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
-const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'seconds', 'big', 'forecast', 'demo', 'speak', 'assist'];
+const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'hfmt', 'big', 'forecast', 'demo', 'speak', 'assist'];
 const save = () => {
   try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {}
   try { const o = {}; PREF_KEYS.forEach(k => o[k] = S[k]); document.cookie = 'dd_pref=' + encodeURIComponent(JSON.stringify(o)) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {}
@@ -1169,36 +1173,24 @@ function clockOpen() {
   }
 }
 function musicOpen() {
-  const c = $('.mcard'), sm = $('#s-home .summary'), L = c && c.parentNode; if (!c || !sm || CLOCK_OPEN) return;
-  const els = [$('#s-home .home-top'), $('#s-home .plate')].filter(Boolean);
+  const c = $('.mcard'), sm = $('#s-home .summary'), L = c && c.parentNode, P = $('#s-home .plate'); if (!c || !sm || !P || CLOCK_OPEN) return;
   const open = !MUSIC_OPEN; MUSIC_OPEN = open;
-  const dim = e => { const k = getComputedStyle(e); return { h: e.offsetHeight, mt: k.marginTop, mb: k.marginBottom, pt: k.paddingTop, pb: k.paddingBottom }; };
-  const coll = { height: '0px', opacity: '0', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', overflow: 'hidden' };
-  const T = ['height', 'opacity', 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom'].map(k => k + ' ' + AE).join(',');
-  let D = open ? els.map(dim) : null;
-  const h0 = c.offsetHeight, s0 = sm.offsetHeight;
+  const wi = $('#s-home .wx .ic'), H = Math.round(wi ? wi.getBoundingClientRect().height : 44) || 44;
+  L.style.setProperty('--mh', H + 'px'); L.style.setProperty('--mf', Math.round(H * .62) + 'px');
+  const h0 = c.offsetHeight, s0 = sm.offsetHeight, p0 = P.offsetHeight;
   // mede o estado final sem transições
-  c.classList.add('nt'); sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = open ? '0px' : 'auto';
+  c.classList.add('nt'); P.style.transition = 'none'; sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = open ? '0px' : 'auto'; P.style.height = '';
   L.classList.toggle('mo', open); c.classList.toggle('open', open); sm.classList.toggle('gone', open);
-  if (!open) D = els.map(dim);
-  const h1 = c.offsetHeight, s1 = open ? 0 : sm.offsetHeight;
+  const h1 = c.offsetHeight, s1 = open ? 0 : sm.offsetHeight, p1 = open ? H : P.offsetHeight;
   // volta ao inicial
   L.classList.toggle('mo', !open); c.classList.toggle('open', !open); sm.classList.toggle('gone', !open);
-  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px';
-  if (open) els.forEach((e, k) => { e.style.height = D[k].h + 'px'; e.style.overflow = 'hidden'; });
-  else { L.classList.remove('mo'); els.forEach(e => Object.assign(e.style, coll)); }
+  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px'; P.style.height = p0 + 'px';
   void c.offsetWidth;
-  c.classList.remove('nt'); sm.style.transition = ''; c.style.transition = ''; if (!open) c.style.overflow = 'hidden';
-  els.forEach(e => { e.style.transition = T; });
+  c.classList.remove('nt'); sm.style.transition = ''; P.style.transition = ''; c.style.transition = ''; if (!open) c.style.overflow = 'hidden';
   void c.offsetWidth;
-  c.classList.toggle('open', open); sm.classList.toggle('gone', open);
-  c.style.height = h1 + 'px'; sm.style.height = s1 + 'px';
-  els.forEach((e, k) => { if (open) Object.assign(e.style, coll); else Object.assign(e.style, { height: D[k].h + 'px', opacity: '1', marginTop: D[k].mt, marginBottom: D[k].mb, paddingTop: D[k].pb === undefined ? '' : D[k].pt, paddingBottom: D[k].pb }); });
-  setTimeout(() => {
-    c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = '';
-    els.forEach(e => e.removeAttribute('style'));
-    if (open) L.classList.add('mo');
-  }, 650);
+  L.classList.toggle('mo', open); c.classList.toggle('open', open); sm.classList.toggle('gone', open);
+  c.style.height = h1 + 'px'; sm.style.height = s1 + 'px'; P.style.height = p1 + 'px';
+  setTimeout(() => { c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = ''; P.style.height = ''; }, 650);
 }
 const fullDay = d => dateLine(d);
 function cardEvent() {
@@ -1478,10 +1470,10 @@ function rrHome() {
 }
 function rrPaint(d) {
   const t = $('#rr-t'); if (!t) return;
-  const h24 = d.getHours(), h12 = h24 % 12 || 12, hh = (h12 < 10 ? ' ' : '') + h12, mm = pad(d.getMinutes()), on = d.getSeconds() % 2 === 0;
+  const h24 = d.getHours(), h12 = S.hfmt === '12' ? h24 % 12 || 12 : h24, hh = (h12 < 10 && S.hfmt === '12' ? ' ' : h12 < 10 ? '0' : '') + h12, mm = pad(d.getMinutes()), on = d.getSeconds() % 2 === 0;
   const html = `<div class="rr-h">${pair7(hh)}</div><div class="rr-c ${on ? 'on' : ''}"><i></i><i></i></div><div class="rr-m">${pair7(mm)}</div>`;
   if (t.dataset.k !== hh + mm + (on ? 1 : 0)) { t.dataset.k = hh + mm + (on ? 1 : 0); t.innerHTML = html; }
-  $('#rr-am').classList.toggle('on', h24 < 12); $('#rr-pm').classList.toggle('on', h24 >= 12);
+  const ap = S.hfmt === '12'; $('#rr-am').style.visibility = $('#rr-pm').style.visibility = ap ? '' : 'hidden'; $('#rr-am').classList.toggle('on', h24 < 12); $('#rr-pm').classList.toggle('on', h24 >= 12);
   const dt = $('#rr-dt'); if (dt) dt.textContent = dateLine(d);
   const np = $('#rr-np'); if (np) {
     let txt = ''; const nat = native();
@@ -1591,7 +1583,7 @@ function renderConfig() {
     </div>
     <div class="grp g-in">
     <div class="sec"><span class="eyebrow">Início</span></div>
-    <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Mostrar segundos', tg('set:seconds', S.seconds))}${row('Relógio grande', tg('set:big', S.big))}</div></div>
+    <div class="card"><div class="tl">${row('Previsão de 3 dias', tg('set:forecast', S.forecast))}${row('Formato da hora', pick('hfmt', S.hfmt, [['24', '24h'], ['12', 'AM/PM']]))}${row('Relógio grande', tg('set:big', S.big))}</div></div>
     </div>
     <div class="grp g-ve">
     <div class="sec"><span class="eyebrow">Versão</span></div>
@@ -1788,7 +1780,7 @@ document.addEventListener('submit', e => { if (e.target.id === 'askform') { e.pr
 /* ---------- relógio, atualização e arranque ---------- */
 function tick() {
   const d = new Date(), c = $('#clk');
-  if (c) c.innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + (S.seconds ? `<small>:${pad(d.getSeconds())}</small>` : '');
+  if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
 }
@@ -1856,7 +1848,7 @@ const DICT = [
   ['Voz', 'Voz', 'Voice'], ['Falar', 'Hablar', 'Speak'], ['Escreva sua pergunta', 'Escribe tu pregunta', 'Type your question'], ['Pensando…', 'Pensando…', 'Thinking…'], ['Ouvindo…', 'Escuchando…', 'Listening…'], ['Toque e fale', 'Toca y habla', 'Tap and speak'], ['Voz só no app Android', 'Voz solo en la app Android', 'Voice only in the Android app'], ['Voz só no app Android; escreva abaixo', 'Voz solo en la app Android; escribe abajo', 'Voice only in the Android app; type below'], ['Voz indisponível', 'Voz no disponible', 'Voice unavailable'], ['Toque no microfone e fale, ou escreva abaixo.', 'Toca el micrófono y habla, o escribe abajo.', 'Tap the mic and speak, or type below.'], ['Qual minha agenda de amanhã?', '¿Cuál es mi agenda de mañana?', "What's on my agenda tomorrow?"], ['Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.', 'Mañana tienes el club de lectura a las 20:00. El resto del día está libre.', "Tomorrow you have book club at 8:00 PM. The rest of the day is free."],
   ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
   ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
-  ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Mostrar segundos', 'Mostrar segundos', 'Show seconds'], ['Relógio grande', 'Reloj grande', 'Large clock'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
+  ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Relógio grande', 'Reloj grande', 'Large clock'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
   ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.', 'Generado por la guía en backend/LEIA-ME.md. Se queda solo en este dispositivo.', 'Generated by the guide in backend/LEIA-ME.md. Stays on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],

@@ -7,13 +7,19 @@
 <meta name="theme-color" content="#f0d9ec">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Desk Dash</title>
 <style>
 @font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/montserrat-latin-wght-normal.woff2) format('woff2')}
 
 /* ---------- unidade base: 15px em 360 de largura (retrato) ou de altura (paisagem) ---------- */
 html{font-size:min(calc(100vw/24),22px)}
-@media (orientation:landscape){html{font-size:min(calc(100vh/24),22px)}}
+@media (orientation:landscape){html{font-size:min(calc(100vh/24),calc(100vw/50))}}
 
 /* ---------- tokens de tema ---------- */
 :root{
@@ -1676,7 +1682,7 @@ function renderConfig() {
     </div>
     <div class="grp g-ve">
     <div class="sec"><span class="eyebrow">Versão</span></div>
-    <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}</div></div>
+    <div class="card"><div class="tl">${row(`<span class="val">${esc(build.slice(0, 19))}</span>`, '<button class="btn" data-act="update">Verificar atualização</button>')}${pwaRow()}</div></div>
     </div>
   </div><div>
     <div class="grp g-ap">
@@ -1862,6 +1868,7 @@ document.addEventListener('click', e => {
   else if (a === 'coffee') { if (b === 'toggle') { coffeeOpen = !coffeeOpen; render('cartoes'); } else copyPix(); }
   else if (a === 'calc') calcKey(b);
   else if (a === 'update') checkUpdate(true);
+  else if (a === 'pwa') pwaInstall();
   else if (a === 'modal') closeModal();
 });
 
@@ -1881,25 +1888,27 @@ let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
 /* atualização automática só entra com o app parado na tela inicial (nunca no meio do uso) */
 setInterval(() => { if (PENDING_UPDATE && cur === 'home' && Date.now() - LAST_TOUCH > 120000) location.reload(); }, 30000);
 async function checkUpdate(manual) {
-  if (!window.Capacitor && !native()) { if (manual) toast('Atualização automática só no app Android'); return; }
+  const web = !window.Capacitor && !native();
+  if (web && !/^https?:$/.test(location.protocol)) { if (manual) toast('Versão remota indisponível'); return; }
   try {
-    const url = REMOTE + '?t=' + Date.now();
-    const t = await nfetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    const url = (web ? location.origin + location.pathname : REMOTE) + '?t=' + Date.now();
+    const t = await (web ? fetch(url, { cache: 'no-store' }) : nfetch(url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
     const m = t.match(/name="deskdash-build" content="([^"]+)"/);
     if (!m || m[1] === 'dev') { if (manual) toast('Versão remota indisponível'); return; }
     const mine = $('meta[name=deskdash-build]').content;
     if (mine !== 'dev' && m[1] > mine) {
-      localStorage.setItem('deskdash.remote.html', t); localStorage.setItem('deskdash.remote.tries', '0');
+      if (!web) { localStorage.setItem('deskdash.remote.html', t); localStorage.setItem('deskdash.remote.tries', '0'); }
       if (manual) { toast('Atualizando…'); setTimeout(() => location.reload(), 700); } else PENDING_UPDATE = true;
     } else if (manual) toast('Você já está na versão mais recente');
   } catch (e) { if (manual) toast('Sem conexão para verificar' + (e && e.message ? ' (' + e.message + ')' : '')); }
 }
 
 /* ---------- avisos: lembretes e contagens (o app precisa estar aberto) ---------- */
-function askNotif() { const n = native(); if (n && n.askNotif) { try { n.askNotif(); } catch (e) {} } }
+function askNotif() { const n = native(); if (n && n.askNotif) { try { n.askNotif(); } catch (e) {} } else if (!n && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} } }
 function notifyUser(title, text) {
   beep();
   const n = native(); if (n && n.notify) { try { n.notify(title, text); } catch (e) {} }
+  else if (!n && window.Notification && Notification.permission === 'granted') { try { new Notification(title, { body: text, icon: 'icons/icon-192.png' }); } catch (e) {} }
   if ($('#modal.on')) toast(title + ': ' + text);
   else openModal(`<h3>${esc(title)}</h3><div class="empty" style="font-size:1rem">${esc(text)}</div><div class="acts"><button class="btn solid" data-act="modal:close">OK</button></div>`);
 }
@@ -1915,7 +1924,7 @@ function checkAlerts() {
 setInterval(checkAlerts, 20000); setTimeout(checkAlerts, 3000);
 
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
-function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = Math.min(Math.min(w, h) / 24, 22) + 'px'; }
+function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = (w > h ? Math.min(h / 24, w / 50) : Math.min(w / 24, 22)) + 'px'; }
 addEventListener('input', e => { if (e.target.id !== 'f-tmin') return; const v = +e.target.value, o = $('#tp-v'); if (o) o.textContent = v; e.target.style.setProperty('--p', ((v - 1) / 59 * 100) + '%'); $$('.tchips button').forEach(b => b.classList.toggle('on', +b.textContent === v)); });
 let NAVT; addEventListener('pointerdown', () => { if (S.style !== 'rr' || cur !== 'home') return; document.body.classList.add('navshow'); clearTimeout(NAVT); NAVT = setTimeout(() => document.body.classList.remove('navshow'), 5000); }, true);
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { CLOCK_OPEN = false; const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
@@ -2010,6 +2019,23 @@ fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);
 setTimeout(() => { try { localStorage.setItem('deskdash.remote.tries', '0'); } catch (e) {} }, 10000);
 setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 6 * 3600 * 1000);
+/* ---------- app instalável (PWA): só no navegador; o APK não usa ---------- */
+let PWA_EVT = null;
+const pwaWeb = () => !native() && !window.Capacitor && location.protocol === 'https:';
+const pwaStandalone = () => matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone === true;
+function pwaRow() {
+  if (!pwaWeb() || pwaStandalone()) return '';
+  const row = (l, r) => `<div class="it"><span>${l}</span><span class="sp"></span>${r}</div>`;
+  if (PWA_EVT) return row('Instalar como app', '<button class="btn solid" data-act="pwa">Instalar</button>');
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return row('Instalar como app', '<span class="val">Compartilhar › Adicionar à Tela de Início</span>');
+  return '';
+}
+async function pwaInstall() { if (!PWA_EVT) return; const e = PWA_EVT; PWA_EVT = null; try { e.prompt(); await e.userChoice; } catch (x) {} if (cur === 'cartoes') render('cartoes'); }
+if (pwaWeb()) {
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EVT = e; if (cur === 'cartoes') render('cartoes'); let seen = 0; try { seen = +localStorage.getItem('deskdash.pwa.tip') || 0; } catch (x) {} if (!seen) { try { localStorage.setItem('deskdash.pwa.tip', '1'); } catch (x) {} setTimeout(() => toast('Dá para instalar como app: Config › Versão'), 2500); } });
+  addEventListener('appinstalled', () => { PWA_EVT = null; if (cur === 'cartoes') render('cartoes'); });
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 </script>
 </body>
 </html>

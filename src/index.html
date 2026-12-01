@@ -1023,13 +1023,97 @@ async function bk(action, extra, cfg) {
   if (!j.ok) throw new Error(j.error || 'erro no intermediário');
   return j;
 }
+/* ---------- agenda pelo link secreto iCal do Google Agenda (sem login; no navegador o Google bloqueia, só no APK) ---------- */
+const icalOn = () => !isConn() && !!S.ical;
+const calConn = () => isConn() || !!S.ical;
+function icsZoned(y, mo, d, h, mi, se, tz) {
+  const g = Date.UTC(y, mo, d, h, mi, se);
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const p = {}; f.formatToParts(new Date(g)).forEach(x => { p[x.type] = +x.value; });
+    return new Date(g - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - g));
+  } catch (e) { return new Date(y, mo, d, h, mi, se); }
+}
+function icsDate(k, v) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?/.exec(v); if (!m) return null;
+  const [y, mo, d] = [+m[1], +m[2] - 1, +m[3]];
+  if (!m[4]) return { d: new Date(y, mo, d), allDay: true };
+  const [h, mi, se] = [+m[4], +m[5], +m[6]], tz = (/TZID=([^;:]+)/.exec(k) || [])[1];
+  return { d: m[7] ? new Date(Date.UTC(y, mo, d, h, mi, se)) : tz ? icsZoned(y, mo, d, h, mi, se, tz) : new Date(y, mo, d, h, mi, se), allDay: false };
+}
+function icsParse(txt, from, to) {
+  const lines = txt.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), raw = []; let c = null;
+  for (const ln of lines) {
+    if (ln === 'BEGIN:VEVENT') c = { ex: [] };
+    else if (ln === 'END:VEVENT') { if (c && c.s) raw.push(c); c = null; }
+    else if (c) {
+      const i = ln.indexOf(':'); if (i < 0) continue;
+      const k = ln.slice(0, i), v = ln.slice(i + 1), n = k.split(';')[0];
+      if (n === 'DTSTART') c.s = icsDate(k, v); else if (n === 'DTEND') c.e = icsDate(k, v);
+      else if (n === 'SUMMARY') c.n = v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1');
+      else if (n === 'RRULE') c.rr = v; else if (n === 'UID') c.uid = v; else if (n === 'STATUS') c.st = v;
+      else if (n === 'EXDATE') v.split(',').forEach(x => { const t = icsDate(k, x); if (t) c.ex.push(+t.d); });
+      else if (n === 'RECURRENCE-ID') { const t = icsDate(k, v); if (t) c.rid = +t.d; }
+    }
+  }
+  const moved = new Set(raw.filter(e => e.rid).map(e => e.uid + '|' + e.rid)), out = [];
+  const add = (e, s) => {
+    if (moved.has(e.uid + '|' + +s) && !e.rid) return;
+    const dur = e.e ? e.e.d - e.s.d : (e.s.allDay ? 864e5 : 0), en = new Date(+s + dur);
+    if (en > from && s < to && e.st !== 'CANCELLED' && !e.ex.includes(+s)) out.push({ start: s.toISOString(), end: en.toISOString(), allDay: e.s.allDay, title: e.n || '(sem título)' });
+  };
+  const WDS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  for (const e of raw) {
+    if (!e.rr || e.rid) { add(e, e.s.d); continue; }
+    const r = {}; e.rr.split(';').forEach(x => { const [a, b] = x.split('='); r[a] = b; });
+    const iv = +r.INTERVAL || 1, max = r.COUNT ? +r.COUNT : Infinity, until = r.UNTIL ? icsDate('', r.UNTIL).d : null, st = e.s.d;
+    const byd = r.BYDAY ? r.BYDAY.split(',').map(x => { const m = /^([+-]?\d+)?(\w\w)$/.exec(x); return { n: m[1] ? +m[1] : 0, w: WDS.indexOf(m[2]) }; }) : null;
+    const bmd = r.BYMONTHDAY ? r.BYMONTHDAY.split(',').map(Number) : null;
+    const at = (y, mo, d) => { const x = new Date(st); x.setFullYear(y, mo, d); return x; };
+    let n = 0, guard = 0;
+    const emit = x => { if (x < st || (until && x > until) || n >= max) return; n++; add(e, x); };
+    for (let k = 0; guard < 2000; k++, guard++) {
+      let cands = [];
+      if (r.FREQ === 'DAILY') { const x = new Date(st); x.setDate(st.getDate() + k * iv); cands = [x]; }
+      else if (r.FREQ === 'WEEKLY') {
+        const base = new Date(st); base.setDate(st.getDate() - st.getDay() + k * 7 * iv);
+        cands = (byd || [{ w: st.getDay() }]).map(b => { const x = new Date(base); x.setDate(base.getDate() + b.w); return x; }).sort((a, b) => a - b);
+      } else if (r.FREQ === 'MONTHLY') {
+        const y = st.getFullYear(), mo = st.getMonth() + k * iv, dim = new Date(y, mo + 1, 0).getDate();
+        if (bmd) cands = bmd.map(d => at(y, mo, d < 0 ? dim + d + 1 : d)).filter(x => x.getMonth() === ((mo % 12) + 12) % 12);
+        else if (byd) cands = byd.map(b => { const all = []; for (let d = 1; d <= dim; d++) if (new Date(y, mo, d).getDay() === b.w) all.push(d); const d = b.n > 0 ? all[b.n - 1] : b.n < 0 ? all[all.length + b.n] : null; return d ? at(y, mo, d) : null; }).filter(Boolean);
+        else if (st.getDate() <= dim) cands = [at(y, mo, st.getDate())];
+      } else if (r.FREQ === 'YEARLY') { const x = at(st.getFullYear() + k * iv, st.getMonth(), st.getDate()); if (x.getDate() === st.getDate()) cands = [x]; }
+      else break;
+      if (!cands.length && r.FREQ === 'DAILY') break;
+      const first = cands[0] || at(st.getFullYear(), st.getMonth(), st.getDate());
+      if (first > to || (until && first > until) || n >= max) break;
+      cands.forEach(emit);
+    }
+  }
+  return out.sort((a, b) => a.start < b.start ? -1 : 1);
+}
+async function icalRefresh(url) {
+  const u = url || S.ical; if (!u) return;
+  const r = await nfetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const t = await r.text(); if (!/BEGIN:VCALENDAR/.test(t)) throw new Error('o link não é de uma agenda (.ics)');
+  const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), now.getDate()), to = new Date(+from + 15 * 864e5);
+  return icsParse(t, from, to);
+}
+async function icalSync() {
+  if (!icalOn()) return;
+  D.err = D.err || {};
+  try { D.ical = await icalRefresh(); D.err.ical = null; } catch (e) { D.err.ical = /Failed to fetch|NetworkError|Load failed/i.test(e.message) && !native() ? 'no navegador, o Google não libera o link iCal; use o app Android' : e.message; }
+  saveD(); if (typeof render === 'function' && !$('#modal.on') && (cur === 'home' || cur === 'agenda')) render(cur);
+}
 function events() {
+  if (icalOn()) return (D.ical || []).filter(e => new Date(e.end) > new Date()).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, end: new Date(e.end), allDay: e.allDay }; });
   if (isConn()) return (D.cal || []).filter(e => new Date(e.end) > new Date()).map(e => { const s = new Date(e.start); return { off: Math.max(0, daysUntil(s)), t: e.allDay ? 'dia todo' : hhmm(s), n: e.title, s, end: new Date(e.end), allDay: e.allDay, cal: e.cal, guests: e.guests }; });
   return S.demo ? demoEvents() : [];
 }
 function nextMeeting() {
   const ev = events();
-  if (isConn()) return ev.find(e => !e.allDay && e.s >= new Date()) || null;
+  if (calConn()) return ev.find(e => !e.allDay && e.s >= new Date()) || null;
   if (!S.demo) return null;
   const nowT = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
   return ev.find(e => e.off > 0 || e.t >= nowT) || ev[0];
@@ -1233,13 +1317,13 @@ function cardEvent() {
 function openUrl(u) { const n = native(); if (n && n.openUrl) n.openUrl(u); else window.open(u, '_blank'); }
 function cardAgenda() {
   const ev = events().slice(0, 8);
-  const body = ev.length ? `<div class="list">${ev.map((e, i) => `<div class="evrow ${SEL === i ? 'sel' : ''}" data-act="evt:${i}"><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (isConn() ? (errMsg('cal') || '<div class="empty">Nenhum compromisso nos próximos 7 dias.</div>') : emptyConnect('o Google Agenda'));
-  return `<div class="card" data-card="agenda"><span class="eyebrow">Google Agenda · próximos${demoTag()}</span>${body}</div>`;
+  const body = ev.length ? `<div class="list">${ev.map((e, i) => `<div class="evrow ${SEL === i ? 'sel' : ''}" data-act="evt:${i}"><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (calConn() ? (errMsg(icalOn() ? 'ical' : 'cal') || '<div class="empty">Nenhum compromisso nos próximos dias.</div>') : emptyConnect('o Google Agenda'));
+  return `<div class="card" data-card="agenda"><span class="eyebrow">Google Agenda · próximos${calConn() ? '' : demoTag()}</span>${body}</div>`;
 }
 function cardMeeting() {
   const m = nextMeeting();
-  const txt = m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : (isConn() ? 'Sem eventos à vista' : 'Sem agenda conectada');
-  return `<div class="card meet" data-card="meeting" ${m ? 'data-act="evt:next"' : ''}><div><span class="eyebrow">Próximo evento${demoTag()}</span><b>${txt}</b></div>${ic('arrow', 'arrow')}</div>`;
+  const txt = m ? `${m.off === 0 ? 'Hoje' : dayLabel(m.off)[0].toUpperCase() + dayLabel(m.off).slice(1)} · ${m.t}` : (calConn() ? 'Sem eventos à vista' : 'Sem agenda conectada');
+  return `<div class="card meet" data-card="meeting" ${m ? 'data-act="evt:next"' : ''}><div><span class="eyebrow">Próximo evento${calConn() ? '' : demoTag()}</span><b>${txt}</b></div>${ic('arrow', 'arrow')}</div>`;
 }
 function mailWhen(iso) { const d = new Date(iso), o = daysUntil(d); return o === 0 ? hhmm(d) : o === -1 ? 'ontem' : WD[d.getDay()]; }
 function cardMail() {
@@ -1740,7 +1824,7 @@ function renderConfig() {
     </div>
     <div class="grp g-co">
     <div class="sec"><span class="eyebrow">Contas</span></div>
-    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}${nat ? '' : row('Spotify' + (spConn() ? `<small id="sp-st" style="display:block;color:var(--ink3);font-size:.62rem;margin-top:.15rem">${esc(SP.st || 'Conectado')}</small>` : ''), spConn() ? '<button class="btn" data-act="sp:out">Sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
+    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${isConn() ? '' : row('Agenda (link iCal)', S.ical ? '<button class="val" data-act="ical:open">Conectada</button>' : '<button class="btn" data-act="ical:open">Conectar</button>')}${row('Leitura de música', media)}${nat ? '' : row('Spotify' + (spConn() ? `<small id="sp-st" style="display:block;color:var(--ink3);font-size:.62rem;margin-top:.15rem">${esc(SP.st || 'Conectado')}</small>` : ''), spConn() ? '<button class="btn" data-act="sp:out">Sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
     </div>
     <div class="grp g-su">
     <div class="sec"><span class="eyebrow">Apoie</span></div>
@@ -1826,6 +1910,17 @@ function modalTimer() {
 }
 function modalName() { openModal(`<h3>Seu nome</h3><input id="f-name" value="${esc(S.name)}"><div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="name:save">Salvar</button></div>`); }
 function modalCity() { openModal(`<h3>Cidade</h3><input id="f-city" placeholder="Digite e busque"><div class="acts"><button class="btn solid" data-act="city:search">Buscar</button></div><div class="res" id="f-res"></div>`); }
+function modalIcal() {
+  openModal(`<h3>Agenda pelo link iCal</h3><input id="f-ical" placeholder="Cole o endereço secreto (termina em .ics)" value="${esc(S.ical || '')}" autocapitalize="off" autocomplete="off"><div class="empty" id="f-imsg">No Google Agenda pelo computador: Configurações › sua agenda › Integrar agenda › Endereço secreto no formato iCal.<br>Mostra seus próximos compromissos (só leitura). O link fica salvo só neste aparelho.</div>
+    <div class="acts">${S.ical ? '<button class="btn" data-act="ical:off">Desconectar</button>' : '<button class="btn" data-act="modal:close">Cancelar</button>'}<button class="btn solid" data-act="ical:save">Testar e salvar</button></div>`);
+}
+async function icalSave() {
+  const url = $('#f-ical').value.trim().replace(/^webcal:/i, 'https:'), msg = $('#f-imsg');
+  if (!/^https:\/\/.+\.ics(\?.*)?$/i.test(url)) { msg.textContent = 'Cole o endereço completo, começando com https:// e terminando em .ics'; return; }
+  msg.textContent = 'Testando…';
+  try { const ev = await icalRefresh(url); S.ical = url; D.ical = ev; D.err = D.err || {}; D.err.ical = null; save(); saveD(); closeModal(); toast('Agenda conectada · ' + ev.length + ' compromissos à frente'); render('cartoes'); }
+  catch (e) { msg.textContent = 'Não conectou: ' + (/Failed to fetch|NetworkError|Load failed/i.test(e.message) && !native() ? 'no navegador o Google não libera esse link. Use no app Android.' : e.message); }
+}
 function modalBackend() {
   const on = isConn();
   openModal(`<h3>Intermediário pessoal</h3><input id="f-url" placeholder="Endereço do app da web (termina em /exec)" value="${esc(S.backend.url)}" autocapitalize="off" autocomplete="off"><input id="f-tok" placeholder="Token" type="password" value="${esc(S.backend.token)}" autocapitalize="off" autocomplete="off"><div class="empty" id="f-msg">Conecte para ver sua agenda, seus e-mails e suas tarefas, e para conversar com o assistente.<br>O endereço e o token ficam salvos só neste aparelho.</div>
@@ -1900,6 +1995,11 @@ document.addEventListener('click', e => {
   else if (a === 'mic') { const n = native(); if (hasMic()) { if (MIC.on) { try { n.stopListening(); } catch (x) {} } else { try { n.startListening(); } catch (x) { toast('Voz indisponível'); } } } else { const i = $('#ask-in'); if (i) i.focus(); toast('Voz só no app Android; escreva abaixo'); } }
   else if (a === 'say') { const m = CH[S.assist][+b]; if (m) speak(m.text); }
   else if (a === 'ntn') { const t = (D.tasks || []).find(x => x.id === arg); if (t) { if (t.kind !== 'checkbox') return toast('Só tarefas com caixa de seleção'); t.done = !t.done; saveD(); render('tarefas'); bk('notion_toggle', { id: t.id, prop: t.prop, value: t.done }).catch(err => { t.done = !t.done; saveD(); render('tarefas'); toast('Falhou: ' + err.message); }); } }
+  else if (a === 'ical') {
+    if (b === 'open') modalIcal();
+    else if (b === 'save') icalSave();
+    else if (b === 'off') { S.ical = ''; D.ical = []; save(); saveD(); closeModal(); render('cartoes'); toast('Agenda desconectada'); }
+  }
   else if (a === 'bk') {
     if (b === 'open') modalBackend();
     else if (b === 'save') backendSave();
@@ -1998,7 +2098,7 @@ const DICT = [
   ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
   ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Tamanho (tela grande)', 'Tamaño (pantalla grande)', 'Size (large screen)'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
   ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
-  ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Conecte para ver sua agenda, seus e-mails e suas tarefas, e para conversar com o assistente.', 'Conecta para ver tu agenda, tus correos y tus tareas, y para hablar con el asistente.', 'Connect to see your calendar, email and tasks, and to talk to the assistant.'], ['O endereço e o token ficam salvos só neste aparelho.', 'La dirección y el token se guardan solo en este dispositivo.', 'The URL and token are saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
+  ['Contas', 'Cuentas', 'Accounts'], ['Agenda (link iCal)', 'Agenda (enlace iCal)', 'Calendar (iCal link)'], ['Conectada', 'Conectada', 'Connected'], ['Agenda pelo link iCal', 'Agenda por enlace iCal', 'Calendar via iCal link'], ['Cole o endereço secreto (termina em .ics)', 'Pega la dirección secreta (termina en .ics)', 'Paste the secret address (ends in .ics)'], ['No Google Agenda pelo computador: Configurações › sua agenda › Integrar agenda › Endereço secreto no formato iCal.', 'En Google Calendar desde el ordenador: Configuración › tu calendario › Integrar calendario › Dirección secreta en formato iCal.', 'In Google Calendar on a computer: Settings › your calendar › Integrate calendar › Secret address in iCal format.'], ['Mostra seus próximos compromissos (só leitura). O link fica salvo só neste aparelho.', 'Muestra tus próximos eventos (solo lectura). El enlace se guarda solo en este dispositivo.', 'Shows your upcoming events (read-only). The link is saved on this device only.'], ['Agenda desconectada', 'Agenda desconectada', 'Calendar disconnected'], ['Nenhum compromisso nos próximos dias.', 'Ningún evento en los próximos días.', 'No events in the coming days.'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Conecte para ver sua agenda, seus e-mails e suas tarefas, e para conversar com o assistente.', 'Conecta para ver tu agenda, tus correos y tus tareas, y para hablar con el asistente.', 'Connect to see your calendar, email and tasks, and to talk to the assistant.'], ['O endereço e o token ficam salvos só neste aparelho.', 'La dirección y el token se guardan solo en este dispositivo.', 'The URL and token are saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Alfred.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Alfred.', 'Connect the gateway in Settings > Accounts to talk to Alfred.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
@@ -2067,6 +2167,7 @@ addEventListener('focus', () => { spSync(); SP.wait = 0; spPoll(); }); document.
 setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);
+icalSync(); setInterval(icalSync, 15 * 60 * 1000);
 setTimeout(() => { try { localStorage.setItem('deskdash.remote.tries', '0'); } catch (e) {} }, 10000);
 setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 6 * 3600 * 1000);
 /* ---------- app instalável (PWA): só no navegador; o APK não usa ---------- */

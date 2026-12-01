@@ -73,6 +73,8 @@ svg{display:block}
 
 /* ---------- casca: telas + navegação ---------- */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+/* web em tela grande: o painel fica numa área de proporção parecida com a do celular deitado, centralizada */
+html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #screens{flex:1;min-height:0;position:relative}
 .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:1.1rem var(--pad) 1.2rem;display:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .screen::-webkit-scrollbar{display:none}
@@ -901,12 +903,12 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 /* ---------- configurações (guardadas no aparelho) ---------- */
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
-  style: 'glass', mode: 'auto', hfmt: '24', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
+  style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
-const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'hfmt', 'forecast', 'demo', 'speak', 'assist'];
+const PREF_KEYS = ['lang', 'name', 'city', 'style', 'mode', 'hfmt', 'ui', 'forecast', 'demo', 'speak', 'assist'];
 const save = () => {
   try { localStorage.setItem('deskdash.v1', JSON.stringify(S)); } catch (e) {}
   try { const o = {}; PREF_KEYS.forEach(k => o[k] = S[k]); document.cookie = 'dd_pref=' + encodeURIComponent(JSON.stringify(o)) + ';max-age=315360000;path=/;SameSite=Lax'; } catch (e) {}
@@ -1726,7 +1728,7 @@ function renderConfig() {
   </div><div>
     <div class="grp g-ap">
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio']]))}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}</div></div>
+    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio']]))}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
     </div>
     <div class="grp g-ge">
     <div class="sec"><span class="eyebrow">Geral</span></div>
@@ -1826,7 +1828,7 @@ function modalName() { openModal(`<h3>Seu nome</h3><input id="f-name" value="${e
 function modalCity() { openModal(`<h3>Cidade</h3><input id="f-city" placeholder="Digite e busque"><div class="acts"><button class="btn solid" data-act="city:search">Buscar</button></div><div class="res" id="f-res"></div>`); }
 function modalBackend() {
   const on = isConn();
-  openModal(`<h3>Intermediário pessoal</h3><input id="f-url" placeholder="Endereço do app da web (termina em /exec)" value="${esc(S.backend.url)}" autocapitalize="off" autocomplete="off"><input id="f-tok" placeholder="Token" type="password" value="${esc(S.backend.token)}" autocapitalize="off" autocomplete="off"><div class="empty" id="f-msg">Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.</div>
+  openModal(`<h3>Intermediário pessoal</h3><input id="f-url" placeholder="Endereço do app da web (termina em /exec)" value="${esc(S.backend.url)}" autocapitalize="off" autocomplete="off"><input id="f-tok" placeholder="Token" type="password" value="${esc(S.backend.token)}" autocapitalize="off" autocomplete="off"><div class="empty" id="f-msg">O endereço e o token aparecem ao configurar o intermediário. <a href="#" data-act="guide">Ver o passo a passo</a><br>Ficam salvos só neste aparelho.</div>
     <div class="acts">${on ? '<button class="btn" data-act="bk:off">Desconectar</button><button class="btn" data-act="bk:sync">Atualizar agora</button>' : '<button class="btn" data-act="modal:close">Cancelar</button>'}<button class="btn solid" data-act="bk:save">Testar e salvar</button></div>`);
 }
 async function backendSave() {
@@ -1857,7 +1859,7 @@ document.addEventListener('click', e => {
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); }
   else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
-  else if (a === 'pick') { S[b] = c; save(); applyMode(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
+  else if (a === 'pick') { S[b] = c; save(); applyMode(); if (b === 'ui') setRem(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
   else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
   else if (a === 'tm') {
     if (b === 'toggle') { if (TM.run) { TM.run = false; } else { if (TM.left <= 0) TM.left = TM.total; TM.run = true; TM.end = Date.now() + TM.left * 1000; } tmPaint(); }
@@ -1908,6 +1910,7 @@ document.addEventListener('click', e => {
   else if (a === 'calc') calcKey(b);
   else if (a === 'update') checkUpdate(true);
   else if (a === 'pwa') pwaInstall();
+  else if (a === 'guide') { e.preventDefault(); openUrl('https://github.com/moon-rad/desk-dash/blob/main/backend/LEIA-ME.md'); }
   else if (a === 'modal') closeModal();
 });
 
@@ -1963,7 +1966,15 @@ function checkAlerts() {
 setInterval(checkAlerts, 20000); setTimeout(checkAlerts, 3000);
 
 /* tamanho-base fixo: com o teclado aberto a janela encolhe e a interface não pode encolher junto */
-function setRem() { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; const w = innerWidth, h = innerHeight; document.documentElement.style.fontSize = (w > h ? Math.min(h / 24, w / 50) : Math.min(w / 24, 22)) + 'px'; }
+/* tela grande só na versão web (notebook): teto no tamanho base e conteúdo centralizado. O APK e o celular não mudam. */
+const uiWide = () => !native() && !window.Capacitor && innerWidth > innerHeight && innerWidth >= 1000;
+function setRem() {
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+  const w = innerWidth, h = innerHeight, wide = uiWide(), de = document.documentElement;
+  de.toggleAttribute('data-wide', wide);
+  de.style.fontSize = (wide ? Math.min(h / 24, w / 50, +S.ui || 20) : w > h ? Math.min(h / 24, w / 50) : Math.min(w / 24, 22)) + 'px';
+}
+setRem();
 addEventListener('input', e => { if (e.target.id !== 'f-tmin') return; const v = +e.target.value, o = $('#tp-v'); if (o) o.textContent = v; e.target.style.setProperty('--p', ((v - 1) / 59 * 100) + '%'); $$('.tchips button').forEach(b => b.classList.toggle('on', +b.textContent === v)); });
 let NAVT; addEventListener('pointerdown', () => { if (S.style !== 'rr' || cur !== 'home') return; document.body.classList.add('navshow'); clearTimeout(NAVT); NAVT = setTimeout(() => document.body.classList.remove('navshow'), 5000); }, true);
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { CLOCK_OPEN = false; const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
@@ -1986,9 +1997,9 @@ const DICT = [
   ['Pomodoro 25', 'Pomodoro 25', 'Pomodoro 25'], ['Pausa 5', 'Pausa 5', 'Break 5'], ['Pausa', 'Pausa', 'Break'], ['Timer', 'Temporizador', 'Timer'], ['Zerar', 'Reiniciar', 'Reset'], ['Pular', 'Saltar', 'Skip'], ['Iniciar ou pausar', 'Iniciar o pausar', 'Start or pause'], ['Ciclo concluído. Hora da pausa.', 'Ciclo completado. Hora de la pausa.', 'Cycle complete. Time for a break.'], ['Pausa terminou.', 'La pausa terminó.', 'Break is over.'], ['Tempo!', '¡Tiempo!', "Time's up!"], ['− 5 min', '− 5 min', '− 5 min'],
   ['Voz', 'Voz', 'Voice'], ['Falar', 'Hablar', 'Speak'], ['Escreva sua pergunta', 'Escribe tu pregunta', 'Type your question'], ['Pensando…', 'Pensando…', 'Thinking…'], ['Ouvindo…', 'Escuchando…', 'Listening…'], ['Toque e fale', 'Toca y habla', 'Tap and speak'], ['Voz só no app Android', 'Voz solo en la app Android', 'Voice only in the Android app'], ['Voz só no app Android; escreva abaixo', 'Voz solo en la app Android; escribe abajo', 'Voice only in the Android app; type below'], ['Voz indisponível', 'Voz no disponible', 'Voice unavailable'], ['Toque no microfone e fale, ou escreva abaixo.', 'Toca el micrófono y habla, o escribe abajo.', 'Tap the mic and speak, or type below.'], ['Qual minha agenda de amanhã?', '¿Cuál es mi agenda de mañana?', "What's on my agenda tomorrow?"], ['Amanhã você tem o clube do livro às 20:00. O resto do dia está livre.', 'Mañana tienes el club de lectura a las 20:00. El resto del día está libre.', "Tomorrow you have book club at 8:00 PM. The rest of the day is free."],
   ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
-  ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
+  ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Tamanho (tela grande)', 'Tamaño (pantalla grande)', 'Size (large screen)'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
   ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
-  ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Gerado pelo guia em backend/LEIA-ME.md. Fica só neste aparelho.', 'Generado por la guía en backend/LEIA-ME.md. Se queda solo en este dispositivo.', 'Generated by the guide in backend/LEIA-ME.md. Stays on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
+  ['Contas', 'Cuentas', 'Accounts'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['O endereço e o token aparecem ao configurar o intermediário.', 'La dirección y el token aparecen al configurar el intermediario.', 'The URL and token appear when you set up the gateway.'], ['Ver o passo a passo', 'Ver el paso a paso', 'See the step-by-step guide'], ['Ficam salvos só neste aparelho.', 'Se guardan solo en este dispositivo.', 'Saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Alfred.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Alfred.', 'Connect the gateway in Settings > Accounts to talk to Alfred.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],

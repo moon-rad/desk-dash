@@ -1121,7 +1121,7 @@ const visible = id => !S.hidden[id];
 const cardsFor = screen => S.order.filter(id => CARDS[id] && CARDS[id].screen === screen && visible(id));
 
 function cardMusic() {
-  return `<div class="card mcard ${MUSIC_OPEN ? 'open' : ''} ${CLOCK_OPEN ? 'cc' : ''}" data-card="music"><span class="eyebrow">Música · tocando agora${native() ? '' : demoTag()}</span>
+  return `<div class="card mcard ${MUSIC_OPEN ? 'open' : ''} ${CLOCK_OPEN ? 'cc' : ''}" data-card="music"><span class="eyebrow">Música · tocando agora<span id="m-src">${native() ? '' : spConn() ? '<span class="tag">Spotify</span>' : demoTag()}</span></span>
     <div class="music"><div class="art" id="m-art">${ic('note')}</div><div class="meta"><b id="m-title">—</b><span id="m-artist"></span></div></div>
     <div class="bar"><i id="m-bar"></i></div>
     <div class="ctrl"><button data-act="media:prev" aria-label="Anterior">${ic('prev')}</button><button class="play" data-act="media:toggle" id="m-play" aria-label="Tocar ou pausar">${ic('pause')}</button><button data-act="media:next" aria-label="Próxima">${ic('next')}</button></div>
@@ -1437,7 +1437,71 @@ function cardTimer() {
     <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
 }
 
-/* ---------- música: lê o que está tocando (APK) ou mostra exemplo ---------- */
+/* ---------- Spotify (web/PWA): login PKCE sem segredo, lê e controla o que está tocando ---------- */
+const SP_ID = '88c8c7f53ddf4940bcc0dbd991f30dd9', SP_REDIR = 'https://moon-rad.github.io/desk-dash/', SP_SCOPE = 'user-read-playback-state user-modify-playback-state';
+const SP = { tok: (() => { try { return JSON.parse(localStorage.getItem('deskdash.sp') || 'null'); } catch (e) { return null; } })(), now: null, err: '', wait: 0, fails: 0 };
+const spConn = () => !!(SP.tok && SP.tok.rt);
+const spSave = () => { try { SP.tok ? localStorage.setItem('deskdash.sp', JSON.stringify(SP.tok)) : localStorage.removeItem('deskdash.sp'); } catch (e) {} };
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function spLogin() {
+  if (location.origin + location.pathname !== SP_REDIR) return toast('Login do Spotify só pela página ' + SP_REDIR.replace('https://', ''));
+  const ver = b64u(crypto.getRandomValues(new Uint8Array(48))), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
+  const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
+  sessionStorage.setItem('dd.sp.pk', JSON.stringify({ ver, state }));
+  location.assign('https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SP_ID, response_type: 'code', redirect_uri: SP_REDIR, code_challenge_method: 'S256', code_challenge: ch, state, scope: SP_SCOPE }));
+}
+async function spGrant(body) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SP_ID, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error_description || j.error || 'HTTP ' + r.status); e.code = j.error; throw e; }
+  SP.tok = { at: j.access_token, rt: j.refresh_token || (SP.tok && SP.tok.rt), exp: Date.now() + (j.expires_in || 3600) * 1000 }; spSave();
+}
+async function spReturn() {
+  const q = new URLSearchParams(location.search); if (!q.has('code') && !q.has('error')) return;
+  let pk = null; try { pk = JSON.parse(sessionStorage.getItem('dd.sp.pk') || 'null'); } catch (e) {}
+  sessionStorage.removeItem('dd.sp.pk'); history.replaceState(null, '', location.pathname);
+  if (q.has('error')) return toast('Spotify: acesso não autorizado');
+  if (!pk || pk.state !== q.get('state')) return toast('Spotify: login inválido, tente de novo');
+  try { await spGrant({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIR, code_verifier: pk.ver }); toast('Spotify conectado'); spPoll(); if (cur === 'home' || cur === 'cartoes') render(cur); }
+  catch (e) { toast('Spotify: ' + e.message); }
+}
+function spLogout() { SP.tok = null; SP.now = null; SP.err = ''; spSave(); render(cur); }
+async function spApi(method, path) {
+  if (!spConn()) throw new Error('desconectado');
+  if (Date.now() > SP.tok.exp - 60000) {
+    try { await spGrant({ grant_type: 'refresh_token', refresh_token: SP.tok.rt }); }
+    catch (e) { if (e.code === 'invalid_grant') { spLogout(); toast('Spotify: conecte de novo'); } throw e; }
+  }
+  const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + SP.tok.at } });
+  if (r.status === 401) SP.tok.exp = 0;
+  if (r.status === 429) SP.wait = Date.now() + (parseInt(r.headers.get('Retry-After'), 10) || 5) * 1000;
+  return r;
+}
+async function spPoll() {
+  if (!spConn() || native() || document.hidden || Date.now() < SP.wait) return;
+  try {
+    const r = await spApi('GET', '/me/player');
+    if (r.status === 204) { SP.now = null; SP.err = ''; }
+    else if (r.ok) {
+      const j = await r.json(), it = j.item;
+      SP.now = it ? { title: it.name, artist: (it.artists || []).map(a => a.name).join(', ') || (it.show && it.show.name) || '', art: ((it.album || it).images || []).map(i => i.url)[0] || '', dur: it.duration_ms || 0, pos: j.progress_ms || 0, playing: !!j.is_playing, ts: Date.now() } : null;
+      SP.err = '';
+    } else if (r.status !== 401 && r.status !== 429) { const j = await r.json().catch(() => ({})); throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); }
+    SP.fails = 0;
+  } catch (e) { SP.fails++; SP.wait = Date.now() + Math.min(60000, 2000 * 2 ** SP.fails); if (SP.fails > 2) SP.err = String(e.message || e).slice(0, 60); }
+  if (cur === 'home') updateMusic();
+}
+async function spCmd(c) {
+  const playing = SP.now && SP.now.playing;
+  const [m, p] = c === 'toggle' ? ['PUT', playing ? '/me/player/pause' : '/me/player/play'] : c === 'next' ? ['POST', '/me/player/next'] : ['POST', '/me/player/previous'];
+  try {
+    const r = await spApi(m, p);
+    if (!r.ok) { const j = await r.json().catch(() => ({})); const msg = (j.error && j.error.message) || 'HTTP ' + r.status; return toast(r.status === 403 ? 'Spotify: ' + msg + ' (controles exigem Premium)' : r.status === 404 ? 'Spotify: nenhum aparelho ativo' : 'Spotify: ' + msg); }
+    if (c === 'toggle' && SP.now) { SP.now.pos += playing ? Date.now() - SP.now.ts : 0; SP.now.ts = Date.now(); SP.now.playing = !playing; updateMusic(); }
+    setTimeout(spPoll, 600);
+  } catch (e) { toast('Spotify: ' + (e.message || e)); }
+}
+/* ---------- música: lê o que está tocando (APK), Spotify (web) ou mostra exemplo ---------- */
 function updateMusic() {
   const T = $('#m-title'); if (!T) return;
   const set = (title, artist, opts = {}) => {
@@ -1456,10 +1520,16 @@ function updateMusic() {
     const pct = m.duration > 0 ? Math.min(100, (m.position || 0) / m.duration * 100) : 0;
     return set(m.title || 'Sem título', m.artist, { pct, art: m.art, playing: m.playing });
   }
+  if (spConn()) {
+    if (SP.err) return set('Spotify indisponível', SP.err, { dim: 1 });
+    if (!SP.now) return set('Nada tocando', 'Toque algo no Spotify', { dim: 1 });
+    const n = SP.now, pos = n.pos + (n.playing ? Date.now() - n.ts : 0);
+    return set(n.title || 'Sem título', n.artist, { pct: n.dur > 0 ? Math.min(100, pos / n.dur * 100) : 0, art: n.art, playing: n.playing });
+  }
   if (S.demo) { const d = DEMO.track, p = (Date.now() / 1000) % d.dur; return set(d.title, d.artist, { pct: p / d.dur * 100 }); }
-  set('Disponível no app Android', 'Lê qualquer player, sem Premium', { dim: 1 });
+  set('Conecte o Spotify', 'Config > Contas · ou use o app Android', { dim: 1 });
 }
-function mediaCmd(c) { const nat = native(); if (nat) { try { nat.mediaCommand(c); setTimeout(updateMusic, 250); } catch (e) {} } else toast('Controle de música só no app Android'); }
+function mediaCmd(c) { const nat = native(); if (nat) { try { nat.mediaCommand(c); setTimeout(updateMusic, 250); } catch (e) {} } else if (spConn()) spCmd(c); else toast('Conecte o Spotify em Config > Contas'); }
 
 /* =====================================================================
    Telas
@@ -1496,6 +1566,7 @@ function rrPaint(d) {
   const np = $('#rr-np'); if (np) {
     let txt = ''; const nat = native();
     if (nat) { try { const m = JSON.parse(nat.getMedia()); if (m.access && m.active && m.playing !== false && m.title) txt = '♪ ' + m.title + (m.artist ? ' — ' + m.artist : ''); } catch (e) {} }
+    if (!nat && spConn() && SP.now && SP.now.playing) txt = '♪ ' + SP.now.title + (SP.now.artist ? ' — ' + SP.now.artist : '');
     if (np.textContent !== txt) np.textContent = txt;
   }
 }
@@ -1622,7 +1693,7 @@ function renderConfig() {
     </div>
     <div class="grp g-co">
     <div class="sec"><span class="eyebrow">Contas</span></div>
-    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}</div></div>
+    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}${nat ? '' : row('Spotify', spConn() ? '<button class="val" data-act="sp:out">Conectado · sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
     </div>
     <div class="grp g-su">
     <div class="sec"><span class="eyebrow">Apoie</span></div>
@@ -1737,6 +1808,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const [a, b, c] = el.dataset.act.split(':'), arg = el.dataset.act.slice(a.length + 1);
   if (a === 'go') go(b);
+  else if (a === 'sp') { if (b === 'in') spLogin(); else spLogout(); }
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); }
   else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
@@ -1932,6 +2004,7 @@ applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
 setInterval(() => { if (cur === 'home') updateMusic(); }, 1000);
+spReturn(); spPoll(); setInterval(() => { if (cur === 'home') spPoll(); }, 5000);
 setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);

@@ -402,9 +402,9 @@ input{user-select:text;-webkit-user-select:text}
   --bg:conic-gradient(rgba(43,18,5,.05) 25%,transparent 0 50%,rgba(43,18,5,.05) 0 75%,transparent 0) 0 0/8px 8px #fff0d6;
   --ink:#2b1205; --ink2:#a8501a; --ink3:#a8501a;
   --card:#fff0d6; --card-line:transparent; --bd:#2b1205; --bev1:#fff0d6; --bev2:#f5a85c; --drop:#a8501a;
-  --line:#2b1205; --accent:#2b1205; --on-accent:#fff0d6; --accent-soft:#f5a85c;
+  --line:#2b1205; --accent:#e4572e; --on-accent:#fff0d6; --accent-soft:#f5a85c;
   --warm:#2b1205; --good:#2b1205; --nav:#fff0d6; --nav-line:#2b1205;
-  --tog-off:#f5a85c; --tog-on:#2b1205; --art:#f5a85c; --pxsh:#f5a85c; --solid:#f5a85c; --bg8:rgba(168,80,26,.14);
+  --tog-off:#f5a85c; --tog-on:#e4572e; --art:#f5a85c; --pxsh:#f5a85c; --solid:#f5a85c; --bg8:rgba(168,80,26,.14);
   color-scheme:light;
 }
 :root[data-style="px"]{
@@ -638,31 +638,33 @@ input{user-select:text;-webkit-user-select:text}
 #tm-time.swap{animation:tswap .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes tswap{0%{opacity:.2;transform:scale(.88)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
 :root{--ae:.6s cubic-bezier(.22,1,.36,1)}
-/* player expansível (sobe até perto do relógio): nome numa linha, controles abaixo */
-.summary{overflow:hidden;transition:height var(--ae),opacity .4s ease,margin var(--ae)}
+/* player expansível: layout flexível (nunca corta) + animação única sincronizada (musicOpen) */
+.summary{overflow:hidden}
 .summary.gone{height:0;opacity:0;margin-top:0;margin-bottom:0}
-.mcard{transition:height var(--ae),margin var(--ae),padding var(--ae)}
-.mcard.nt,.mcard.nt *{transition:none!important}
+.date{max-height:3rem;overflow:hidden}
+.L{--mh:3.6rem;--mf:2.2rem}
+.mghost{position:absolute;margin:0!important;background:none!important;box-shadow:none!important;border-color:transparent!important;pointer-events:none;z-index:2;overflow:hidden;box-sizing:border-box}
 .mcard .eyebrow{display:flex;align-items:center;justify-content:space-between}
-.mcard .art{transition:width var(--ae),height var(--ae)}
-.mcard .music .meta b{transition:font-size var(--ae)}
-.mcard .bar{transition:height var(--ae),margin var(--ae)}
-.mcard .ctrl{transition:margin var(--ae),gap var(--ae)}
-.mcard .ctrl .play{transition:width var(--ae),height var(--ae)}
 @media (orientation:portrait){.mcard{display:flex;flex-direction:column}}
-.mcard.open{margin-top:0;row-gap:.95rem;padding-top:1.2rem;padding-bottom:1.4rem;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;text-align:center}
-.mcard.open .eyebrow{width:100%;justify-content:center;gap:.6rem}
+.mcard.open{margin-top:0;padding-top:1.2rem;padding-bottom:1.4rem;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:space-between;text-align:center;row-gap:.8rem;overflow:hidden;min-height:0}
+.mcard.open .eyebrow{display:flex!important;width:100%;justify-content:center;gap:.6rem}
+.mcard.open .bar{display:block!important}
 .mcard.open .music{flex:none;flex-direction:column;align-items:center;gap:.8rem;width:100%}
 .mcard.open .music .meta{width:100%;text-align:center}
 .mcard.open .art{width:9rem;height:9rem}
 .mcard.open .music .meta b{font-size:1.2rem}
-.mcard.open .bar{width:100%;height:5px;margin:0}
-.mcard.open .ctrl{margin-top:.2rem;gap:2.4rem}
+.mcard.open .bar{width:100%;height:5px;margin:0;flex:none}
+.mcard.open .ctrl{margin:0;gap:2.4rem;flex:none}
 .mcard.open .ctrl .play{width:3.7rem;height:3.7rem}
-@media (orientation:landscape){#s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;padding:.8rem .9rem}.mcard.open{row-gap:.5rem;min-height:0}.mcard.open .music{gap:.5rem}.mcard.open .art{width:5.2rem;height:5.2rem}.mcard.open .ctrl{margin-top:0}.mcard.open .ctrl .play{width:2.8rem;height:2.8rem}.mcard.open .music .meta b{font-size:1.05rem}}
-.plate{transition:height var(--ae),padding var(--ae)}
-.plate .clock{transition:font-size var(--ae),margin var(--ae)}
-.date{max-height:3rem;overflow:hidden;transition:max-height var(--ae),opacity .3s ease,padding var(--ae),margin var(--ae),border-color .4s ease}
+@media (orientation:landscape){
+  #s-home .L .mcard.open{height:auto;flex:1 1 auto;margin-top:auto;padding:.8rem .9rem;row-gap:.5rem}
+  .mcard.open .music{flex:1 1 0;min-height:0;justify-content:center;gap:.5rem}
+  .mcard.open .art{flex:1 1 0;min-height:2.2rem;max-height:6.5rem;width:auto;height:auto;aspect-ratio:1/1}
+  .mcard.open .music .meta{flex:none}
+  .mcard.open .music .meta b{font-size:1.05rem}
+  .mcard.open .ctrl .play{width:2.8rem;height:2.8rem}
+}
+@media (orientation:landscape){#s-home .L.mo .plate{margin-bottom:var(--mg,.5rem)}}
 .L.mo .plate{flex:none;height:var(--mh);padding-top:calc((var(--mh) - var(--mf)) / 2);padding-bottom:calc((var(--mh) - var(--mf)) / 2);overflow:hidden}
 .L.mo .clock{font-size:var(--mf);margin:0;line-height:1}
 .L.mo .date{max-height:0;opacity:0;padding:0;margin:0;border-color:transparent}
@@ -1172,25 +1174,41 @@ function clockOpen() {
     setTimeout(() => { mc.removeAttribute('style'); if (sm) sm.removeAttribute('style'); pl.removeAttribute('style'); ck.removeAttribute('style'); pl.classList.remove('open'); }, 650);
   }
 }
-function musicOpen() {
-  const c = $('.mcard'), sm = $('#s-home .summary'), L = c && c.parentNode, P = $('#s-home .plate'); if (!c || !sm || !P || CLOCK_OPEN) return;
-  const open = !MUSIC_OPEN; MUSIC_OPEN = open;
-  const wi = $('#s-home .wx .ic'), H = Math.round(wi ? wi.getBoundingClientRect().height : 44) || 44;
+let MO_ANIMS = [];
+function moVars() {
+  const L = $('#s-home .L'), wi = $('#s-home .wx .ic'); if (!L || !wi) return 0;
+  const H = Math.round(wi.getBoundingClientRect().height) || 44;
   L.style.setProperty('--mh', H + 'px'); L.style.setProperty('--mf', Math.round(H * .62) + 'px');
-  const h0 = c.offsetHeight, s0 = sm.offsetHeight, p0 = P.offsetHeight;
-  // mede o estado final sem transições
-  c.classList.add('nt'); P.style.transition = 'none'; sm.style.transition = 'none'; c.style.height = 'auto'; sm.style.height = open ? '0px' : 'auto'; P.style.height = '';
+  const P = $('.plate', L), ft = $('#s-home .R .fc') || $('#s-home .R .chips');
+  if (matchMedia('(orientation:landscape)').matches && P && ft) L.style.setProperty('--mg', Math.max(4, Math.round(ft.getBoundingClientRect().top - P.getBoundingClientRect().top - H)) + 'px'); else L.style.removeProperty('--mg');
+  return H;
+}
+/* uma única animação: mede antes, troca o estado, mede depois e anima tudo junto com a mesma curva */
+function musicOpen() {
+  const c = $('#s-home .mcard'), sm = $('#s-home .summary'), P = $('#s-home .plate'), L = c && c.parentNode; if (!c || !sm || !P || CLOCK_OPEN) return;
+  MO_ANIMS.forEach(a => a.cancel()); MO_ANIMS = [];
+  const open = !MUSIC_OPEN; MUSIC_OPEN = open; moVars();
+  const els = [P, $('.clock', P), $('.date', P), sm, c];
+  const props = ['height', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom', 'fontSize', 'opacity'];
+  const snap = () => els.map(e => { const cs = getComputedStyle(e), o = {}; props.forEach(k => { o[k] = cs[k]; }); o.height = e.getBoundingClientRect().height + 'px'; return o; });
+  const before = snap();
+  const r0 = c.getBoundingClientRect(), lr = L.getBoundingClientRect(), g = c.cloneNode(true);
+  g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.removeAttribute('data-card'); g.classList.add('mghost');
+  Object.assign(g.style, { left: (r0.left - lr.left) + 'px', top: (r0.top - lr.top) + 'px', width: r0.width + 'px', height: r0.height + 'px' });
+  L.style.position = 'relative'; L.appendChild(g);
+  const ga = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }); ga.finished.then(() => { g.remove(); }, () => g.remove());
   L.classList.toggle('mo', open); c.classList.toggle('open', open); sm.classList.toggle('gone', open);
-  const h1 = c.offsetHeight, s1 = open ? 0 : sm.offsetHeight, p1 = open ? H : P.offsetHeight;
-  // volta ao inicial
-  L.classList.toggle('mo', !open); c.classList.toggle('open', !open); sm.classList.toggle('gone', !open);
-  c.style.height = h0 + 'px'; c.style.flex = 'none'; sm.style.height = s0 + 'px'; P.style.height = p0 + 'px';
-  void c.offsetWidth;
-  c.classList.remove('nt'); sm.style.transition = ''; P.style.transition = ''; c.style.transition = ''; if (!open) c.style.overflow = 'hidden';
-  void c.offsetWidth;
-  L.classList.toggle('mo', open); c.classList.toggle('open', open); sm.classList.toggle('gone', open);
-  c.style.height = h1 + 'px'; sm.style.height = s1 + 'px'; P.style.height = p1 + 'px';
-  setTimeout(() => { c.style.height = ''; c.style.flex = ''; c.style.overflow = ''; sm.style.height = ''; P.style.height = ''; }, 650);
+  const after = snap();
+  const opt = { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' };
+  els.forEach((e, i) => {
+    const f = {}, t = {};
+    props.forEach(k => { if (before[i][k] !== after[i][k]) { f[k] = before[i][k]; t[k] = after[i][k]; } });
+    if (Object.keys(f).length) MO_ANIMS.push(e.animate([f, t], opt));
+  });
+  MO_ANIMS.push(...[...c.children].map(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 110, easing: 'ease-out', fill: 'backwards' })));
+  c.style.overflow = 'hidden'; P.style.overflow = 'hidden';
+  const done = MO_ANIMS.slice();
+  Promise.all(done.map(a => a.finished.catch(() => 0))).then(() => { if (MO_ANIMS.length === done.length && MO_ANIMS[0] === done[0]) { c.style.overflow = ''; P.style.overflow = ''; L.style.position = ''; g.remove(); MO_ANIMS = []; } });
 }
 const fullDay = d => dateLine(d);
 function cardEvent() {
@@ -1783,6 +1801,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
+  if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();

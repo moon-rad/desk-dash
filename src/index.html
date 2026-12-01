@@ -1095,7 +1095,10 @@ function icsParse(txt, from, to) {
 }
 async function icalRefresh(url) {
   const u = url || S.ical; if (!u) return;
-  const r = await nfetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  /* o plugin HTTP do Android pode recodificar o %40 do e-mail no link (vira %2540 e dá 404): tenta também com @ */
+  let r = await nfetch(u, { cache: 'no-store' });
+  if (r.status === 404 && /%40/i.test(u)) r = await nfetch(u.replace(/%40/gi, '@'), { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 404 ? (/\/public\//.test(u) ? 'esse é o endereço público; copie o “Endereço secreto no formato iCal”' : 'link não encontrado (HTTP 404); copie de novo o endereço secreto') : 'HTTP ' + r.status);
   const t = await r.text(); if (!/BEGIN:VCALENDAR/.test(t)) throw new Error('o link não é de uma agenda (.ics)');
   const now = new Date(), from = new Date(now.getFullYear(), now.getMonth(), now.getDate()), to = new Date(+from + 15 * 864e5);
   return icsParse(t, from, to);

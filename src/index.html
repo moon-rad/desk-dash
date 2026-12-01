@@ -1443,18 +1443,32 @@ function cardTimer() {
     <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
 }
 
-/* ---------- Spotify (web/PWA): login PKCE sem segredo, lê e controla o que está tocando ---------- */
+/* ---------- Spotify (web/PWA): login PKCE sem segredo, lê e controla o que está tocando ----------
+   O token fica no localStorage e é compartilhado entre a aba e o app instalado (mesma origem). O Spotify
+   troca o refresh token a cada renovação, então: uma renovação por vez, e antes de desistir relê o token
+   salvo (outra janela pode ter renovado). */
 const SP_ID = '88c8c7f53ddf4940bcc0dbd991f30dd9', SP_REDIR = 'https://moon-rad.github.io/desk-dash/', SP_SCOPE = 'user-read-playback-state user-modify-playback-state';
-const SP = { tok: (() => { try { return JSON.parse(localStorage.getItem('deskdash.sp') || 'null'); } catch (e) { return null; } })(), now: null, err: '', wait: 0, fails: 0 };
+const spRead = () => { try { return JSON.parse(localStorage.getItem('deskdash.sp') || 'null'); } catch (e) { return null; } };
+const SP = { tok: spRead(), now: null, err: '', st: '', wait: 0, fails: 0, ref: null, busy: false };
 const spConn = () => !!(SP.tok && SP.tok.rt);
 const spSave = () => { try { SP.tok ? localStorage.setItem('deskdash.sp', JSON.stringify(SP.tok)) : localStorage.removeItem('deskdash.sp'); } catch (e) {} };
+/* outra janela (aba ou app instalado) conectou, renovou ou saiu: segue o que está salvo */
+function spSync() {
+  const t = spRead(), was = spConn();
+  if (JSON.stringify(t) === JSON.stringify(SP.tok)) return;
+  SP.tok = t; SP.err = ''; SP.fails = 0; SP.wait = 0; if (!t) SP.now = null;
+  if (spConn() !== was && (cur === 'home' || cur === 'cartoes')) render(cur);
+  if (spConn()) spPoll();
+}
+addEventListener('storage', e => { if (e.key === 'deskdash.sp') spSync(); });
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function spLogin() {
   if (location.origin + location.pathname !== SP_REDIR) return toast('Login do Spotify só pela página ' + SP_REDIR.replace('https://', ''));
   const ver = b64u(crypto.getRandomValues(new Uint8Array(48))), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
   const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
-  sessionStorage.setItem('dd.sp.pk', JSON.stringify({ ver, state }));
-  location.assign('https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SP_ID, response_type: 'code', redirect_uri: SP_REDIR, code_challenge_method: 'S256', code_challenge: ch, state, scope: SP_SCOPE }));
+  /* localStorage (não sessionStorage): o retorno do login pode abrir em outra janela que não a que começou */
+  try { localStorage.setItem('dd.sp.pk', JSON.stringify({ ver, state, t: Date.now() })); } catch (e) {}
+  location.assign('https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SP_ID, response_type: 'code', redirect_uri: SP_REDIR, code_challenge_method: 'S256', code_challenge: ch, state, scope: SP_SCOPE, show_dialog: 'false' }));
 }
 async function spGrant(body) {
   const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SP_ID, ...body }) });
@@ -1464,47 +1478,72 @@ async function spGrant(body) {
 }
 async function spReturn() {
   const q = new URLSearchParams(location.search); if (!q.has('code') && !q.has('error')) return;
-  let pk = null; try { pk = JSON.parse(sessionStorage.getItem('dd.sp.pk') || 'null'); } catch (e) {}
-  sessionStorage.removeItem('dd.sp.pk'); history.replaceState(null, '', location.pathname);
-  if (q.has('error')) return toast('Spotify: acesso não autorizado');
-  if (!pk || pk.state !== q.get('state')) return toast('Spotify: login inválido, tente de novo');
-  try { await spGrant({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIR, code_verifier: pk.ver }); toast('Spotify conectado'); spPoll(); if (cur === 'home' || cur === 'cartoes') render(cur); }
+  let pk = null; try { pk = JSON.parse(localStorage.getItem('dd.sp.pk') || sessionStorage.getItem('dd.sp.pk') || 'null'); } catch (e) {}
+  try { localStorage.removeItem('dd.sp.pk'); sessionStorage.removeItem('dd.sp.pk'); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  if (q.has('error')) return toast('Spotify: acesso não autorizado (' + q.get('error') + ')');
+  if (!pk || pk.state !== q.get('state')) return toast('Spotify: login expirou, tente conectar de novo');
+  try { await spGrant({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIR, code_verifier: pk.ver }); SP.err = ''; SP.fails = 0; SP.wait = 0; toast('Spotify conectado'); if (cur === 'home' || cur === 'cartoes') render(cur); spPoll(); }
   catch (e) { toast('Spotify: ' + e.message); }
 }
-function spLogout() { SP.tok = null; SP.now = null; SP.err = ''; spSave(); render(cur); }
+function spLogout() { SP.tok = null; SP.now = null; SP.err = ''; SP.st = ''; spSave(); render(cur); }
+/* renova o token uma vez só, mesmo com várias chamadas ao mesmo tempo */
+function spRefresh() {
+  if (SP.ref) return SP.ref;
+  SP.ref = (async () => {
+    const rt = SP.tok && SP.tok.rt;
+    try { await spGrant({ grant_type: 'refresh_token', refresh_token: rt }); }
+    catch (e) {
+      const t = spRead();
+      if (t && t.rt && t.rt !== rt && t.exp > Date.now() + 60000) { SP.tok = t; return; } /* outra janela já renovou */
+      if (e.code === 'invalid_grant') { spLogout(); toast('Spotify: a conexão expirou, conecte de novo'); }
+      throw e;
+    }
+  })().finally(() => { SP.ref = null; });
+  return SP.ref;
+}
 async function spApi(method, path) {
   if (!spConn()) throw new Error('desconectado');
-  if (Date.now() > SP.tok.exp - 60000) {
-    try { await spGrant({ grant_type: 'refresh_token', refresh_token: SP.tok.rt }); }
-    catch (e) { if (e.code === 'invalid_grant') { spLogout(); toast('Spotify: conecte de novo'); } throw e; }
-  }
-  const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + SP.tok.at } });
-  if (r.status === 401) SP.tok.exp = 0;
+  const t = spRead(); if (t && t.rt && t.exp > SP.tok.exp) SP.tok = t; /* pega um token mais novo salvo por outra janela */
+  if (Date.now() > SP.tok.exp - 60000) await spRefresh();
+  let r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + SP.tok.at }, cache: 'no-store' });
+  if (r.status === 401) { SP.tok.exp = 0; await spRefresh(); r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + SP.tok.at }, cache: 'no-store' }); }
   if (r.status === 429) SP.wait = Date.now() + (parseInt(r.headers.get('Retry-After'), 10) || 5) * 1000;
   return r;
 }
+const spMsg = async r => { const j = await r.json().catch(() => ({})); return (j.error && (j.error.message || j.error)) || j.error_description || 'HTTP ' + r.status; };
 async function spPoll() {
-  if (!spConn() || native() || document.hidden || Date.now() < SP.wait) return;
+  if (!spConn() || native() || document.hidden || Date.now() < SP.wait || SP.busy) return;
+  SP.busy = true;
   try {
-    const r = await spApi('GET', '/me/player');
-    if (r.status === 204) { SP.now = null; SP.err = ''; }
+    const r = await spApi('GET', '/me/player?additional_types=episode');
+    if (r.status === 204) { SP.now = null; SP.err = ''; SP.st = 'Conectado · nenhum aparelho tocando'; }
     else if (r.ok) {
-      const j = await r.json(), it = j.item;
-      SP.now = it ? { title: it.name, artist: (it.artists || []).map(a => a.name).join(', ') || (it.show && it.show.name) || '', art: ((it.album || it).images || []).map(i => i.url)[0] || '', dur: it.duration_ms || 0, pos: j.progress_ms || 0, playing: !!j.is_playing, ts: Date.now() } : null;
-      SP.err = '';
-    } else if (r.status !== 401 && r.status !== 429) { const j = await r.json().catch(() => ({})); throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); }
-    SP.fails = 0;
-  } catch (e) { SP.fails++; SP.wait = Date.now() + Math.min(60000, 2000 * 2 ** SP.fails); if (SP.fails > 2) SP.err = String(e.message || e).slice(0, 60); }
+      const j = await r.json().catch(() => null), it = j && j.item;
+      SP.now = it ? { title: it.name, artist: (it.artists || []).map(a => a.name).join(', ') || (it.show && it.show.name) || '', art: ((it.album || it).images || []).map(i => i.url)[0] || '', dur: it.duration_ms || 0, pos: (j && j.progress_ms) || 0, playing: !!(j && j.is_playing), ts: Date.now(), dev: j && j.device && j.device.name } : null;
+      SP.err = ''; SP.st = SP.now ? 'Conectado · ' + (SP.now.dev || 'tocando') : 'Conectado · nada tocando agora';
+    } else if (r.status === 429) { SP.st = 'Spotify pediu para esperar'; }
+    else {
+      const msg = await spMsg(r);
+      /* 403 e 400 não se resolvem tentando de novo: mostra na hora */
+      SP.err = r.status === 403 ? (/premium/i.test(msg) ? 'A conta dona do app precisa de Spotify Premium' : /user|registered|developer/i.test(msg) ? 'Seu e-mail não está liberado no painel do Spotify (User Management)' : msg) : msg;
+      SP.st = 'Erro ' + r.status + ': ' + msg; SP.wait = Date.now() + (r.status >= 500 ? 15000 : 60000);
+    }
+    if (!SP.err) SP.fails = 0;
+  } catch (e) {
+    if (spConn()) { SP.fails++; SP.wait = Date.now() + Math.min(60000, 2000 * 2 ** SP.fails); SP.st = 'Sem resposta: ' + String(e.message || e).slice(0, 60); if (SP.fails > 2) SP.err = 'Sem resposta do Spotify'; }
+  } finally { SP.busy = false; }
   if (cur === 'home') updateMusic();
+  const so = $('#sp-st'); if (so) so.textContent = SP.st;
 }
 async function spCmd(c) {
   const playing = SP.now && SP.now.playing;
   const [m, p] = c === 'toggle' ? ['PUT', playing ? '/me/player/pause' : '/me/player/play'] : c === 'next' ? ['POST', '/me/player/next'] : ['POST', '/me/player/previous'];
   try {
     const r = await spApi(m, p);
-    if (!r.ok) { const j = await r.json().catch(() => ({})); const msg = (j.error && j.error.message) || 'HTTP ' + r.status; return toast(r.status === 403 ? 'Spotify: ' + msg + ' (controles exigem Premium)' : r.status === 404 ? 'Spotify: nenhum aparelho ativo' : 'Spotify: ' + msg); }
+    if (!r.ok) { const msg = await spMsg(r); return toast(r.status === 403 ? 'Spotify: ' + msg + ' (controles exigem Premium)' : r.status === 404 ? 'Spotify: abra o Spotify em algum aparelho primeiro' : 'Spotify: ' + msg); }
     if (c === 'toggle' && SP.now) { SP.now.pos += playing ? Date.now() - SP.now.ts : 0; SP.now.ts = Date.now(); SP.now.playing = !playing; updateMusic(); }
-    setTimeout(spPoll, 600);
+    setTimeout(() => { SP.wait = 0; spPoll(); }, 700);
   } catch (e) { toast('Spotify: ' + (e.message || e)); }
 }
 /* ---------- música: lê o que está tocando (APK), Spotify (web) ou mostra exemplo ---------- */
@@ -1527,8 +1566,8 @@ function updateMusic() {
     return set(m.title || 'Sem título', m.artist, { pct, art: m.art, playing: m.playing });
   }
   if (spConn()) {
-    if (SP.err) return set('Spotify indisponível', SP.err, { dim: 1 });
-    if (!SP.now) return set('Nada tocando', 'Toque algo no Spotify', { dim: 1 });
+    if (SP.err) return set('Spotify com problema', SP.err, { dim: 1 });
+    if (!SP.now) return set(SP.st ? 'Nada tocando' : 'Conectando ao Spotify…', SP.st ? 'Toque algo no Spotify, em qualquer aparelho' : '', { dim: 1 });
     const n = SP.now, pos = n.pos + (n.playing ? Date.now() - n.ts : 0);
     return set(n.title || 'Sem título', n.artist, { pct: n.dur > 0 ? Math.min(100, pos / n.dur * 100) : 0, art: n.art, playing: n.playing });
   }
@@ -1699,7 +1738,7 @@ function renderConfig() {
     </div>
     <div class="grp g-co">
     <div class="sec"><span class="eyebrow">Contas</span></div>
-    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}${nat ? '' : row('Spotify', spConn() ? '<button class="val" data-act="sp:out">Conectado · sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
+    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${row('Leitura de música', media)}${nat ? '' : row('Spotify' + (spConn() ? `<small id="sp-st" style="display:block;color:var(--ink3);font-size:.62rem;margin-top:.15rem">${esc(SP.st || 'Conectado')}</small>` : ''), spConn() ? '<button class="btn" data-act="sp:out">Sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
     </div>
     <div class="grp g-su">
     <div class="sec"><span class="eyebrow">Apoie</span></div>
@@ -2013,7 +2052,8 @@ applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
 setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
 setInterval(() => { if (cur === 'home') updateMusic(); }, 1000);
-spReturn(); spPoll(); setInterval(() => { if (cur === 'home') spPoll(); }, 5000);
+spReturn(); spPoll(); setInterval(() => { if (cur === 'home' || cur === 'cartoes') spPoll(); }, 5000);
+addEventListener('focus', () => { spSync(); SP.wait = 0; spPoll(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { spSync(); SP.wait = 0; spPoll(); } });
 setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);

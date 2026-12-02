@@ -769,6 +769,9 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="glass"][data-mode="night"] .clock{filter:drop-shadow(0 .2rem .15rem rgba(0,0,0,.6)) drop-shadow(0 0 .8rem rgba(255,122,40,.35)) drop-shadow(0 1.2rem 1.4rem rgba(0,0,0,.5))}
 /* gradiente dia: a temperatura ganha a mesma sombra de elevação do relógio */
 :root[data-style="glass"][data-mode="day"] .wx .deg{filter:drop-shadow(0 .22rem .12rem rgba(60,40,20,.28)) drop-shadow(0 .9rem .9rem rgba(60,40,20,.24)) drop-shadow(0 1.7rem 1.7rem rgba(60,40,20,.18))}
+/* neumorfismo: a temperatura ganha a mesma sombra do relógio (dia e noite) */
+:root[data-style="neu"] .wx .deg{filter:drop-shadow(0 .22rem .12rem rgba(0,0,0,.4)) drop-shadow(0 .9rem .9rem rgba(0,0,0,.38)) drop-shadow(0 1.7rem 1.7rem rgba(0,0,0,.3))}
+:root[data-style="neu"][data-mode="day"] .wx .deg{filter:drop-shadow(0 .22rem .12rem rgba(60,40,20,.28)) drop-shadow(0 .9rem .9rem rgba(60,40,20,.24)) drop-shadow(0 1.7rem 1.7rem rgba(60,40,20,.18))}
 /* 8 bits: um bichinho original come os pontinhos ao redor do anel */
 .ring .pels,.ring .cr{display:none}
 :root[data-style="px"] .ring .pels,:root[data-style="px"] .ring .cr{display:block}

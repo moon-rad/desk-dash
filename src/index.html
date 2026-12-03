@@ -927,7 +927,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
   style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
-  order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer'],
+  order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer', 'calc', 'casa', 'assist'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
@@ -1233,8 +1233,13 @@ const CARDS = {
   notion:    { label: 'Notion', screen: 'tarefas' },
   remind:    { label: 'Lembretes', screen: 'lembretes' },
   countdown: { label: 'Contagens', screen: 'lembretes' },
-  timer:     { label: 'Timer / Pomodoro', screen: 'foco' }
+  timer:     { label: 'Timer / Pomodoro', screen: 'foco' },
+  calc:      { label: 'Calculadora', screen: 'calc' },
+  casa:      { label: 'Casa (luzes)', screen: 'casa' },
+  assist:    { label: 'Assistente de voz', screen: 'assist' }
 };
+/* uma tela só aparece no menu se tiver pelo menos um cartão ligado */
+const tabOn = t => t === 'home' || t === 'cartoes' || Object.keys(CARDS).some(id => CARDS[id].screen === t && visible(id));
 const visible = id => !S.hidden[id];
 const cardsFor = screen => S.order.filter(id => CARDS[id] && CARDS[id].screen === screen && visible(id));
 
@@ -1723,7 +1728,7 @@ function mediaCmd(c) { const nat = native(); if (nat) { try { nat.mediaCommand(c
    Telas
    ===================================================================== */
 const head = (title, eyebrow) => `<div class="head"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1 class="h1">${title}</h1></div>
-  <div class="tools"><button class="roundbtn" data-act="go:assist" aria-label="Assistente">${ic('mic')}</button><button class="roundbtn" data-act="go:cartoes" aria-label="Configuração">${ic('sliders')}</button></div></div>`;
+  <div class="tools">${tabOn('assist') ? `<button class="roundbtn" data-act="go:assist" aria-label="Assistente">${ic('mic')}</button>` : ''}<button class="roundbtn" data-act="go:cartoes" aria-label="Configuração">${ic('sliders')}</button></div></div>`;
 const RENDER_CARD = { music: cardMusic, agenda: cardAgenda, meeting: cardMeeting, mail: cardMail, notion: cardNotion, remind: cardRemind, countdown: cardCountdown, timer: cardTimer };
 const noCards = '<div class="empty">Todos os cartões desta tela estão ocultos. Ative-os na configuração.</div>';
 
@@ -1909,7 +1914,7 @@ function bindDrag() {
 /* ---------- navegação ---------- */
 const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'Tarefas', 'check'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['casa', 'Casa', 'bulb'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 function renderNav() {
-  $('#nav').innerHTML = TABS.map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
+  $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
 function fitScreen(id) {
   const el = $('#s-' + id); if (!el || id === 'cartoes' || !el.classList.contains('on')) return;
@@ -1937,6 +1942,7 @@ function render(id) {
   tick();
 }
 function go(id) {
+  if (!tabOn(id)) id = 'home';
   cur = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   $('#s-' + id).scrollTop = 0; render(id); renderNav();
 }
@@ -2010,7 +2016,7 @@ document.addEventListener('click', e => {
   if (a === 'go') go(b);
   else if (a === 'sp') { if (b === 'in') spLogin(); else spLogout(); }
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
-  else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); }
+  else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); renderNav(); }
   else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
   else if (a === 'pick') { S[b] = c; save(); applyMode(); if (b === 'ui') setRem(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
   else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
@@ -2139,7 +2145,7 @@ let NAVT; addEventListener('pointerdown', () => { if (S.style !== 'rr' || cur !=
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { CLOCK_OPEN = false; const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
 /* ---------- idiomas: PT (padrão), ES e US ---------- */
 const DICT = [
-  ['Início', 'Inicio', 'Home'], ['Casa', 'Casa', 'Home'], ['Smart Life · luzes', 'Smart Life · luces', 'Smart Life · lights'], ['Apagar todas', 'Apagar todas', 'All off'], ['acesa', 'encendida', 'on'], ['apagada', 'apagada', 'off'], ['offline', 'sin conexión', 'offline'], ['Carregando…', 'Cargando…', 'Loading…'], ['Acionando cena…', 'Activando escena…', 'Running scene…'], ['Cena acionada', 'Escena activada', 'Scene started'], ['Agenda', 'Agenda', 'Agenda'], ['Tarefas', 'Tareas', 'Tasks'], ['Lembretes', 'Recordatorios', 'Reminders'], ['Foco', 'Enfoque', 'Focus'], ['Calc', 'Calc', 'Calc'], ['Assistente', 'Asistente', 'Assistant'], ['Config', 'Ajustes', 'Settings'], ['Configuração', 'Configuración', 'Settings'], ['Calculadora', 'Calculadora', 'Calculator'],
+  ['Início', 'Inicio', 'Home'], ['Casa', 'Casa', 'Home'], ['Casa (luzes)', 'Casa (luces)', 'Home (lights)'], ['Assistente de voz', 'Asistente de voz', 'Voice assistant'], ['Smart Life · luzes', 'Smart Life · luces', 'Smart Life · lights'], ['Apagar todas', 'Apagar todas', 'All off'], ['acesa', 'encendida', 'on'], ['apagada', 'apagada', 'off'], ['offline', 'sin conexión', 'offline'], ['Carregando…', 'Cargando…', 'Loading…'], ['Acionando cena…', 'Activando escena…', 'Running scene…'], ['Cena acionada', 'Escena activada', 'Scene started'], ['Agenda', 'Agenda', 'Agenda'], ['Tarefas', 'Tareas', 'Tasks'], ['Lembretes', 'Recordatorios', 'Reminders'], ['Foco', 'Enfoque', 'Focus'], ['Calc', 'Calc', 'Calc'], ['Assistente', 'Asistente', 'Assistant'], ['Config', 'Ajustes', 'Settings'], ['Configuração', 'Configuración', 'Settings'], ['Calculadora', 'Calculadora', 'Calculator'],
   ['Inbox & Tasks', 'Inbox y tareas', 'Inbox & Tasks'],
   ['Próximo evento', 'Próximo evento', 'Next event'], ['Detalhes do evento', 'Detalles del evento', 'Event details'], ['Abrir no Google Agenda', 'Abrir en Google Calendar', 'Open in Google Calendar'], ['Quando', 'Cuándo', 'When'], ['Horário', 'Horario', 'Time'], ['Convidados', 'Invitados', 'Guests'], ['Dia todo', 'Todo el día', 'All day'], ['dia todo', 'todo el día', 'all day'],
   ['Fechar', 'Cerrar', 'Close'], ['Abrir', 'Abrir', 'Open'], ['Cancelar', 'Cancelar', 'Cancel'], ['Salvar', 'Guardar', 'Save'], ['Excluir', 'Eliminar', 'Delete'], ['Adicionar', 'Añadir', 'Add'], ['Enviar', 'Enviar', 'Send'], ['Buscar', 'Buscar', 'Search'], ['Conectar', 'Conectar', 'Connect'], ['Conectado', 'Conectado', 'Connected'], ['Desconectar', 'Desconectar', 'Disconnect'], ['Desconectado', 'Desconectado', 'Disconnected'], ['Ligar', 'Activar', 'Enable'], ['Ligar acesso', 'Activar acceso', 'Enable access'], ['Ligado', 'Activado', 'On'], ['Configurado', 'Configurado', 'Configured'], ['Falta no script', 'Falta en el script', 'Missing in script'], ['Testar e salvar', 'Probar y guardar', 'Test & save'], ['Atualizar agora', 'Actualizar ahora', 'Refresh now'], ['Verificar atualização', 'Buscar actualización', 'Check for updates'], ['Versão', 'Versión', 'Version'], ['Apoie', 'Apoya', 'Support'], ['Copiar chave Pix', 'Copiar clave Pix', 'Copy Pix key'], ['☕ Me pague um café', '☕ Invítame un café', '☕ Buy me a coffee'],

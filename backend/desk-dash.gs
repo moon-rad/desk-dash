@@ -2,7 +2,7 @@
  * Desk Dash — backend pessoal (Google Apps Script)
  *
  * Fica na SUA conta Google. O app só conhece o endereço (/exec) e um TOKEN.
- * As chaves (Claude, Notion, Alfred) ficam aqui, nas "Propriedades do script", e nunca vão para o repositório.
+ * As chaves (Claude, Notion, Tuya) ficam aqui, nas "Propriedades do script", e nunca vão para o repositório.
  *
  * Passo a passo: veja backend/LEIA-ME.md
  *
@@ -12,8 +12,6 @@
  *   NOTION_DB     (opcional) ID do banco de dados de tarefas do Notion
  *   CLAUDE_KEY    (opcional) chave da API do Claude
  *   CLAUDE_MODEL  (opcional) nome do modelo; padrão: claude-sonnet-4-5
- *   ALFRED_URL    (opcional) endereço do seu Alfred (recebe POST {text, history} e devolve {reply})
- *   ALFRED_TOKEN  (opcional) enviado como "Authorization: Bearer ..." ao Alfred
  *   TUYA_ENDPOINT       (opcional) casa inteligente Smart Life/Tuya, ex.: https://openapi.tuyaus.com
  *   TUYA_ACCESS_ID      (opcional) Access ID do projeto de nuvem da Tuya
  *   TUYA_ACCESS_SECRET  (opcional) Access Secret do projeto (fica só aqui)
@@ -48,7 +46,7 @@ function handle_(e) {
   if (!tok || req.token !== tok) return json_({ ok: false, error: 'não autorizado' });
   try {
     switch (req.action) {
-      case 'ping': return json_({ ok: true, time: new Date().toISOString(), notion: !!p.getProperty('NOTION_DB'), claude: !!p.getProperty('CLAUDE_KEY'), alfred: !!p.getProperty('ALFRED_URL'), tuya: tuyaOn_(p) });
+      case 'ping': return json_({ ok: true, time: new Date().toISOString(), notion: !!p.getProperty('NOTION_DB'), claude: !!p.getProperty('CLAUDE_KEY'), tuya: tuyaOn_(p) });
       case 'calendar': return json_({ ok: true, events: calendar_(Number(req.days) || 7) });
       case 'mail': { var m = mail_(); return json_({ ok: true, unread: m.unread, important: m.important, items: m.items }); }
       case 'notion': return json_({ ok: true, tasks: notion_(p) });
@@ -138,7 +136,7 @@ function notionToggle_(p, id, prop, value) {
   if (j.object === 'error') throw new Error('Notion: ' + j.message);
 }
 
-/* ---------- Voz: Claude e Alfred ---------- */
+/* ---------- Voz: Claude ---------- */
 function agendaContext_() {
   try {
     var ev = calendar_(3).slice(0, 12).map(function (e) {
@@ -156,16 +154,6 @@ function cleanHistory_(history) {
 }
 function ask_(p, who, text, history) {
   if (!text) throw new Error('texto vazio');
-  if (who === 'Alfred') {
-    var url = p.getProperty('ALFRED_URL');
-    if (!url) throw new Error('Alfred ainda não configurado no script');
-    var headers = {};
-    if (p.getProperty('ALFRED_TOKEN')) headers.Authorization = 'Bearer ' + p.getProperty('ALFRED_TOKEN');
-    var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: headers, muteHttpExceptions: true, payload: JSON.stringify({ text: text, history: history || [] }) });
-    var t = r.getContentText();
-    try { var j = JSON.parse(t); t = j.reply || j.text || j.message || t; } catch (x) { /* resposta em texto puro */ }
-    return String(t).slice(0, 4000);
-  }
   var key = p.getProperty('CLAUDE_KEY');
   if (!key) throw new Error('Claude ainda não configurado no script');
   var msgs = cleanHistory_(history);

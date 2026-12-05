@@ -34,7 +34,7 @@ Música na versão web: conecte o Spotify em Config › Contas (mostra e control
 - Temporizador / Pomodoro
 
 **Voz**
-- Botão de falar, com escolha entre Alfred e Claude
+- Botão de falar com o Claude
 - Resposta na tela, com opção de resposta falada
 
 **Configuração**
@@ -62,7 +62,7 @@ Cores, bordas e sombras ficam em variáveis; cada estilo é um tema trocável na
 - Card de música universal: o APK usa o acesso às notificações do Android para ler a mídia em reprodução e acionar os controles de mídia (Spotify, Amazon Music, YouTube Music etc.), sem exigir Premium. Na versão web, o card usa a Web API do Spotify (login PKCE, sem Client Secret).
 - Clima, lua, nascer/pôr do sol e qualidade do ar: Open-Meteo e cálculo local, sem login.
 - Google Agenda, Gmail, Notion e voz: um intermediário pessoal em Google Apps Script (`backend/`, guia em `backend/LEIA-ME.md`), que guarda as chaves. O login do Google não funciona dentro de WebView, por isso esse caminho.
-- Voz: reconhecimento nativo do Android (pt-BR) e resposta falada; Alfred (endereço configurável) e Claude.
+- Voz: reconhecimento nativo do Android (pt-BR) e resposta falada; respostas pelo Claude.
 - Desempenho no Redmi Note 8: vidro simulado com transparência (sem blur real); neumorfismo com texto de contraste reforçado.
 - Permissões do Android: microfone e acesso às notificações. Localização só se for usado GPS.
 

@@ -874,7 +874,7 @@ input{user-select:text;-webkit-user-select:text}
 'use strict';
 /* =====================================================================
    Desk Dash — estrutura, tema de gradiente (dia/noite) e telas.
-   Dados de integrações (Google, Notion, Alfred, Claude) ainda são de exemplo.
+   Dados de integrações (Google, Notion, Claude) ainda são de exemplo.
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -926,7 +926,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 /* ---------- configurações (guardadas no aparelho) ---------- */
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
-  style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Alfred',
+  style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Claude',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer', 'calc', 'casa', 'assist'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
@@ -939,6 +939,7 @@ const save = () => {
 try { const m = document.cookie.match(/(?:^|; )dd_pref=([^;]*)/); if (m) Object.assign(S, JSON.parse(decodeURIComponent(m[1]))); } catch (e) {}
 addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 DEFAULTS.order.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
+S.assist = 'Claude'; /* o Alfred saiu do projeto */
 
 /* ---------- datas, lua, sol ---------- */
 let WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -1149,7 +1150,7 @@ async function refreshAll() {
   const jobs = [['calendar', 'cal', r => r.events, { days: 7 }], ['mail', 'mail', r => ({ unread: r.unread, important: r.important, items: r.items }), {}], ['notion', 'tasks', r => r.tasks, {}], ['tuya', 'casa', r => ({ on: r.configured, devices: r.devices || [], scenes: r.scenes || [] }), {}]];
   D.err = D.err || {};
   await Promise.all(jobs.map(async ([act, k, f, x]) => { try { D[k] = f(await bk(act, x)); D.err[k] = null; } catch (e) { D.err[k] = e.message; } }));
-  try { const p = await bk('ping'); D.ping = { notion: p.notion, claude: p.claude, alfred: p.alfred }; } catch (e) {}
+  try { const p = await bk('ping'); D.ping = { notion: p.notion, claude: p.claude }; } catch (e) {}
   D.at = Date.now(); saveD();
   if (typeof render === 'function' && !$('#modal.on') && cur !== 'assist') render(cur);
 }
@@ -1802,7 +1803,7 @@ const SCREENS = {
   assist: renderAssist,
   cartoes: renderConfig
 };
-const CH = { Alfred: [], Claude: [], busy: false, partial: '' };
+const CH = { Claude: [], busy: false, partial: '' };
 const hasMic = () => { const n = native(); return !!(n && n.startListening); };
 function renderAssist() {
   const h = CH[S.assist];
@@ -1812,7 +1813,6 @@ function renderAssist() {
   else chat = `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>${isConn() ? 'Toque no microfone e fale, ou escreva abaixo.' : 'Conecte o intermediário em Config > Contas para falar com o ' + esc(S.assist) + '.'}</div>`;
   if (CH.busy) chat += `<div class="bub"><span class="eyebrow">${esc(S.assist)}</span>Pensando…</div>`;
   return head('Assistente') + `<div class="assist"><div>
-    <div class="seg"><button class="${S.assist === 'Alfred' ? 'on' : ''}" data-act="assist:Alfred">Alfred</button><button class="${S.assist === 'Claude' ? 'on' : ''}" data-act="assist:Claude">Claude</button></div>
     <div class="chat">${chat}</div>
     <form class="askform" id="askform"><input id="ask-in" placeholder="Escreva sua pergunta" autocomplete="off" enterkeyhint="send"><button class="btn solid" type="submit">Enviar</button></form></div>
     <div class="micwrap"><button class="mic ${MIC.on ? 'live' : ''}" id="mic" data-act="mic" aria-label="Falar"><i>${ic('mic')}</i></button><span class="eyebrow" id="mic-st">${MIC.on ? 'Ouvindo…' : hasMic() ? 'Toque e fale' : 'Voz só no app Android'}</span></div></div>`;
@@ -1889,7 +1889,7 @@ function renderConfig() {
     </div>
     <div class="grp g-co">
     <div class="sec"><span class="eyebrow">Contas</span></div>
-    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) + row('Alfred', st(D.ping && D.ping.alfred)) : ''}${isConn() ? '' : row('Agenda (link iCal)', S.ical ? '<button class="val" data-act="ical:open">Conectada</button>' : '<button class="btn" data-act="ical:open">Conectar</button>')}${row('Leitura de música', media)}${nat ? '' : row('Spotify' + (spConn() ? `<small id="sp-st" style="display:block;color:var(--ink3);font-size:.62rem;margin-top:.15rem">${esc(SP.st || 'Conectado')}</small>` : ''), spConn() ? '<button class="btn" data-act="sp:out">Sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
+    <div class="card"><div class="tl">${row('Intermediário (Agenda, Gmail, Notion, voz)', isConn() ? '<button class="val" data-act="bk:open">Conectado</button>' : '<button class="btn" data-act="bk:open">Conectar</button>')}${isConn() ? row('Notion', st(D.ping && D.ping.notion)) + row('Claude', st(D.ping && D.ping.claude)) : ''}${isConn() ? '' : row('Agenda (link iCal)', S.ical ? '<button class="val" data-act="ical:open">Conectada</button>' : '<button class="btn" data-act="ical:open">Conectar</button>')}${row('Leitura de música', media)}${nat ? '' : row('Spotify' + (spConn() ? `<small id="sp-st" style="display:block;color:var(--ink3);font-size:.62rem;margin-top:.15rem">${esc(SP.st || 'Conectado')}</small>` : ''), spConn() ? '<button class="btn" data-act="sp:out">Sair</button>' : '<button class="btn" data-act="sp:in">Conectar</button>')}</div></div>
     </div>
     <div class="grp g-su">
     <div class="sec"><span class="eyebrow">Apoie</span></div>
@@ -2057,7 +2057,6 @@ document.addEventListener('click', e => {
     if (b === 'search') citySearch();
     else if (b === 'pick') { const r = $('#f-res')._r[+c]; S.city = { name: r.name, lat: r.latitude, lon: r.longitude }; W = null; save(); closeModal(); fetchWeather(); render('cartoes'); }
   }
-  else if (a === 'assist') { S.assist = b; save(); render('assist'); }
   else if (a === 'mic') { const n = native(); if (hasMic()) { if (MIC.on) { try { n.stopListening(); } catch (x) {} } else { try { n.startListening(); } catch (x) { toast('Voz indisponível'); } } } else { const i = $('#ask-in'); if (i) i.focus(); toast('Voz só no app Android; escreva abaixo'); } }
   else if (a === 'say') { const m = CH[S.assist][+b]; if (m) speak(m.text); }
   else if (a === 'ntn') { const t = (D.tasks || []).find(x => x.id === arg); if (t) { if (t.kind !== 'checkbox') return toast('Só tarefas com caixa de seleção'); t.done = !t.done; saveD(); render('tarefas'); bk('notion_toggle', { id: t.id, prop: t.prop, value: t.done }).catch(err => { t.done = !t.done; saveD(); render('tarefas'); toast('Falhou: ' + err.message); }); } }
@@ -2169,7 +2168,7 @@ const DICT = [
   ['Contas', 'Cuentas', 'Accounts'], ['Agenda (link iCal)', 'Agenda (enlace iCal)', 'Calendar (iCal link)'], ['Conectada', 'Conectada', 'Connected'], ['Agenda pelo link iCal', 'Agenda por enlace iCal', 'Calendar via iCal link'], ['Cole o endereço secreto (termina em .ics)', 'Pega la dirección secreta (termina en .ics)', 'Paste the secret address (ends in .ics)'], ['No Google Agenda pelo computador: Configurações › sua agenda › Integrar agenda › Endereço secreto no formato iCal.', 'En Google Calendar desde el ordenador: Configuración › tu calendario › Integrar calendario › Dirección secreta en formato iCal.', 'In Google Calendar on a computer: Settings › your calendar › Integrate calendar › Secret address in iCal format.'], ['Mostra seus próximos compromissos (só leitura). O link fica salvo só neste aparelho.', 'Muestra tus próximos eventos (solo lectura). El enlace se guarda solo en este dispositivo.', 'Shows your upcoming events (read-only). The link is saved on this device only.'], ['Agenda desconectada', 'Agenda desconectada', 'Calendar disconnected'], ['Nenhum compromisso nos próximos dias.', 'Ningún evento en los próximos días.', 'No events in the coming days.'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Conecte para ver sua agenda, seus e-mails e suas tarefas, e para conversar com o assistente.', 'Conecta para ver tu agenda, tus correos y tus tareas, y para hablar con el asistente.', 'Connect to see your calendar, email and tasks, and to talk to the assistant.'], ['O endereço e o token ficam salvos só neste aparelho.', 'La dirección y el token se guardan solo en este dispositivo.', 'The URL and token are saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
-  ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Alfred.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Alfred.', 'Connect the gateway in Settings > Accounts to talk to Alfred.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
+  ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
   ['Sem dados', 'Sin datos', 'No data'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],

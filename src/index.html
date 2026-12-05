@@ -538,6 +538,8 @@ input{user-select:text;-webkit-user-select:text}
 .evd .evl b{font-weight:400;text-align:right}
 .mail[data-act]{cursor:pointer}
 .mail.sel{background:var(--accent-soft)}
+.mail.read .dot.r{visibility:hidden}
+.mail.read .m b{font-weight:300;color:var(--ink2)}
 .mdet{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .mdet .evt{font-size:1.05rem}
 .mdet .mbody{flex:1 1 auto;min-height:3rem;max-height:45vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font-size:.74rem;line-height:1.55;padding:.7rem 0;border-top:1px solid var(--line);color:var(--ink2);user-select:text;-webkit-user-select:text}
@@ -1355,7 +1357,7 @@ function cardMail() {
   let body, head = '';
   if (isConn()) {
     const m = D.mail;
-    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map((i, k) => `<div class="mail unread ${MSEL === k ? 'sel' : ''}" data-act="mail:${k}"><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
+    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map((i, k) => `<div class="mail ${i.read ? 'read' : 'unread'} ${MSEL === k ? 'sel' : ''}" data-act="mail:${k}"><span class="dot ${i.read ? 'r' : i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
     else body = errMsg('mail') || '<div class="empty">Carregando…</div>';
   } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t], k) => `<div class="mail ${imp ? 'unread' : ''} ${MSEL === k ? 'sel' : ''}" data-act="mail:${k}"><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
   else body = emptyConnect('o Gmail');
@@ -1387,7 +1389,10 @@ function cardMailRead() {
 async function mailOpen(k) {
   MSEL = MSEL === k ? null : k; render('tarefas');
   const it = mailItem(MSEL); if (!it || !it.id || MREAD[it.id]) return;
-  try { const r = await bk('mail_read', { id: it.id }); MREAD[it.id] = r.mail; } catch (e) { MREAD[it.id] = { err: e.message }; }
+  try {
+    const r = await bk('mail_read', { id: it.id, mark: true }); MREAD[it.id] = r.mail;
+    if (!it.read) { it.read = true; if (D.mail && D.mail.unread > 0) D.mail.unread--; if (D.mail && it.important && D.mail.important > 0) D.mail.important--; saveD(); }
+  } catch (e) { MREAD[it.id] = { err: e.message }; }
   if (cur === 'tarefas' && MSEL !== null && mailItem(MSEL) === it) render('tarefas');
 }
 function cardNotion() {

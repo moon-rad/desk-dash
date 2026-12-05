@@ -144,19 +144,6 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 .chip .ic{width:1.05rem;height:1.05rem;color:var(--ink2)}
 .chip b{font-weight:400;font-size:.62rem;white-space:nowrap}
 .chip span{font-size:.45rem;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
-/* casa: luzes do Smart Life */
-.lamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.7rem;margin-top:.6rem}
-.lamp{padding:.95rem .5rem .85rem;gap:.4rem;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .3s ease,box-shadow .3s ease,opacity .3s ease}
-.lamp .ic{width:1.6rem;height:1.6rem;transition:color .3s ease,filter .3s ease}
-.lamp b{font-size:.78rem;white-space:normal;line-height:1.2}
-.lamp span{font-size:.5rem}
-.lamp.on .ic{color:var(--warm);filter:drop-shadow(0 0 .45rem var(--warm))}
-.lamp.off .ic{opacity:.55}
-.lamp.offline{opacity:.4;cursor:default}
-.scenes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-#s-casa .evh{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-#s-casa .cols{display:block}
-@media (orientation:landscape){.lamps{grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:.55rem}.lamp{padding:.7rem .4rem .6rem;gap:.3rem}.lamp .ic{width:1.35rem;height:1.35rem}.lamp b{font-size:.7rem}.scenes{margin-top:.7rem}}
 .meet{display:flex;align-items:center;justify-content:space-between}
 .meet b{font-weight:500;font-size:.95rem}
 .meet .eyebrow{margin:0 0 .25rem}
@@ -339,7 +326,6 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .fc>div{background:var(--solid);box-shadow:var(--raise-s);border-radius:1.1rem;padding:.75rem 0}
 :root[data-style="neu"] .fc>div .ic{color:var(--ink2)}
 :root[data-style="neu"] .chip{background:var(--solid);border:0;box-shadow:var(--raise-s)}
-:root[data-style="neu"] .lamp.on{box-shadow:var(--inset)}
 :root[data-style="neu"] .chip .ic{color:var(--accent)}
 :root[data-style="neu"] .meet .arrow{width:2.5rem;height:2.5rem;padding:.6rem;border-radius:50%;background:var(--solid);box-shadow:var(--raise-s);color:var(--accent)}
 :root[data-style="neu"] .list>*{border-top:0;background:var(--solid);box-shadow:var(--inset);border-radius:1rem;padding:.65rem .85rem;margin-bottom:.55rem}
@@ -870,7 +856,6 @@ input{user-select:text;-webkit-user-select:text}
     <section class="screen" id="s-lembretes"></section>
     <section class="screen" id="s-foco"></section>
     <section class="screen" id="s-calc"></section>
-    <section class="screen" id="s-casa"></section>
     <section class="screen" id="s-assist"></section>
     <section class="screen" id="s-cartoes"></section>
   </div>
@@ -926,7 +911,6 @@ const P = {
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12h8l1-12"/>',
   calc:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
-  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
   note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -935,7 +919,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
   style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Claude',
-  order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer', 'calc', 'casa', 'assist'],
+  order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer', 'calc', 'assist'],
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
@@ -1040,6 +1024,7 @@ const demoEvents = () => DEMO.events.map(([o, t, n]) => { const [h, m] = t.split
 /* ---------- intermediário pessoal (Apps Script): Agenda, Gmail, Notion e voz ---------- */
 let D = (() => { try { return JSON.parse(localStorage.getItem('deskdash.data') || '{}'); } catch (e) { return {}; } })();
 const saveD = () => { try { localStorage.setItem('deskdash.data', JSON.stringify(D)); } catch (e) {} };
+if (D.casa) { delete D.casa; if (D.err) delete D.err.casa; saveD(); } /* limpa dados antigos da casa inteligente */
 const isConn = () => !!(S.backend && S.backend.url && S.backend.token);
 async function bk(action, extra, cfg) {
   const b = cfg || S.backend, body = Object.assign({ token: b.token, action }, extra || {});
@@ -1155,7 +1140,7 @@ function nextMeeting() {
 }
 async function refreshAll() {
   if (!isConn()) return;
-  const jobs = [['calendar', 'cal', r => r.events, { days: 7 }], ['mail', 'mail', r => ({ unread: r.unread, important: r.important, items: r.items }), {}], ['tuya', 'casa', r => ({ on: r.configured, devices: r.devices || [], scenes: r.scenes || [] }), {}]];
+  const jobs = [['calendar', 'cal', r => r.events, { days: 7 }], ['mail', 'mail', r => ({ unread: r.unread, important: r.important, items: r.items }), {}]];
   D.err = D.err || {};
   await Promise.all(jobs.map(async ([act, k, f, x]) => { try { D[k] = f(await bk(act, x)); D.err[k] = null; } catch (e) { D.err[k] = e.message; } }));
   try { const p = await bk('ping'); D.ping = { claude: p.claude }; } catch (e) {}
@@ -1244,9 +1229,6 @@ const CARDS = {
   timer:     { label: 'Timer / Pomodoro', screen: 'foco' },
   calc:      { label: 'Calculadora', screen: 'calc' }
 };
-/* casa inteligente (Tuya) desligada por enquanto: o código fica, mas a tela e a chave não aparecem */
-const CASA_ON = false;
-if (CASA_ON) CARDS.casa = { label: 'Casa (luzes)', screen: 'casa' };
 /* assistente de voz desligado por enquanto (exigia chave de API no intermediário) */
 const ASSIST_ON = false;
 if (ASSIST_ON) CARDS.assist = { label: 'Assistente de voz', screen: 'assist' };
@@ -1358,37 +1340,6 @@ function cardEvent() {
     <div class="add"><button class="btn solid" data-act="evt:open">Abrir no Google Agenda</button><button class="btn" data-act="evt:close">Fechar</button></div></div>`;
 }
 function openUrl(u) { const n = native(); if (n && n.openUrl) n.openUrl(u); else window.open(u, '_blank'); }
-/* ---------- Casa inteligente (Smart Life/Tuya, pelo intermediário) ---------- */
-function cardCasa() {
-  const C = D.casa, err = D.err && D.err.casa;
-  let body;
-  if (!isConn()) body = '<div class="empty">Conecte o intermediário em Config › Contas e configure a Tuya nele para ver suas luzes aqui.</div>';
-  else if (err) body = `<div class="empty">${esc(/desconhecida/.test(err) ? 'Atualize o script do intermediário para a versão com a casa inteligente.' : err)}</div>`;
-  else if (!C) body = '<div class="empty">Carregando…</div>';
-  else if (!C.on) body = '<div class="empty">A Tuya ainda não foi configurada no intermediário (TUYA_ACCESS_ID, TUYA_ACCESS_SECRET e TUYA_UID).</div>';
-  else if (!C.devices.length) body = '<div class="empty">Nenhum aparelho encontrado na conta Smart Life.</div>';
-  else body = `<div class="lamps">${C.devices.map(d => `<button class="chip lamp ${d.on ? 'on' : 'off'} ${d.online ? '' : 'offline'}" data-act="lamp:${esc(d.id)}" ${d.online && d.sw ? '' : 'disabled'}>${ic('bulb')}<b>${esc(d.name)}</b><span>${!d.online ? 'offline' : d.on ? (d.bright != null ? 'acesa · ' + d.bright + '%' : 'acesa') : 'apagada'}</span></button>`).join('')}</div>`;
-  const sc = C && C.on && C.scenes && C.scenes.length ? `<div class="scenes">${C.scenes.map(x => `<button class="btn" data-act="scene:${esc(x.home)}:${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : '';
-  const any = C && C.on && C.devices.some(d => d.online && d.on && d.sw);
-  return `<div class="card" data-card="casa"><div class="evh"><span class="eyebrow">Smart Life · luzes</span>${any ? '<button class="btn" data-act="lamp:all-off">Apagar todas</button>' : ''}</div>${body}${sc}</div>`;
-}
-let CASA_T;
-function casaSoon(ms) { clearTimeout(CASA_T); CASA_T = setTimeout(async () => { try { const r = await bk('tuya'); D.casa = { on: r.configured, devices: r.devices || [], scenes: r.scenes || [] }; D.err = D.err || {}; D.err.casa = null; saveD(); if (cur === 'casa' && !$('#modal.on')) render('casa'); } catch (e) {} }, ms); }
-async function lampToggle(id) {
-  const C = D.casa; if (!C) return;
-  const list = id === 'all-off' ? C.devices.filter(d => d.online && d.on && d.sw) : C.devices.filter(d => d.id === id);
-  if (!list.length) return;
-  const val = id === 'all-off' ? false : !list[0].on;
-  list.forEach(d => { d.on = val; }); render('casa');
-  const res = await Promise.allSettled(list.map(d => bk('tuya_cmd', { id: d.id, code: d.sw, value: val })));
-  const bad = res.find(r => r.status === 'rejected');
-  if (bad) {
-    const m = String(bad.reason && bad.reason.message || bad.reason);
-    toast(/permission|deny|权限/i.test(m) ? 'A Tuya só liberou leitura: autorize o controle no projeto' : 'Falhou: ' + m);
-    list.forEach((d, i) => { if (res[i].status === 'rejected') d.on = !val; }); render('casa');
-  }
-  saveD(); casaSoon(1500);
-}
 function cardAgenda() {
   const ev = events().slice(0, 8);
   const body = ev.length ? `<div class="list">${ev.map((e, i) => `<div class="evrow ${SEL === i ? 'sel' : ''}" data-act="evt:${i}"><span class="t">${e.t}</span><div class="m"><b>${esc(e.n)}</b></div><span class="w">${dayLabel(e.off)}</span></div>`).join('')}</div>` : (calConn() ? (errMsg(icalOn() ? 'ical' : 'cal') || '<div class="empty">Nenhum compromisso nos próximos dias.</div>') : emptyConnect('o Google Agenda'));
@@ -1834,7 +1785,6 @@ const SCREENS = {
   home: renderHome,
   agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}${SEL !== null ? cardEvent() : ''}</div>`,
   tarefas: () => head('E-mail') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}${MSEL !== null ? cardMailRead() : ''}</div>`,
-  casa: () => head('Casa') + `<div class="cols">${cardCasa()}</div>`,
   lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   calc: () => head('Calculadora') + calcHtml(),
   foco: () => head('Foco') + (cardsFor('foco').length ? cardTimer() : noCards),
@@ -1952,7 +1902,7 @@ function bindDrag() {
 }
 
 /* ---------- navegação ---------- */
-const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['casa', 'Casa', 'bulb'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 function renderNav() {
   $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
@@ -2103,8 +2053,6 @@ document.addEventListener('click', e => {
   else if (a === 'mic') { const n = native(); if (hasMic()) { if (MIC.on) { try { n.stopListening(); } catch (x) {} } else { try { n.startListening(); } catch (x) { toast('Voz indisponível'); } } } else { const i = $('#ask-in'); if (i) i.focus(); toast('Voz só no app Android; escreva abaixo'); } }
   else if (a === 'say') { const m = CH[S.assist][+b]; if (m) speak(m.text); }
   else if (a === 'ntn') { const t = (D.tasks || []).find(x => x.id === arg); if (t) { if (t.kind !== 'checkbox') return toast('Só tarefas com caixa de seleção'); t.done = !t.done; saveD(); render('tarefas'); bk('notion_toggle', { id: t.id, prop: t.prop, value: t.done }).catch(err => { t.done = !t.done; saveD(); render('tarefas'); toast('Falhou: ' + err.message); }); } }
-  else if (a === 'lamp') lampToggle(arg);
-  else if (a === 'scene') { toast('Acionando cena…'); bk('tuya_scene', { home: b, id: c }).then(() => { toast('Cena acionada'); casaSoon(1500); }).catch(err => toast('Falhou: ' + err.message)); }
   else if (a === 'ical') {
     if (b === 'open') modalIcal();
     else if (b === 'save') icalSave();
@@ -2189,7 +2137,7 @@ let NAVT; addEventListener('pointerdown', () => { if (S.style !== 'rr' || cur !=
 addEventListener('resize', setRem); let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { CLOCK_OPEN = false; const a = document.activeElement; if (cur !== 'cartoes' && cur !== 'assist' && !$('#modal.on') && !(a && /INPUT|TEXTAREA/.test(a.tagName))) render(cur); }, 250); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur !== 'cartoes') fitScreen(cur); }); addEventListener('focusout', () => setTimeout(setRem, 400)); setRem();
 /* ---------- idiomas: PT (padrão), ES e US ---------- */
 const DICT = [
-  ['Início', 'Inicio', 'Home'], ['Casa', 'Casa', 'Home'], ['Casa (luzes)', 'Casa (luces)', 'Home (lights)'], ['Assistente de voz', 'Asistente de voz', 'Voice assistant'], ['Smart Life · luzes', 'Smart Life · luces', 'Smart Life · lights'], ['Apagar todas', 'Apagar todas', 'All off'], ['acesa', 'encendida', 'on'], ['apagada', 'apagada', 'off'], ['offline', 'sin conexión', 'offline'], ['Carregando…', 'Cargando…', 'Loading…'], ['Acionando cena…', 'Activando escena…', 'Running scene…'], ['Cena acionada', 'Escena activada', 'Scene started'], ['Agenda', 'Agenda', 'Agenda'], ['Tarefas', 'Tareas', 'Tasks'], ['Lembretes', 'Recordatorios', 'Reminders'], ['Foco', 'Enfoque', 'Focus'], ['Calc', 'Calc', 'Calc'], ['Assistente', 'Asistente', 'Assistant'], ['Config', 'Ajustes', 'Settings'], ['Configuração', 'Configuración', 'Settings'], ['Calculadora', 'Calculadora', 'Calculator'],
+  ['Início', 'Inicio', 'Home'], ['Assistente de voz', 'Asistente de voz', 'Voice assistant'], ['Carregando…', 'Cargando…', 'Loading…'], ['Agenda', 'Agenda', 'Agenda'], ['Tarefas', 'Tareas', 'Tasks'], ['Lembretes', 'Recordatorios', 'Reminders'], ['Foco', 'Enfoque', 'Focus'], ['Calc', 'Calc', 'Calc'], ['Assistente', 'Asistente', 'Assistant'], ['Config', 'Ajustes', 'Settings'], ['Configuração', 'Configuración', 'Settings'], ['Calculadora', 'Calculadora', 'Calculator'],
   ['Inbox & Tasks', 'Inbox y tareas', 'Inbox & Tasks'],
   ['Próximo evento', 'Próximo evento', 'Next event'], ['Detalhes do evento', 'Detalles del evento', 'Event details'], ['Abrir no Google Agenda', 'Abrir en Google Calendar', 'Open in Google Calendar'], ['Quando', 'Cuándo', 'When'], ['Horário', 'Horario', 'Time'], ['Convidados', 'Invitados', 'Guests'], ['Dia todo', 'Todo el día', 'All day'], ['dia todo', 'todo el día', 'all day'],
   ['Fechar', 'Cerrar', 'Close'], ['Abrir', 'Abrir', 'Open'], ['Cancelar', 'Cancelar', 'Cancel'], ['Salvar', 'Guardar', 'Save'], ['Excluir', 'Eliminar', 'Delete'], ['Adicionar', 'Añadir', 'Add'], ['Enviar', 'Enviar', 'Send'], ['Buscar', 'Buscar', 'Search'], ['Conectar', 'Conectar', 'Connect'], ['Conectado', 'Conectado', 'Connected'], ['Desconectar', 'Desconectar', 'Disconnect'], ['Desconectado', 'Desconectado', 'Disconnected'], ['Ligar', 'Activar', 'Enable'], ['Ligar acesso', 'Activar acceso', 'Enable access'], ['Ligado', 'Activado', 'On'], ['Configurado', 'Configurado', 'Configured'], ['Falta no script', 'Falta en el script', 'Missing in script'], ['Testar e salvar', 'Probar y guardar', 'Test & save'], ['Atualizar agora', 'Actualizar ahora', 'Refresh now'], ['Verificar atualização', 'Buscar actualización', 'Check for updates'], ['Versão', 'Versión', 'Version'], ['Apoie', 'Apoya', 'Support'], ['Copiar chave Pix', 'Copiar clave Pix', 'Copy Pix key'], ['☕ Me pague um café', '☕ Invítame un café', '☕ Buy me a coffee'],
@@ -2278,7 +2226,6 @@ setInterval(fetchWeather, 15 * 60 * 1000);
 fetchWeather();
 refreshAll(); setInterval(refreshAll, 5 * 60 * 1000);
 icalSync(); setInterval(icalSync, 15 * 60 * 1000);
-setInterval(() => { if (cur === 'casa' && isConn() && !document.hidden) casaSoon(0); }, 30000);
 setTimeout(() => { try { localStorage.setItem('deskdash.remote.tries', '0'); } catch (e) {} }, 10000);
 setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 6 * 3600 * 1000);
 /* ---------- app instalável (PWA): só no navegador; o APK não usa ---------- */

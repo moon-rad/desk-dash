@@ -1235,9 +1235,11 @@ const CARDS = {
   countdown: { label: 'Contagens', screen: 'lembretes' },
   timer:     { label: 'Timer / Pomodoro', screen: 'foco' },
   calc:      { label: 'Calculadora', screen: 'calc' },
-  casa:      { label: 'Casa (luzes)', screen: 'casa' },
   assist:    { label: 'Assistente de voz', screen: 'assist' }
 };
+/* casa inteligente (Tuya) desligada por enquanto: o código fica, mas a tela e a chave não aparecem */
+const CASA_ON = false;
+if (CASA_ON) CARDS.casa = { label: 'Casa (luzes)', screen: 'casa' };
 /* uma tela só aparece no menu se tiver pelo menos um cartão ligado */
 const tabOn = t => t === 'home' || t === 'cartoes' || Object.keys(CARDS).some(id => CARDS[id].screen === t && visible(id));
 const visible = id => !S.hidden[id];

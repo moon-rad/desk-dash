@@ -550,6 +550,13 @@ input{user-select:text;-webkit-user-select:text}
 .evd .evl{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:.74rem}
 .evd .evl span{color:var(--ink3)}
 .evd .evl b{font-weight:400;text-align:right}
+.mail[data-act]{cursor:pointer}
+.mail.sel{background:var(--accent-soft)}
+.mdet{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.mdet .evt{font-size:1.05rem}
+.mdet .mbody{flex:1 1 auto;min-height:3rem;max-height:45vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;font-size:.74rem;line-height:1.55;padding:.7rem 0;border-top:1px solid var(--line);color:var(--ink2);user-select:text;-webkit-user-select:text}
+.mdet .add{flex:none}
+@media (orientation:landscape){#s-tarefas>.cols{grid-template-rows:minmax(0,1fr)}#s-tarefas .mdet{height:100%}#s-tarefas .mdet .mbody{max-height:none}}
 #modal .two{display:flex;gap:.5rem}
 #modal .two input{flex:1;min-width:0}
 #modal .pick{flex-wrap:wrap;margin-bottom:.4rem}
@@ -597,6 +604,7 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="neu"] .list>[data-act]:not(.sel):not(.done):active,:root[data-style="neu"] .cd[data-act]:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.mail.unread{background:var(--solid);box-shadow:var(--raise-s);transition:box-shadow .15s}
 :root[data-style="neu"] .list>.mail.unread:active{box-shadow:var(--inset)}
+:root[data-style="neu"] .list>.mail.sel,:root[data-style="neu"] .list>.mail.sel:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.task.done{box-shadow:var(--inset)}
 :root[data-style="neu"] .list>.task:active{box-shadow:var(--inset)}
 :root[data-style="neu"] .task .chk,:root[data-style="neu"] .task .chk.on{background:none;box-shadow:none;border:1.5px solid var(--ink3)}
@@ -1396,11 +1404,40 @@ function cardMail() {
   let body, head = '';
   if (isConn()) {
     const m = D.mail;
-    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map(i => `<div class="mail unread"><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
+    if (m) { head = ` · ${m.unread} não lidos · ${m.important} importantes`; body = m.items.length ? `<div class="list">${m.items.map((i, k) => `<div class="mail unread ${MSEL === k ? 'sel' : ''}" data-act="mail:${k}"><span class="dot ${i.important ? '' : 'o'}"></span><div class="m"><b>${esc(i.from)}</b><small>${esc(i.subject)}</small></div><span class="w">${mailWhen(i.time)}</span></div>`).join('')}</div>` : '<div class="empty">Caixa de entrada em dia.</div>'; }
     else body = errMsg('mail') || '<div class="empty">Carregando…</div>';
-  } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t]) => `<div class="mail ${imp ? 'unread' : ''}"><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
+  } else if (S.demo) { head = ' · 7 não lidos'; body = `<div class="list">${DEMO.mail.map(([imp, who, sub, t], k) => `<div class="mail ${imp ? 'unread' : ''} ${MSEL === k ? 'sel' : ''}" data-act="mail:${k}"><span class="dot ${imp ? '' : 'o'}"></span><div class="m"><b>${esc(who)}</b><small>${esc(sub)}</small></div><span class="w">${t}</span></div>`).join('')}</div>`; }
   else body = emptyConnect('o Gmail');
   return `<div class="card" data-card="mail"><span class="eyebrow">Gmail${head}${demoTag()}</span>${body}</div>`;
+}
+/* leitura do e-mail ao lado da lista, como os detalhes do evento na Agenda */
+let MSEL = null; const MREAD = {};
+function mailItem(k) {
+  if (isConn()) return D.mail && D.mail.items[k];
+  const d = S.demo && DEMO.mail[k]; return d ? { demo: 1, from: d[1], subject: d[2], time: null, when: d[3] } : null;
+}
+function cardMailRead() {
+  const it = mailItem(MSEL); if (!it) return '';
+  const r = it.id && MREAD[it.id];
+  let body;
+  if (it.demo) body = 'Esta é uma mensagem de exemplo. Conecte o intermediário em Config › Contas para ler seus e-mails de verdade.';
+  else if (!it.id) body = 'Atualize o script do intermediário para a versão que lê os e-mails.';
+  else if (!r) body = 'Carregando…';
+  else if (r.err) body = /desconhecida/.test(r.err) ? 'Atualize o script do intermediário para a versão que lê os e-mails.' : r.err;
+  else body = r.body || '(mensagem sem texto)';
+  const when = it.time ? fullDay(new Date(it.time)) + ' · ' + hhmm(new Date(it.time)) : it.when;
+  return `<div class="card evd mdet" data-card="mdet"><div class="evh"><span class="eyebrow">E-mail${r && r.count > 1 ? ' · ' + r.count + ' mensagens' : ''}</span><button class="roundbtn" data-act="mail:close" aria-label="Fechar">${ic('close')}</button></div>
+    <h2 class="evt">${esc((r && r.subject) || it.subject || '(sem assunto)')}</h2>
+    <div class="evl"><span>De</span><b>${esc(it.from)}</b></div>
+    <div class="evl"><span>Quando</span><b>${esc(when || '')}</b></div>
+    <div class="mbody">${esc(body)}</div>
+    <div class="add">${it.id ? '<button class="btn solid" data-act="mail:open">Abrir no Gmail</button>' : ''}<button class="btn" data-act="mail:close">Fechar</button></div></div>`;
+}
+async function mailOpen(k) {
+  MSEL = MSEL === k ? null : k; render('tarefas');
+  const it = mailItem(MSEL); if (!it || !it.id || MREAD[it.id]) return;
+  try { const r = await bk('mail_read', { id: it.id }); MREAD[it.id] = r.mail; } catch (e) { MREAD[it.id] = { err: e.message }; }
+  if (cur === 'tarefas' && MSEL !== null && mailItem(MSEL) === it) render('tarefas');
 }
 function cardNotion() {
   const rowT = (done, t, act) => `<div class="task ${done ? 'done' : ''}" ${act ? `data-act="${act}" style="cursor:pointer"` : ''}><span class="chk ${done ? 'on' : ''}">${done ? ic('check', '') : ''}</span><div class="m"><b style="${done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(t)}</b></div></div>`;
@@ -1796,7 +1833,7 @@ function renderHome() {
 const SCREENS = {
   home: renderHome,
   agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}${SEL !== null ? cardEvent() : ''}</div>`,
-  tarefas: () => head('E-mail') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
+  tarefas: () => head('E-mail') + `<div class="cols">${cardsFor('tarefas').map(id => RENDER_CARD[id]()).join('') || noCards}${MSEL !== null ? cardMailRead() : ''}</div>`,
   casa: () => head('Casa') + `<div class="cols">${cardCasa()}</div>`,
   lembretes: () => head('Lembretes') + `<div class="cols">${cardsFor('lembretes').map(id => RENDER_CARD[id]()).join('') || noCards}</div>`,
   calc: () => head('Calculadora') + calcHtml(),
@@ -2039,6 +2076,11 @@ document.addEventListener('click', e => {
     else if (b === 'save') { const n = $('#f-name').value.trim(); if (!n) return toast('Dê um nome ao lembrete'); const r = { name: n, date: $('#f-date').value, repeat: repPick, time: $('#f-time').value || '09:00' }; if (EDIT === null) S.reminders.push(r); else S.reminders[EDIT] = r; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); checkAlerts(); }
     else if (b === 'del') { if (EDIT !== null) { S.reminders.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
+  else if (a === 'mail') {
+    if (b === 'close') { MSEL = null; render('tarefas'); }
+    else if (b === 'open') { const it = mailItem(MSEL); if (it && it.id) openUrl('https://mail.google.com/mail/u/0/#inbox/' + it.id); }
+    else mailOpen(+b);
+  }
   else if (a === 'evt') {
     if (b === 'close') { SEL = null; render('agenda'); }
     else if (b === 'open') { const e = events().slice(0, 8)[SEL]; const d = e ? e.s : new Date(); openUrl(`https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`); }
@@ -2166,7 +2208,7 @@ const DICT = [
   ['Reconhecimento de voz sem rede', 'Reconocimiento de voz sin red', 'Speech recognition offline'], ['Permita o microfone para o app', 'Permite el micrófono para la app', 'Allow microphone access for the app'], ['Microfone ocupado', 'Micrófono ocupado', 'Microphone busy'], ['Não ouvi nada', 'No oí nada', "I didn't hear anything"], ['Não entendi, tente de novo', 'No entendí, inténtalo de nuevo', "Didn't catch that, try again"], ['Este aparelho não tem reconhecimento de voz', 'Este dispositivo no tiene reconocimiento de voz', 'This device has no speech recognition'], ['Não deu; segure o texto e copie', 'No se pudo; mantén pulsado el texto y copia', "Couldn't copy; hold the text and copy it"],
   ['Aparência', 'Apariencia', 'Appearance'], ['Estilo', 'Estilo', 'Style'], ['Modo', 'Modo', 'Mode'], ['Tamanho (tela grande)', 'Tamaño (pantalla grande)', 'Size (large screen)'], ['Gradiente', 'Degradado', 'Gradient'], ['Neumorfismo', 'Neumorfismo', 'Neumorphism'], ['8 bits', '8 bits', '8-bit'], ['Auto', 'Auto', 'Auto'], ['Dia', 'Día', 'Day'], ['Noite', 'Noche', 'Night'],
   ['Cartões', 'Tarjetas', 'Cards'], ['Exibição', 'Visualización', 'Display'], ['Arraste · ative · oculte', 'Arrastra · activa · oculta', 'Drag · enable · hide'], ['Previsão de 3 dias', 'Pronóstico de 3 días', '3-day forecast'], ['Formato da hora', 'Formato de hora', 'Time format'], ['Resposta falada', 'Respuesta hablada', 'Spoken replies'], ['Geral', 'General', 'General'], ['Idioma', 'Idioma', 'Language'], ['Seu nome', 'Tu nombre', 'Your name'], ['Cidade', 'Ciudad', 'City'], ['Dados de exemplo', 'Datos de ejemplo', 'Sample data'], ['exemplo', 'ejemplo', 'sample'], ['Exemplo', 'Ejemplo', 'Sample'], ['Digite e busque', 'Escribe y busca', 'Type and search'], ['Nada encontrado.', 'No se encontró nada.', 'Nothing found.'],
-  ['Contas', 'Cuentas', 'Accounts'], ['Agenda (link iCal)', 'Agenda (enlace iCal)', 'Calendar (iCal link)'], ['Conectada', 'Conectada', 'Connected'], ['Agenda pelo link iCal', 'Agenda por enlace iCal', 'Calendar via iCal link'], ['Cole o endereço secreto (termina em .ics)', 'Pega la dirección secreta (termina en .ics)', 'Paste the secret address (ends in .ics)'], ['No Google Agenda pelo computador: Configurações › sua agenda › Integrar agenda › Endereço secreto no formato iCal.', 'En Google Calendar desde el ordenador: Configuración › tu calendario › Integrar calendario › Dirección secreta en formato iCal.', 'In Google Calendar on a computer: Settings › your calendar › Integrate calendar › Secret address in iCal format.'], ['Mostra seus próximos compromissos (só leitura). O link fica salvo só neste aparelho.', 'Muestra tus próximos eventos (solo lectura). El enlace se guarda solo en este dispositivo.', 'Shows your upcoming events (read-only). The link is saved on this device only.'], ['Agenda desconectada', 'Agenda desconectada', 'Calendar disconnected'], ['Nenhum compromisso nos próximos dias.', 'Ningún evento en los próximos días.', 'No events in the coming days.'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário (Agenda, Gmail, Notion)', 'Intermediario (Agenda, Gmail, Notion)', 'Gateway (Calendar, Gmail, Notion)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Conecte para ver sua agenda e seus e-mails.', 'Conecta para ver tu agenda y tus correos.', 'Connect to see your calendar and email.'], ['E-mail', 'Correo', 'Email'], ['Intermediário (Agenda, Gmail)', 'Intermediario (Agenda, Gmail)', 'Gateway (Calendar, Gmail)'], ['Intermediário (Agenda, Gmail, voz)', 'Intermediario (Agenda, Gmail, voz)', 'Gateway (Calendar, Gmail, voice)'], ['O endereço e o token ficam salvos só neste aparelho.', 'La dirección y el token se guardan solo en este dispositivo.', 'The URL and token are saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
+  ['Contas', 'Cuentas', 'Accounts'], ['Agenda (link iCal)', 'Agenda (enlace iCal)', 'Calendar (iCal link)'], ['Conectada', 'Conectada', 'Connected'], ['Agenda pelo link iCal', 'Agenda por enlace iCal', 'Calendar via iCal link'], ['Cole o endereço secreto (termina em .ics)', 'Pega la dirección secreta (termina en .ics)', 'Paste the secret address (ends in .ics)'], ['No Google Agenda pelo computador: Configurações › sua agenda › Integrar agenda › Endereço secreto no formato iCal.', 'En Google Calendar desde el ordenador: Configuración › tu calendario › Integrar calendario › Dirección secreta en formato iCal.', 'In Google Calendar on a computer: Settings › your calendar › Integrate calendar › Secret address in iCal format.'], ['Mostra seus próximos compromissos (só leitura). O link fica salvo só neste aparelho.', 'Muestra tus próximos eventos (solo lectura). El enlace se guarda solo en este dispositivo.', 'Shows your upcoming events (read-only). The link is saved on this device only.'], ['Agenda desconectada', 'Agenda desconectada', 'Calendar disconnected'], ['Nenhum compromisso nos próximos dias.', 'Ningún evento en los próximos días.', 'No events in the coming days.'], ['Intermediário (Agenda, Gmail, Notion, voz)', 'Intermediario (Agenda, Gmail, Notion, voz)', 'Gateway (Calendar, Gmail, Notion, voice)'], ['Intermediário (Agenda, Gmail, Notion)', 'Intermediario (Agenda, Gmail, Notion)', 'Gateway (Calendar, Gmail, Notion)'], ['Intermediário pessoal', 'Intermediario personal', 'Personal gateway'], ['Endereço do app da web (termina em /exec)', 'Dirección de la app web (termina en /exec)', 'Web app URL (ends in /exec)'], ['Token', 'Token', 'Token'], ['Conecte para ver sua agenda e seus e-mails.', 'Conecta para ver tu agenda y tus correos.', 'Connect to see your calendar and email.'], ['E-mail', 'Correo', 'Email'], ['De', 'De', 'From'], ['Abrir no Gmail', 'Abrir en Gmail', 'Open in Gmail'], ['(sem assunto)', '(sin asunto)', '(no subject)'], ['(mensagem sem texto)', '(mensaje sin texto)', '(no text)'], ['Atualize o script do intermediário para a versão que lê os e-mails.', 'Actualiza el script del intermediario a la versión que lee los correos.', 'Update the gateway script to the version that reads emails.'], ['Esta é uma mensagem de exemplo. Conecte o intermediário em Config › Contas para ler seus e-mails de verdade.', 'Este es un mensaje de ejemplo. Conecta el intermediario en Ajustes › Cuentas para leer tus correos.', 'This is a sample message. Connect the gateway in Settings › Accounts to read your real emails.'], ['Intermediário (Agenda, Gmail)', 'Intermediario (Agenda, Gmail)', 'Gateway (Calendar, Gmail)'], ['Intermediário (Agenda, Gmail, voz)', 'Intermediario (Agenda, Gmail, voz)', 'Gateway (Calendar, Gmail, voice)'], ['O endereço e o token ficam salvos só neste aparelho.', 'La dirección y el token se guardan solo en este dispositivo.', 'The URL and token are saved on this device only.'], ['Testando…', 'Probando…', 'Testing…'], ['Informe o token.', 'Indica el token.', 'Enter the token.'], ['O endereço deve começar com https://script.google.com/…', 'La dirección debe empezar por https://script.google.com/…', 'The URL must start with https://script.google.com/…'], ['Não conectou: ', 'No conectó: ', 'Could not connect: '], ['Falhou: ', 'Falló: ', 'Failed: '],
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],

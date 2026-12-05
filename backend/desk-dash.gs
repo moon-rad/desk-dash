@@ -2,14 +2,12 @@
  * Desk Dash — backend pessoal (Google Apps Script)
  *
  * Fica na SUA conta Google. O app só conhece o endereço (/exec) e um TOKEN.
- * As chaves (Claude, Notion, Tuya) ficam aqui, nas "Propriedades do script", e nunca vão para o repositório.
+ * As chaves (Claude, Tuya) ficam aqui, nas "Propriedades do script", e nunca vão para o repositório.
  *
  * Passo a passo: veja backend/LEIA-ME.md
  *
  * Propriedades do script (Configurações do projeto > Propriedades do script):
  *   TOKEN         gerado sozinho pela função setup()
- *   NOTION_TOKEN  (opcional) token da integração do Notion
- *   NOTION_DB     (opcional) ID do banco de dados de tarefas do Notion
  *   CLAUDE_KEY    (opcional) chave da API do Claude
  *   CLAUDE_MODEL  (opcional) nome do modelo; padrão: claude-sonnet-4-5
  *   TUYA_ENDPOINT       (opcional) casa inteligente Smart Life/Tuya, ex.: https://openapi.tuyaus.com
@@ -46,11 +44,9 @@ function handle_(e) {
   if (!tok || req.token !== tok) return json_({ ok: false, error: 'não autorizado' });
   try {
     switch (req.action) {
-      case 'ping': return json_({ ok: true, time: new Date().toISOString(), notion: !!p.getProperty('NOTION_DB'), claude: !!p.getProperty('CLAUDE_KEY'), tuya: tuyaOn_(p) });
+      case 'ping': return json_({ ok: true, time: new Date().toISOString(), claude: !!p.getProperty('CLAUDE_KEY'), tuya: tuyaOn_(p) });
       case 'calendar': return json_({ ok: true, events: calendar_(Number(req.days) || 7) });
       case 'mail': { var m = mail_(); return json_({ ok: true, unread: m.unread, important: m.important, items: m.items }); }
-      case 'notion': return json_({ ok: true, tasks: notion_(p) });
-      case 'notion_toggle': notionToggle_(p, req.id, req.prop, !!req.value); return json_({ ok: true });
       case 'tuya': return json_(tuyaOn_(p) ? { ok: true, configured: true, devices: tuyaDevices_(p), scenes: tuyaScenes_(p) } : { ok: true, configured: false, devices: [], scenes: [] });
       case 'tuya_cmd': tuyaCmd_(p, req.id, req.code, req.value); return json_({ ok: true });
       case 'tuya_scene': tuyaScene_(p, req.home, req.id); return json_({ ok: true });
@@ -98,42 +94,6 @@ function mail_() {
 function name_(from) {
   var m = /^"?([^"<]+?)"?\s*</.exec(from);
   return (m ? m[1] : from).trim();
-}
-
-/* ---------- Notion ---------- */
-function notionHeaders_(p) {
-  return { Authorization: 'Bearer ' + p.getProperty('NOTION_TOKEN'), 'Notion-Version': '2022-06-28' };
-}
-function notion_(p) {
-  if (!p.getProperty('NOTION_TOKEN') || !p.getProperty('NOTION_DB')) throw new Error('Notion não configurado no script');
-  var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + p.getProperty('NOTION_DB') + '/query', {
-    method: 'post', contentType: 'application/json', headers: notionHeaders_(p), muteHttpExceptions: true,
-    payload: JSON.stringify({ page_size: 30, sorts: [{ timestamp: 'last_edited_time', direction: 'descending' }] })
-  });
-  var j = JSON.parse(res.getContentText());
-  if (j.object === 'error') throw new Error('Notion: ' + j.message);
-  return j.results.map(function (pg) {
-    var title = '', done = false, prop = null, kind = null, due = null;
-    Object.keys(pg.properties).forEach(function (k) {
-      var v = pg.properties[k];
-      if (v.type === 'title') title = v.title.map(function (t) { return t.plain_text; }).join('');
-      else if (v.type === 'checkbox') { done = !!v.checkbox; prop = k; kind = 'checkbox'; }
-      else if (v.type === 'status' && v.status && !prop) { done = /conclu|done|feito|complete|finaliz/i.test(v.status.name); prop = k; kind = 'status'; }
-      else if (v.type === 'date' && v.date && !due) due = v.date.start;
-    });
-    return { id: pg.id, title: title || '(sem título)', done: done, prop: prop, kind: kind, due: due };
-  });
-}
-function notionToggle_(p, id, prop, value) {
-  if (!id || !prop) throw new Error('faltam dados');
-  var props = {};
-  props[prop] = { checkbox: value };
-  var res = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + id, {
-    method: 'patch', contentType: 'application/json', headers: notionHeaders_(p), muteHttpExceptions: true,
-    payload: JSON.stringify({ properties: props })
-  });
-  var j = JSON.parse(res.getContentText());
-  if (j.object === 'error') throw new Error('Notion: ' + j.message);
 }
 
 /* ---------- Voz: Claude ---------- */

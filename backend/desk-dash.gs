@@ -46,6 +46,7 @@ function handle_(e) {
     switch (req.action) {
       case 'ping': return json_({ ok: true, time: new Date().toISOString(), claude: !!p.getProperty('CLAUDE_KEY'), tuya: tuyaOn_(p) });
       case 'calendar': return json_({ ok: true, events: calendar_(Number(req.days) || 7) });
+      case 'mail_read': return json_({ ok: true, mail: mailRead_(req.id) });
       case 'mail': { var m = mail_(); return json_({ ok: true, unread: m.unread, important: m.important, items: m.items }); }
       case 'tuya': return json_(tuyaOn_(p) ? { ok: true, configured: true, devices: tuyaDevices_(p), scenes: tuyaScenes_(p) } : { ok: true, configured: false, devices: [], scenes: [] });
       case 'tuya_cmd': tuyaCmd_(p, req.id, req.code, req.value); return json_({ ok: true });
@@ -87,9 +88,19 @@ function mail_() {
   var items = GmailApp.search('in:inbox is:unread', 0, 5).map(function (t) {
     var msgs = t.getMessages();
     var last = msgs[msgs.length - 1];
-    return { from: name_(last.getFrom()), subject: t.getFirstMessageSubject(), time: last.getDate().toISOString(), important: t.isImportant() };
+    return { id: t.getId(), from: name_(last.getFrom()), subject: t.getFirstMessageSubject(), time: last.getDate().toISOString(), important: t.isImportant() };
   });
   return { unread: unread, important: important, items: items };
+}
+/** Lê a última mensagem de uma conversa (só leitura: não marca como lida). */
+function mailRead_(id) {
+  if (!id) throw new Error('e-mail inválido');
+  var t = GmailApp.getThreadById(id);
+  if (!t) throw new Error('e-mail não encontrado');
+  var msgs = t.getMessages(), last = msgs[msgs.length - 1];
+  var body = String(last.getPlainBody() || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (body.length > 8000) body = body.slice(0, 8000) + '\n\n[…] mensagem cortada; abra no Gmail para ler tudo.';
+  return { id: id, from: last.getFrom(), to: last.getTo(), subject: last.getSubject() || t.getFirstMessageSubject(), time: last.getDate().toISOString(), count: msgs.length, body: body };
 }
 function name_(from) {
   var m = /^"?([^"<]+?)"?\s*</.exec(from);

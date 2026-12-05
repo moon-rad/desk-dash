@@ -2,7 +2,7 @@
  * Desk Dash — backend pessoal (Google Apps Script)
  *
  * Fica na SUA conta Google. O app só conhece o endereço (/exec) e um TOKEN.
- * Só Agenda e Gmail (somente leitura).
+ * Só Agenda e Gmail (leitura; a única alteração é marcar como lido o e-mail que você abrir no app).
  *
  * Propriedades do script (Configurações do projeto > Propriedades do script):
  *   TOKEN   gerado sozinho pela função setup()
@@ -38,7 +38,7 @@ function handle_(e) {
       case 'ping': return json_({ ok: true, time: new Date().toISOString() });
       case 'calendar': return json_({ ok: true, events: calendar_(Number(req.days) || 7) });
       case 'mail': { var m = mail_(); return json_({ ok: true, unread: m.unread, important: m.important, items: m.items }); }
-      case 'mail_read': return json_({ ok: true, mail: mailRead_(req.id) });
+      case 'mail_read': return json_({ ok: true, mail: mailRead_(req.id, req.mark) });
       default: return json_({ ok: false, error: 'ação desconhecida' });
     }
   } catch (err) {
@@ -79,12 +79,13 @@ function mail_() {
   });
   return { unread: unread, important: important, items: items };
 }
-/** Lê a última mensagem de uma conversa (só leitura: não marca como lida). */
-function mailRead_(id) {
+/** Lê a última mensagem de uma conversa. Com mark=true, marca a conversa como lida (como no Gmail). */
+function mailRead_(id, mark) {
   if (!id) throw new Error('e-mail inválido');
   var t = GmailApp.getThreadById(id);
   if (!t) throw new Error('e-mail não encontrado');
   var msgs = t.getMessages(), last = msgs[msgs.length - 1];
+  if (mark === true || mark === 'true') t.markRead();
   var body = String(last.getPlainBody() || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
   if (body.length > 8000) body = body.slice(0, 8000) + '\n\n[…] mensagem cortada; abra no Gmail para ler tudo.';
   return { id: id, from: last.getFrom(), to: last.getTo(), subject: last.getSubject() || t.getFirstMessageSubject(), time: last.getDate().toISOString(), count: msgs.length, body: body };

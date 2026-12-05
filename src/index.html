@@ -1024,7 +1024,7 @@ const demoEvents = () => DEMO.events.map(([o, t, n]) => { const [h, m] = t.split
 /* ---------- intermediário pessoal (Apps Script): Agenda, Gmail, Notion e voz ---------- */
 let D = (() => { try { return JSON.parse(localStorage.getItem('deskdash.data') || '{}'); } catch (e) { return {}; } })();
 const saveD = () => { try { localStorage.setItem('deskdash.data', JSON.stringify(D)); } catch (e) {} };
-if (D.casa) { delete D.casa; if (D.err) delete D.err.casa; saveD(); } /* limpa dados antigos da casa inteligente */
+if (D.casa) { delete D.casa; if (D.err) delete D.err.casa; saveD(); } /* limpa dados antigos que o app não usa mais */
 const isConn = () => !!(S.backend && S.backend.url && S.backend.token);
 async function bk(action, extra, cfg) {
   const b = cfg || S.backend, body = Object.assign({ token: b.token, action }, extra || {});

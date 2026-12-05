@@ -10,7 +10,7 @@ Dashboard ambiente configurável para celular antigo de mesa (alvo: Redmi Note 8
 |---|---|---|
 | Notebook (Windows, ChromeOS, Mac, Linux) | Abra o link no Chrome ou Edge e clique em **Instalar** na barra de endereço, ou em Config › Versão › Instalar | Abre em janela própria, funciona offline e atualiza sozinho |
 | Android (navegador) | Abra o link no Chrome › menu › **Instalar app** | Mesma versão da web |
-| Android (app completo) | Baixe o `desk-dash.apk` em [Releases](https://github.com/moon-rad/desk-dash/releases/latest) | Lê qualquer player de música do aparelho, voz nativa e notificações do sistema |
+| Android (app completo) | Baixe o `desk-dash.apk` em [Releases](https://github.com/moon-rad/desk-dash/releases/latest) | Lê qualquer player de música do aparelho e mostra notificações do sistema |
 | iPhone / iPad | Abra o link no Safari › Compartilhar › **Adicionar à Tela de Início** | Mesma versão da web |
 
 Música na versão web: conecte o Spotify em Config › Contas (mostra e controla o que toca em qualquer aparelho da conta; os controles exigem Premium). No APK o card lê qualquer player sem login.
@@ -27,14 +27,10 @@ Música na versão web: conecte o Spotify em Config › Contas (mostra e control
 - Música: tocando agora, capa, play/pause, próxima (qualquer player no APK; Spotify na versão web)
 - Agenda: próximos compromissos do Google Agenda
 - Próxima reunião: dia e hora
-- Gmail: não lidos e remetentes importantes
+- Gmail: não lidos, remetentes importantes e leitura da mensagem ao lado da lista
 - Lembretes recorrentes (contas, pet, plantas, rotina da casa)
 - Contagem regressiva (Natal, aniversários, prazos)
 - Temporizador / Pomodoro
-
-**Voz**
-- Botão de falar com o Claude
-- Resposta na tela, com opção de resposta falada
 
 **Configuração**
 - Ligar, desligar e reordenar cada card
@@ -60,8 +56,7 @@ Cores, bordas e sombras ficam em variáveis; cada estilo é um tema trocável na
 - App web instalável (PWA) publicado no GitHub Pages, e o mesmo app empacotado em APK para Android.
 - Card de música universal: o APK usa o acesso às notificações do Android para ler a mídia em reprodução e acionar os controles de mídia (Spotify, Amazon Music, YouTube Music etc.), sem exigir Premium. Na versão web, o card usa a Web API do Spotify (login PKCE, sem Client Secret).
 - Clima, lua, nascer/pôr do sol e qualidade do ar: Open-Meteo e cálculo local, sem login.
-- Google Agenda e Gmail: um intermediário pessoal em Google Apps Script (`backend/`, guia em `backend/LEIA-ME.md`), que guarda as chaves. O login do Google não funciona dentro de WebView, por isso esse caminho.
-- Voz: reconhecimento nativo do Android (pt-BR) e resposta falada; respostas pelo Claude.
+- Google Agenda e Gmail: um intermediário pessoal em Google Apps Script (`backend/`, guia em `backend/LEIA-ME.md`), sem chaves extras: só o token que o próprio script gera. O login do Google não funciona dentro de WebView, por isso esse caminho.
 - Desempenho no Redmi Note 8: vidro simulado com transparência (sem blur real); neumorfismo com texto de contraste reforçado.
 - Permissões do Android: microfone e acesso às notificações. Localização só se for usado GPS.
 

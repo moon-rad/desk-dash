@@ -51,6 +51,22 @@ html{font-size:min(calc(100vw/24),22px)}
   color-scheme:dark;
 }
 
+/* estilo: minimalista (pôster: uma cor, letra enorme, foto em preto e branco) */
+:root[data-style="mn"]{
+  --r-card:.55rem; --card:transparent; --card-shadow:none; --warm:var(--ink); --good:var(--ink);
+  --accent:var(--ink); --on-accent:var(--bg-solid); --nav:var(--bg-solid); --tog-on:var(--ink);
+  --solid:transparent; --raise:none; --raise-s:none; --inset:none;
+}
+:root[data-style="mn"][data-mode="day"]{
+  --bg:#ece4e4; --bg-solid:#ece4e4; --ink:#17171a; --ink2:#5c5558; --ink3:#8f888b;
+  --card-line:rgba(23,23,26,.8); --line:rgba(23,23,26,.16); --accent-soft:rgba(23,23,26,.09);
+  --nav-line:rgba(23,23,26,.16); --tog-off:rgba(23,23,26,.2); --art:#d8cfcf; color-scheme:light;
+}
+:root[data-style="mn"][data-mode="night"]{
+  --bg:#121214; --bg-solid:#121214; --ink:#eee7e7; --ink2:#a39c9f; --ink3:#756f72;
+  --card-line:rgba(238,231,231,.75); --line:rgba(238,231,231,.16); --accent-soft:rgba(238,231,231,.1);
+  --nav-line:rgba(238,231,231,.16); --tog-off:rgba(238,231,231,.2); --art:#26262a; color-scheme:dark;
+}
 /* estilo: rádio-relógio (preto total, LED vermelho) */
 :root[data-style="rr"]{
   --bg:#000; --bg-solid:#000;
@@ -364,10 +380,10 @@ input{user-select:text;-webkit-user-select:text}
 @media (orientation:landscape){
   :root[data-style="neu"] #nav{margin:.9rem 0 .9rem .9rem;border-radius:1.7rem;width:4.1rem;padding:.7rem .3rem;align-items:center;gap:.3rem}
   :root[data-style="neu"] #nav button{width:2.7rem}
-  :root[data-style="glass"] #nav,:root[data-style="rr"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.7rem;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
-  :root[data-style="glass"] #nav button.on,:root[data-style="rr"] #nav button.on{background:var(--accent-soft);border-radius:1.1rem}
-  :root[data-style="glass"] #nav button,:root[data-style="neu"] #nav button,:root[data-style="rr"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
-  :root[data-style="glass"] #nav button,:root[data-style="rr"] #nav button{width:2.7rem}
+  :root[data-style="glass"] #nav,:root[data-style="rr"] #nav,:root[data-style="mn"] #nav{margin:.9rem 0 .9rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.7rem;background:var(--card);box-shadow:var(--card-shadow);align-items:center;gap:.3rem;overflow:hidden}
+  :root[data-style="glass"] #nav button.on,:root[data-style="rr"] #nav button.on,:root[data-style="mn"] #nav button.on{background:var(--accent-soft);border-radius:1.1rem}
+  :root[data-style="glass"] #nav button,:root[data-style="neu"] #nav button,:root[data-style="rr"] #nav button,:root[data-style="mn"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;padding:0;justify-content:center}
+  :root[data-style="glass"] #nav button,:root[data-style="rr"] #nav button,:root[data-style="mn"] #nav button{width:2.7rem}
 }
 :root[data-style="neu"][data-mode="day"] .tg::after{background:#f3f5fa;box-shadow:0 1px 3px rgba(80,90,130,.4)}
 :root[data-style="neu"][data-mode="day"] .tg.on::after{background:#fff;box-shadow:0 1px 3px rgba(30,30,90,.35)}
@@ -888,6 +904,31 @@ input{user-select:text;-webkit-user-select:text}
   #s-cartoes .grp{margin-bottom:1.1rem}
   .g-ap{order:1}.g-ge{order:2}.g-ex{order:3}.g-in{order:4}.g-vo{order:5}.g-co{order:6}.g-su{order:7}.g-ve{order:8}
 }
+/* ---------- tema minimalista ---------- */
+:root[data-style="mn"] body{font-weight:400}
+:root[data-style="mn"] .h1{font-weight:800;letter-spacing:-.03em}
+:root[data-style="mn"] .eyebrow{font-weight:600}
+:root[data-style="mn"] .btn,:root[data-style="mn"] .pick button,:root[data-style="mn"] .roundbtn,:root[data-style="mn"] .chip{border-radius:.45rem}
+:root[data-style="mn"] .chip{background:none;box-shadow:none}
+:root[data-style="mn"] .wx .big{color:var(--ink)}
+:root[data-style="mn"] .wx .deg{font-weight:800;letter-spacing:-.04em}
+.mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
+.mn-bg{position:absolute;left:0;right:0;bottom:0;height:46%;background:center bottom/cover no-repeat;filter:grayscale(1) contrast(1.35) brightness(1.08);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%);pointer-events:none}
+:root[data-mode="night"] .mn-bg{filter:grayscale(1) contrast(1.3) brightness(.5);mix-blend-mode:screen}
+.mn>*:not(.mn-bg){position:relative}
+.mn-he{font-weight:800;font-size:8.6rem;line-height:.88;letter-spacing:-.03em;margin-left:-.06em}
+.mn-nm{font-weight:700;font-size:1.9rem;letter-spacing:-.02em;margin-top:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-tm{display:flex;align-items:center;gap:1rem;margin-top:1.5rem;font-weight:700;font-size:.95rem;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.mn-tm .ic{width:1.3rem;height:1.3rem;stroke-width:2.4}
+.mn-ft{display:block;margin-top:.9rem;font-size:.6rem;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape){
+  .mn{padding:1rem 1.6rem}
+  .mn-he{font-size:7.6rem}.mn-he br{display:none}
+  .mn-nm{margin-top:.35rem;font-size:1.7rem}
+  .mn-tm{position:absolute!important;right:1.6rem;top:1.5rem;margin:0}
+  .mn-bg{height:56%}
+  .mn-ft{position:absolute!important;right:1.6rem;top:3.3rem;margin:0;text-align:right;max-width:40%}
+}
 </style>
 </head>
 <body>
@@ -1058,7 +1099,7 @@ function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' ? 'night' : 'day'; el.dataset.style = S.style;
-  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'mn' ? (night ? '#121214' : '#ece4e4') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
 /* ---------- dados de exemplo (modo demonstração) ---------- */
@@ -1808,8 +1849,27 @@ function rrPaint(d) {
     if (np.textContent !== txt) np.textContent = txt;
   }
 }
+/* tela inicial do tema minimalista */
+let MNBG = null; try { MNBG = localStorage.getItem('deskdash.mnbg'); } catch (e) {}
+function mnHome() {
+  const has = W && W.cur, today = W && W.days && W.days[0];
+  const wx = has ? `${W.cur.t}° ${WMO(W.cur.code)[0].toLowerCase()}${today ? ` · ${today.min}° / ${today.max}°` : ''}` : tr('Sem dados');
+  return `<div class="mn">${MNBG ? `<div class="mn-bg" style="background-image:url(${MNBG})"></div>` : ''}<div class="mn-he">HE<br>LLO</div><div class="mn-nm">${esc(S.name)}</div><div class="mn-tm">${ic('arrow')}<span id="mn-t"></span></div><div class="mn-ft wx">${esc(wx)} · ${esc(S.city.name)}</div></div>`;
+}
+function mnPick() {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  f.onchange = () => { const file = f.files && f.files[0]; if (!file) return; const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      try { MNBG = c.toDataURL('image/jpeg', .8); localStorage.setItem('deskdash.mnbg', MNBG); toast(tr('Foto aplicada')); } catch (e) { MNBG = null; toast(tr('Não deu para guardar essa foto')); }
+      render('cartoes'); };
+    im.onerror = () => toast(tr('Não deu para guardar essa foto')); im.src = u; };
+  f.click();
+}
+function mnClear() { MNBG = null; try { localStorage.removeItem('deskdash.mnbg'); } catch (e) {} render('cartoes'); }
 function renderHome() {
   if (S.style === 'rr') return rrHome();
+  if (S.style === 'mn') return mnHome();
   const d = new Date(), h = d.getHours(), greet = tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
   const has = W && W.cur, today = W && W.days && W.days[0];
   const [label, , icon] = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'];
@@ -1936,7 +1996,7 @@ function renderConfig() {
   </div><div>
     <div class="grp g-ap">
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio']]))}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
+    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista']]))}${S.style === 'mn' ? row('Foto de fundo', `<button class="btn" data-act="mnbg:pick">${MNBG ? 'Trocar' : 'Escolher'}</button>${MNBG ? ' <button class="btn" data-act="mnbg:clear">Remover</button>' : ''}`) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
     </div>
     <div class="grp g-ge">
     <div class="sec"><span class="eyebrow">Geral</span></div>
@@ -2115,6 +2175,7 @@ document.addEventListener('click', e => {
     else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-date').value; if (!n || !d) return toast('Preencha nome e data'); if (EDIT === null) S.countdowns.push({ name: n, date: d }); else S.countdowns[EDIT] = { name: n, date: d }; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); }
     else if (b === 'del') { if (EDIT !== null) { S.countdowns.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
+  else if (a === 'mnbg') { b === 'pick' ? mnPick() : mnClear(); }
   else if (a === 'edit') { b === 'name' ? modalName() : modalCity(); }
   else if (a === 'name') { const n = $('#f-name').value.trim(); if (n) { S.name = n; save(); } closeModal(); render('cartoes'); }
   else if (a === 'city') {
@@ -2150,6 +2211,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
+  const mt = $('#mn-t'); if (mt) mt.textContent = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? (d.getHours() < 12 ? ' AM' : ' PM') : '');
   if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
@@ -2231,7 +2293,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Minimalista', 'Minimalista', 'Minimal'], ['Foto de fundo', 'Foto de fondo', 'Background photo'], ['Escolher', 'Elegir', 'Choose'], ['Trocar', 'Cambiar', 'Change'], ['Remover', 'Quitar', 'Remove'], ['Foto aplicada', 'Foto aplicada', 'Photo applied'], ['Não deu para guardar essa foto', 'No se pudo guardar esa foto', 'Could not save that photo'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

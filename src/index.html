@@ -915,8 +915,10 @@ input{user-select:text;-webkit-user-select:text}
 .mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
 #nav .mnmode{display:none}
 html.mnvt::view-transition-old(root),html.mnvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
-html.mnvt:not(.mnvt-close)::view-transition-new(root){clip-path:circle(0px at var(--mx,50%) var(--my,50%))}
-html.mnvt-close::view-transition-old(root){z-index:2}
+@keyframes mnopen{from{clip-path:circle(0px at var(--mx,50%) var(--my,50%))}to{clip-path:circle(var(--mr,150vmax) at var(--mx,50%) var(--my,50%))}}
+@keyframes mnclose{from{clip-path:circle(var(--mr,150vmax) at var(--mx,50%) var(--my,50%))}to{clip-path:circle(0px at var(--mx,50%) var(--my,50%))}}
+html.mnvt:not(.mnvt-close)::view-transition-new(root){animation:mnopen .65s cubic-bezier(.4,0,.2,1) both}
+html.mnvt-close::view-transition-old(root){z-index:2;animation:mnclose .65s cubic-bezier(.4,0,.2,1) both}
 html.mnvt-close::view-transition-new(root){z-index:1}
 @keyframes mnspin{from{transform:rotate(-120deg) scale(.5);opacity:0}}
 #nav .mnmode.spin .ic{animation:mnspin .6s cubic-bezier(.22,1,.36,1)}
@@ -2100,14 +2102,13 @@ async function mnMode(el) {
   const flip = () => { S.mode = document.documentElement.dataset.mode === 'night' ? 'day' : 'night'; save(); applyMode(); MN_SPIN = true; render(cur); renderNav(); MN_SPIN = false; };
   if (!document.startViewTransition) return flip();
   /* claro -> escuro: o escuro abre a partir do botão; escuro -> claro: o escuro fecha de volta no botão */
-  const close = document.documentElement.dataset.mode === 'night', de = document.documentElement, o = `circle(0px at ${x}px ${y}px)`, f = `circle(${rad}px at ${x}px ${y}px)`;
-  de.style.setProperty('--mx', x + 'px'); de.style.setProperty('--my', y + 'px');
+  const close = document.documentElement.dataset.mode === 'night', de = document.documentElement;
+  de.style.setProperty('--mx', x + 'px'); de.style.setProperty('--my', y + 'px'); de.style.setProperty('--mr', Math.ceil(rad) + 'px');
   de.classList.add('mnvt'); de.classList.toggle('mnvt-close', close);
   /* a imagem do modo de destino já fica decodificada antes de a animação começar, para não engasgar */
   const im = new Image(); im.src = MN_IMG(close ? 'day' : 'night', innerWidth > innerHeight ? 'h' : 'v');
   try { await Promise.race([im.decode(), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
   const t = document.startViewTransition(flip);
-  t.ready.then(() => de.animate({ clipPath: close ? [f, o] : [o, f] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both', pseudoElement: close ? '::view-transition-old(root)' : '::view-transition-new(root)' })).catch(() => {});
   t.finished.finally(() => de.classList.remove('mnvt', 'mnvt-close'));
 }
 function renderNav() {

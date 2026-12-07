@@ -915,6 +915,7 @@ input{user-select:text;-webkit-user-select:text}
 .mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
 #nav .mnmode{display:none}
 html.mnvt::view-transition-old(root),html.mnvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.mnvt:not(.mnvt-close)::view-transition-new(root){clip-path:circle(0px at var(--mx,50%) var(--my,50%))}
 html.mnvt-close::view-transition-old(root){z-index:2}
 html.mnvt-close::view-transition-new(root){z-index:1}
 @keyframes mnspin{from{transform:rotate(-120deg) scale(.5);opacity:0}}
@@ -2094,13 +2095,17 @@ function bindDrag() {
 const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 /* botão claro/escuro do tema minimalista (só deitado): troca com um círculo que se abre a partir do botão */
 let MN_SPIN = false;
-function mnMode(el) {
+async function mnMode(el) {
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const flip = () => { S.mode = document.documentElement.dataset.mode === 'night' ? 'day' : 'night'; save(); applyMode(); MN_SPIN = true; render(cur); renderNav(); MN_SPIN = false; };
   if (!document.startViewTransition) return flip();
   /* claro -> escuro: o escuro abre a partir do botão; escuro -> claro: o escuro fecha de volta no botão */
   const close = document.documentElement.dataset.mode === 'night', de = document.documentElement, o = `circle(0px at ${x}px ${y}px)`, f = `circle(${rad}px at ${x}px ${y}px)`;
+  de.style.setProperty('--mx', x + 'px'); de.style.setProperty('--my', y + 'px');
   de.classList.add('mnvt'); de.classList.toggle('mnvt-close', close);
+  /* a imagem do modo de destino já fica decodificada antes de a animação começar, para não engasgar */
+  const im = new Image(); im.src = MN_IMG(close ? 'day' : 'night', innerWidth > innerHeight ? 'h' : 'v');
+  try { await Promise.race([im.decode(), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
   const t = document.startViewTransition(flip);
   t.ready.then(() => de.animate({ clipPath: close ? [f, o] : [o, f] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both', pseudoElement: close ? '::view-transition-old(root)' : '::view-transition-new(root)' })).catch(() => {});
   t.finished.finally(() => de.classList.remove('mnvt', 'mnvt-close'));
@@ -2288,7 +2293,8 @@ function tick() {
 }
 const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 /* fundo do tema minimalista: uma imagem por modo (dia/noite) e por orientação */
-(() => { const b = (window.Capacitor ? REMOTE : '') + 'img/mn-', st = document.createElement('style'), r = (m, o) => `:root[data-style="mn"][data-mode="${m}"] body::before{background-image:url(${b}${m}-${o}.webp)}`;
+const MN_IMG = (m, o) => (window.Capacitor ? REMOTE : '') + 'img/mn-' + m + '-' + o + '.webp';
+(() => { const st = document.createElement('style'), r = (m, o) => `:root[data-style="mn"][data-mode="${m}"] body::before{background-image:url(${MN_IMG(m, o)})}`;
   st.textContent = r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { LAST_TOUCH = Date.now(); }, true));

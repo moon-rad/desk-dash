@@ -2397,7 +2397,7 @@ new MutationObserver(ms => { if (S.lang === 'pt' || I18N_BUSY) return; ms.forEac
 setLang();
 applyMode(); renderNav(); go('home'); tick();
 setInterval(() => { tick(); tmTick(); }, 1000);
-setInterval(() => { applyMode(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
+setInterval(() => { const m0 = document.documentElement.dataset.mode; applyMode(); if (m0 !== document.documentElement.dataset.mode) renderNav(); if (cur === 'home') { const s = $('#sum'); if (s) s.textContent = summaryText(); } }, 30000);
 setInterval(() => { if (cur === 'home') updateMusic(); }, 1000);
 spReturn(); spPoll(); setInterval(() => { if (cur === 'home' || cur === 'cartoes') spPoll(); }, 5000);
 addEventListener('focus', () => { spSync(); SP.wait = 0; spPoll(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { spSync(); SP.wait = 0; spPoll(); } });

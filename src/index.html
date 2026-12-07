@@ -923,6 +923,13 @@ input{user-select:text;-webkit-user-select:text}
 .mn-big{font-family:'Anton','Montserrat',sans-serif;font-weight:400;font-size:3.1rem;line-height:1.02;text-transform:uppercase;letter-spacing:.01em}
 .mn-wxp{display:block;margin:1rem 0 0;max-width:19rem;font-size:.78rem;line-height:1.35;font-weight:500;cursor:pointer}
 .mn.alt{padding-top:1.6rem}
+.mn-np{display:flex;align-items:center;gap:.55rem;margin-top:1.1rem;max-width:100%;cursor:pointer}
+.mn-np:empty{display:none}
+.mn-np i{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink);color:var(--bg-solid);display:grid;place-items:center}
+.mn-np i .ic{width:.8rem;height:.8rem;fill:currentColor;stroke:none}
+.mn-np span{min-width:0}
+.mn-np small{display:block;font-size:.45rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.mn-np b{display:block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn-ft{display:block;margin-top:.9rem;font-size:.6rem;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (orientation:landscape){
   .mn{padding:1rem 1.6rem}
@@ -932,6 +939,8 @@ input{user-select:text;-webkit-user-select:text}
   .mn-bg{height:56%}
   .mn-big{font-size:4.2rem}
   .mn.alt{padding-top:1.2rem}
+  .mn:not(.alt) .mn-np{margin-top:.7rem;max-width:24rem}
+  .mn.alt .mn-np{margin-top:.7rem;max-width:24rem}
   .mn-wxp{margin-top:.6rem;max-width:24rem;font-size:.72rem}
   .mn-ft{position:absolute!important;right:1.6rem;top:3.3rem;margin:0;text-align:right;max-width:40%}
 }
@@ -1866,10 +1875,19 @@ function mnHome() {
     const cond = has ? WMO(c.code)[0].toLowerCase() : '';
     const s1 = !has ? tr('Sem dados') : L === 'en' ? `Weather today in ${city}: ${cond}, ${c.t}°.` : L === 'es' ? `Hoy en ${city}: ${cond}, ${c.t}°.` : `Hoje em ${city}: ${cond}, com ${c.t}°.`;
     const s2 = !has || c.wind == null || c.hum == null ? '' : L === 'en' ? ` Wind at ${c.wind} km/h and humidity at ${c.hum}%.` : L === 'es' ? ` Viento a ${c.wind} km/h y humedad del ${c.hum}%.` : ` Vento a ${c.wind} km/h e umidade de ${c.hum}%.`;
-    return `<div class="mn alt">${bg}<div class="mn-big"><span id="mn-t"></span><br>Have a beautiful<br>${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()]}</div><p class="mn-wxp wx">${s1}${s2}</p></div>`;
+    return `<div class="mn alt">${bg}<div class="mn-big"><span id="mn-t"></span><br>Have a beautiful<br>${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()]}</div><p class="mn-wxp wx">${s1}${s2}</p><div class="mn-np" id="mn-np" data-act="media:toggle"></div></div>`;
   }
   const wx = has ? `${c.t}° ${WMO(c.code)[0].toLowerCase()}${today ? ` · ${today.min}° / ${today.max}°` : ''}` : tr('Sem dados');
-  return `<div class="mn">${bg}<div class="mn-he">HE<br>LLO</div><div class="mn-nm">${esc(S.name)}</div><div class="mn-tm">${ic('arrow')}<span id="mn-t"></span></div><div class="mn-ft wx">${esc(wx)} · ${city}</div></div>`;
+  return `<div class="mn">${bg}<div class="mn-he">HE<br>LLO</div><div class="mn-nm">${esc(S.name)}</div><div class="mn-tm">${ic('arrow')}<span id="mn-t"></span></div><div class="mn-ft wx">${esc(wx)} · ${city}</div><div class="mn-np" id="mn-np" data-act="media:toggle"></div></div>`;
+}
+/* música no tema minimalista: só aparece quando há algo tocando */
+function mnNp() {
+  const el = $('#mn-np'); if (!el) return;
+  let t = '', a = ''; const nat = native();
+  if (nat) { try { const m = JSON.parse(nat.getMedia()); if (m.access && m.active && m.playing !== false && m.title) { t = m.title; a = m.artist || ''; } } catch (e) {} }
+  else if (spConn() && SP.now && SP.now.playing) { t = SP.now.title; a = SP.now.artist || ''; }
+  const k = t + '|' + a; if (el.dataset.k === k) return; el.dataset.k = k;
+  el.innerHTML = t ? `<i>${ic('play')}</i><span><small>${tr('Tocando agora')}</small><b>${esc(t)}${a ? ' — ' + esc(a) : ''}</b></span>` : '';
 }
 function mnPick() {
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
@@ -2226,6 +2244,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
+  mnNp();
   const mt = $('#mn-t'); if (mt) mt.textContent = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? (d.getHours() < 12 ? ' AM' : ' PM') : '');
   if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }
@@ -2308,7 +2327,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Minimalista', 'Minimalista', 'Minimal'], ['Foto de fundo', 'Foto de fondo', 'Background photo'], ['Escolher', 'Elegir', 'Choose'], ['Trocar', 'Cambiar', 'Change'], ['Padrão', 'Predeterminada', 'Default'], ['Foto aplicada', 'Foto aplicada', 'Photo applied'], ['Não deu para guardar essa foto', 'No se pudo guardar esa foto', 'Could not save that photo'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Foto de fundo', 'Foto de fondo', 'Background photo'], ['Escolher', 'Elegir', 'Choose'], ['Trocar', 'Cambiar', 'Change'], ['Padrão', 'Predeterminada', 'Default'], ['Foto aplicada', 'Foto aplicada', 'Photo applied'], ['Não deu para guardar essa foto', 'No se pudo guardar esa foto', 'Could not save that photo'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

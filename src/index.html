@@ -517,6 +517,47 @@ input{user-select:text;-webkit-user-select:text}
 .screen{overflow:hidden}
 #s-cartoes{overflow-y:auto}
 .screen.on{display:flex;flex-direction:column}
+#s-clima{overflow-y:auto}
+#s-home .wx{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+#s-clima .head .tools.on{display:flex}
+#s-clima .head .eyebrow{display:flex;align-items:center;gap:.25rem;margin-bottom:.2rem}
+#s-clima .head .eyebrow .ic{width:.7rem;height:.7rem}
+#s-clima>.cols{flex:none}
+.wxd{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.wxd .chip{padding:.55rem .2rem .5rem}
+.fc.wxh{grid-template-columns:repeat(6,1fr)}
+.fc.wxh small{font-size:.5rem}
+.wxw .list>*{padding:.5rem 0}
+.wxw .list .ic{width:1.1rem;height:1.1rem;flex:none;color:var(--ink2)}
+.wxw .list .t{text-transform:uppercase;font-size:.55rem;letter-spacing:.14em}
+.wxw .list .tt{min-width:4.2rem;text-align:right;white-space:nowrap}
+.wxw .list .tt small{color:var(--ink3);font-size:.62rem;margin-right:.3rem}
+.wxn{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;font-size:.45rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#s-clima .head{margin-bottom:.7rem}
+.fc.wxh{grid-template-columns:repeat(6,minmax(0,1fr))}
+.fc.wxh>div{min-width:0}
+:root[data-style="neu"] #s-clima .wx .big{width:2.6rem;height:2.6rem;padding:.6rem}
+:root[data-style="neu"] #s-clima .wxw .list>*{padding:.42rem .85rem;margin-bottom:.38rem}
+:root[data-style="neu"] #s-clima .wxw .list>*:last-child{margin-bottom:0}
+:root[data-style="neu"] #s-clima .fc.wxh>div{padding:.5rem 0}
+:root[data-style="px"] #s-clima .chip span{font-size:.34rem;letter-spacing:0}
+:root[data-style="px"] #s-clima .chip b{font-size:1.05rem}
+:root[data-style="px"] #s-clima .fc.wxh .fr{flex-direction:column;gap:.1rem}
+:root[data-style="px"] #s-clima .fc.wxh>div{margin:3px;padding:.25rem 0;gap:.15rem}
+:root[data-style="px"] #s-clima .fc.wxh .ic{width:1rem;height:1rem}
+@media (orientation:landscape){
+  #s-clima>.cols{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #s-clima .stack{justify-content:space-between;min-height:0;gap:.45rem}
+  #s-clima .wxw{display:flex;flex-direction:column;min-height:0;padding-top:.7rem;padding-bottom:.6rem}
+  #s-clima .wxw .list{flex:1;display:flex;flex-direction:column;min-height:0}
+  #s-clima .wxw .list>*{flex:1;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;min-height:1.25rem}
+  :root[data-style="neu"] #s-clima .wxw .list{gap:.3rem}
+  :root[data-style="neu"] #s-clima .wxw .list>*{padding-top:0;padding-bottom:0;margin-bottom:0}
+  #s-clima .wxd{gap:.4rem;flex:1;grid-auto-rows:1fr;max-height:11rem}
+  #s-clima .wxd .chip{justify-content:center}
+  #s-clima .wxd .chip{padding:.4rem .2rem .35rem}
+  #s-clima .fc.wxh{padding-top:.45rem;padding-bottom:.45rem}
+}
 .screen>.head{flex:none}
 .screen>.cols{flex:1;min-height:0}
 .evrow{cursor:pointer}
@@ -858,6 +899,7 @@ input{user-select:text;-webkit-user-select:text}
     <section class="screen" id="s-lembretes"></section>
     <section class="screen" id="s-foco"></section>
     <section class="screen" id="s-calc"></section>
+    <section class="screen" id="s-clima"></section>
     <section class="screen" id="s-assist"></section>
     <section class="screen" id="s-cartoes"></section>
   </div>
@@ -975,16 +1017,22 @@ const WMO0 = c => c === 0 ? ['Céu limpo', 'limpo', 'sun'] : c <= 2 ? ['Parcialm
 async function fetchWeather() {
   const c = S.city;
   try {
-    const fu = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=5`;
+    const base = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=auto`;
+    const full = base + '&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7';
+    const lite = base + '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=5';
     const au = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=us_aqi&timezone=auto`;
-    const [a, b] = await Promise.allSettled([nfetch(fu).then(r => r.json()), nfetch(au).then(r => r.json())]);
-    if (a.status !== 'fulfilled' || !a.value.current) throw new Error('sem clima');
-    const j = a.value, d = j.daily;
-    W = { ts: Date.now(), city: c.name, cur: { t: Math.round(j.current.temperature_2m), code: j.current.weather_code, day: j.current.is_day },
-      days: d.time.map((t, i) => ({ date: t, max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), code: d.weather_code[i] })),
+    const get = u => nfetch(u).then(r => r.json()).then(j => { if (!j || !j.current || !j.daily) throw new Error('sem clima'); return j; });
+    /* pede a previsão completa; se o serviço recusar, cai no pedido simples de antes */
+    const [a, b] = await Promise.allSettled([get(full).catch(() => get(lite)), nfetch(au).then(r => r.json())]);
+    if (a.status !== 'fulfilled') throw new Error('sem clima');
+    const j = a.value, d = j.daily, k = j.current, h = j.hourly, rnd = v => v == null ? null : Math.round(v);
+    let hours = [];
+    if (h && h.time) { const i0 = Math.max(0, h.time.findIndex(t => t >= String(k.time || '').slice(0, 13))); hours = h.time.slice(i0, i0 + 24).map((t, n) => ({ h: +t.slice(11, 13), t: rnd(h.temperature_2m[i0 + n]), code: h.weather_code[i0 + n], pop: h.precipitation_probability ? rnd(h.precipitation_probability[i0 + n]) : null, day: h.is_day ? h.is_day[i0 + n] : 1 })); }
+    W = { ts: Date.now(), city: c.name, cur: { t: Math.round(k.temperature_2m), code: k.weather_code, day: k.is_day, feel: rnd(k.apparent_temperature), hum: rnd(k.relative_humidity_2m), wind: rnd(k.wind_speed_10m) },
+      days: d.time.map((t, i) => ({ date: t, max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), code: d.weather_code[i], pop: d.precipitation_probability_max ? rnd(d.precipitation_probability_max[i]) : null, uv: d.uv_index_max ? rnd(d.uv_index_max[i]) : null })), hours,
       rise: d.sunrise[0].slice(11, 16), set: d.sunset[0].slice(11, 16), aqi: b.status === 'fulfilled' && b.value.current ? Math.round(b.value.current.us_aqi) : (W && W.aqi) };
     try { localStorage.setItem('deskdash.wx', JSON.stringify(W)); } catch (e) {}
-    applyMode(); if (cur === 'home') render('home');
+    applyMode(); if (cur === 'home' || cur === 'clima') render(cur);
   } catch (e) { /* mantém o último clima guardado */ }
 }
 const aqiLabel = v => v == null ? '—' : tr(v <= 50 ? 'ar bom' : v <= 100 ? 'ar moderado' : v <= 150 ? 'ar ruim' : 'ar muito ruim');
@@ -1235,7 +1283,7 @@ const CARDS = {
 const ASSIST_ON = false;
 if (ASSIST_ON) CARDS.assist = { label: 'Assistente de voz', screen: 'assist' };
 /* uma tela só aparece no menu se tiver pelo menos um cartão ligado */
-const tabOn = t => t === 'home' || t === 'cartoes' || Object.keys(CARDS).some(id => CARDS[id].screen === t && visible(id));
+const tabOn = t => t === 'home' || t === 'cartoes' || t === 'clima' || Object.keys(CARDS).some(id => CARDS[id].screen === t && visible(id));
 const visible = id => !S.hidden[id];
 const cardsFor = screen => S.order.filter(id => CARDS[id] && CARDS[id].screen === screen && visible(id));
 
@@ -1250,9 +1298,9 @@ let SEL = null, MUSIC_OPEN = false;
 let LAST_TAP = 0, LAST_EL = null, CLOCK_OPEN = false;
 addEventListener('pointerup', e => {
   const t = e.target; if (!t.closest || t.closest('button,[data-act],a,input')) return;
-  const el = t.closest('.mcard') || t.closest('.plate') || t.closest('.rr') || t.closest('#tm-time'); if (!el) return;
+  const el = t.closest('.mcard') || t.closest('.plate') || t.closest('.rr') || t.closest('#tm-time') || t.closest('#s-home .wx'); if (!el) return;
   const now = Date.now();
-  if (now - LAST_TAP < 350 && LAST_EL === el) { LAST_TAP = 0; LAST_EL = null; if (el.id === 'tm-time') { if (TM.mode === 'timer' && !TM.run) modalTimer(); } else if (el.classList.contains('plate') || el.classList.contains('rr')) radioToggle(); else musicOpen(); }
+  if (now - LAST_TAP < 350 && LAST_EL === el) { LAST_TAP = 0; LAST_EL = null; if (el.classList.contains('wx')) go('clima'); else if (el.id === 'tm-time') { if (TM.mode === 'timer' && !TM.run) modalTimer(); } else if (el.classList.contains('plate') || el.classList.contains('rr')) radioToggle(); else musicOpen(); }
   else { LAST_TAP = now; LAST_EL = el; }
 });
 const AE = '.6s cubic-bezier(.22,1,.36,1)';
@@ -1786,6 +1834,23 @@ function renderHome() {
       ${visible('meeting') ? cardMeeting() : ''}
     </div></div>`;
 }
+/* previsão completa: abre com dois toques no clima da tela inicial */
+function renderClima() {
+  const d = new Date(), has = W && W.cur, c = has ? W.cur : {}, days = W && W.days ? W.days : [], today = days[0], hrs = W && W.hours ? W.hours : [];
+  const [label, , icon] = has ? WMO(c.code) : ['Sem dados', '', 'cloud'];
+  const icn = has && c.code === 0 && !c.day ? 'moon' : icon;
+  const mo = moonInfo(), sun = W ? { rise: W.rise, set: W.set } : (() => { const s = sunTimes(d, S.city.lat, S.city.lon); return { rise: hhmm(s.rise), set: hhmm(s.set) }; })();
+  const v = (x, u = '') => x == null ? '—' : x + u, hl = h => S.hfmt === '12' ? (h % 12 || 12) + (h < 12 ? ' am' : ' pm') : pad(h) + 'h';
+  const chip = (i, b, l) => `<div class="chip">${ic(i)}<b>${b}</b><span>${l}</span></div>`;
+  const hs = hrs.filter((x, i) => i % 2 === 0).slice(0, 6);
+  return `<div class="head"><div><span class="eyebrow">${ic('pin')} ${esc(S.city.name)}</span><h1 class="h1">Previsão do tempo</h1></div><div class="tools on"><button class="roundbtn" data-act="go:home" aria-label="Fechar">${ic('close')}</button></div></div>
+    <div class="cols"><div class="stack">
+      <div class="wx">${ic(icn, 'big')}<div class="deg">${has ? c.t : '—'}<sup>°</sup></div><div class="side"><b>${esc(label)}</b><span>${today ? `máx ${today.max}° · mín ${today.min}°` : ''}</span></div></div>
+      <div class="wxd">${chip('leaf', v(c.feel, '°'), 'Sensação')}${chip('rain', v(c.hum, '%'), 'Umidade')}${chip('wind', v(c.wind, ' km/h'), 'Vento')}${chip('cloud', v(today && today.pop, '%'), 'Chuva hoje')}${chip('sun', v(today && today.uv), 'Índice UV')}${chip('sunrise', sun.rise, 'Nascer')}${chip('sunset', sun.set, 'Pôr')}${chip('moon', mo.name, `Lua ${mo.illum}%`)}</div>
+      ${hs.length ? `<div class="card fc wxh">${hs.map(x => `<div><span class="eyebrow">${hl(x.h)}</span><span class="fr">${ic(x.code === 0 && !x.day ? 'moon' : WMO(x.code)[2])}<b style="font-weight:400">${x.t}°</b></span><small>${v(x.pop, '%')}</small></div>`).join('')}</div>` : ''}
+    </div><div class="card wxw"><span class="eyebrow">Próximos dias</span>${days.length ? `<div class="list">${days.map((f, i) => { const dd = parseYmd(f.date); return `<div><span class="t">${i ? WD[dd.getDay()] : tr('hoje')}</span>${ic(WMO(f.code)[2])}<div class="m"><b>${WMO(f.code)[0]}</b></div><span class="w">${f.pop == null ? '' : f.pop + '%'}</span><span class="tt"><small>${f.min}°</small> ${f.max}°</span></div>`; }).join('')}</div>` : '<div class="empty">Sem dados</div>'}
+      <span class="wxn"><span>% = chance de chuva</span><span>${W && W.aqi != null ? aqiLabel(W.aqi) + ' · AQI ' + W.aqi + ' · ' : ''}Open-Meteo</span></span></div></div>`;
+}
 const SCREENS = {
   home: renderHome,
   agenda: () => head('Agenda') + `<div class="cols">${cardsFor('agenda').map(id => RENDER_CARD[id]()).join('') || noCards}${SEL !== null ? cardEvent() : ''}</div>`,
@@ -1794,6 +1859,7 @@ const SCREENS = {
   calc: () => head('Calculadora') + calcHtml(),
   foco: () => head('Foco') + (cardsFor('foco').length ? cardTimer() : noCards),
   assist: renderAssist,
+  clima: renderClima,
   cartoes: renderConfig
 };
 const CH = { Claude: [], busy: false, partial: '' };
@@ -1912,7 +1978,7 @@ function renderNav() {
   $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
 function fitScreen(id) {
-  const el = $('#s-' + id); if (!el || id === 'cartoes' || !el.classList.contains('on')) return;
+  const el = $('#s-' + id); if (!el || id === 'cartoes' || id === 'clima' || !el.classList.contains('on')) return;
   const over = () => el.scrollHeight > el.clientHeight + 1;
   const hide = ['.mcard .bar', '.chips', '.today', '.mcard .eyebrow', '.wx .side span', '.fc'];
   let g = 60;
@@ -2165,7 +2231,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

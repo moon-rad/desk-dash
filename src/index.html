@@ -915,6 +915,8 @@ input{user-select:text;-webkit-user-select:text}
 .mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
 #nav .mnmode{display:none}
 html.mnvt::view-transition-old(root),html.mnvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.mnvt-close::view-transition-old(root){z-index:2}
+html.mnvt-close::view-transition-new(root){z-index:1}
 @keyframes mnspin{from{transform:rotate(-120deg) scale(.5);opacity:0}}
 #nav .mnmode.spin .ic{animation:mnspin .6s cubic-bezier(.22,1,.36,1)}
 :root[data-style="mn"] body{background:none}
@@ -2071,10 +2073,12 @@ function mnMode(el) {
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const flip = () => { S.mode = document.documentElement.dataset.mode === 'night' ? 'day' : 'night'; save(); applyMode(); MN_SPIN = true; render(cur); renderNav(); MN_SPIN = false; };
   if (!document.startViewTransition) return flip();
-  document.documentElement.classList.add('mnvt');
+  /* claro -> escuro: o escuro abre a partir do botão; escuro -> claro: o escuro fecha de volta no botão */
+  const close = document.documentElement.dataset.mode === 'night', de = document.documentElement, o = `circle(0px at ${x}px ${y}px)`, f = `circle(${rad}px at ${x}px ${y}px)`;
+  de.classList.add('mnvt'); de.classList.toggle('mnvt-close', close);
   const t = document.startViewTransition(flip);
-  t.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-  t.finished.finally(() => document.documentElement.classList.remove('mnvt'));
+  t.ready.then(() => de.animate({ clipPath: close ? [f, o] : [o, f] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both', pseudoElement: close ? '::view-transition-old(root)' : '::view-transition-new(root)' })).catch(() => {});
+  t.finished.finally(() => de.classList.remove('mnvt', 'mnvt-close'));
 }
 function renderNav() {
   $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + (S.style === 'mn' ? `<button class="mnmode ${MN_SPIN ? 'spin' : ''}" data-act="mnmode" aria-label="Claro ou escuro">${ic(document.documentElement.dataset.mode === 'night' ? 'moon' : 'sun')}</button>` : '') : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');

@@ -912,7 +912,15 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="mn"] .chip{background:none;box-shadow:none}
 :root[data-style="mn"] .wx .big{color:var(--ink)}
 :root[data-style="mn"] .wx .deg{font-weight:800;letter-spacing:-.04em}
-.mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
+.mn{position:absolute;inset:0;overflow:hidden;padding:2rem 1.3rem 1.1rem;text-align:center}
+.mn .mn-tm,.mn .mn-np{justify-content:center}
+.mn .mn-np{text-align:left}
+.mn .mn-wxp,.mn .mn-np{margin-left:auto;margin-right:auto}
+.mn .mn-he{margin-left:0}
+#nav .mnmode{display:none}
+html.mnvt::view-transition-old(root),html.mnvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@keyframes mnspin{from{transform:rotate(-120deg) scale(.5);opacity:0}}
+#nav .mnmode.spin .ic{animation:mnspin .6s cubic-bezier(.22,1,.36,1)}
 :root[data-style="mn"] body{background:none}
 :root[data-style="mn"] body::before,:root[data-style="mn"] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 :root[data-style="mn"] body::before{background:center bottom/cover no-repeat}
@@ -930,7 +938,7 @@ input{user-select:text;-webkit-user-select:text}
 .mn-tm .ic{width:1.3rem;height:1.3rem;stroke-width:2.4}
 .mn-big{font-family:'Anton','Montserrat',sans-serif;font-weight:400;font-size:3.1rem;line-height:1.02;text-transform:uppercase;letter-spacing:.01em}
 .mn-wxp{display:block;margin:1rem 0 0;max-width:19rem;font-size:.78rem;line-height:1.35;font-weight:500;cursor:pointer}
-.mn.alt{padding-top:1.6rem}
+.mn.alt{padding-top:2.4rem}
 .mn-np{display:flex;align-items:center;gap:.55rem;margin-top:1.1rem;max-width:100%;cursor:pointer}
 .mn-np:empty{display:none}
 .mn-np i{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink);color:var(--bg-solid);display:grid;place-items:center}
@@ -940,7 +948,8 @@ input{user-select:text;-webkit-user-select:text}
 .mn-np b{display:block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn-ft{display:block;margin-top:.9rem;font-size:.6rem;font-weight:500;color:var(--ink2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (orientation:landscape){
-  .mn{padding:1rem 1.6rem}
+  .mn{padding:1rem 6.6rem 1rem 1.6rem}
+  :root[data-style="mn"] #nav .mnmode{display:flex}
   .mn-he{font-size:6.4rem}.mn-he br{display:none}
   .mn-nm{margin-top:.3rem;font-size:1.6rem}
   .mn-tm{margin-top:.8rem}
@@ -2060,8 +2069,19 @@ function bindDrag() {
 
 /* ---------- navegação ---------- */
 const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+/* botão claro/escuro do tema minimalista (só deitado): troca com um círculo que se abre a partir do botão */
+let MN_SPIN = false;
+function mnMode(el) {
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const flip = () => { S.mode = document.documentElement.dataset.mode === 'night' ? 'day' : 'night'; save(); applyMode(); MN_SPIN = true; render(cur); renderNav(); MN_SPIN = false; };
+  if (!document.startViewTransition) return flip();
+  document.documentElement.classList.add('mnvt');
+  const t = document.startViewTransition(flip);
+  t.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  t.finished.finally(() => document.documentElement.classList.remove('mnvt'));
+}
 function renderNav() {
-  $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
+  $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + (S.style === 'mn' ? `<button class="mnmode ${MN_SPIN ? 'spin' : ''}" data-act="mnmode" aria-label="Claro ou escuro">${ic(document.documentElement.dataset.mode === 'night' ? 'moon' : 'sun')}</button>` : '') : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 }
 function fitScreen(id) {
   const el = $('#s-' + id); if (!el || id === 'cartoes' || id === 'clima' || !el.classList.contains('on')) return;
@@ -2161,6 +2181,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const [a, b, c] = el.dataset.act.split(':'), arg = el.dataset.act.slice(a.length + 1);
   if (a === 'go') go(b);
+  else if (a === 'mnmode') mnMode(el);
   else if (a === 'sp') { if (b === 'in') spLogin(); else spLogout(); }
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); renderNav(); }

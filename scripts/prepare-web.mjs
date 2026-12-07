@@ -30,6 +30,11 @@ fs.writeFileSync(path.join(www, 'app.html'), html);
 fs.copyFileSync(path.join(root, 'src', 'loader.html'), path.join(www, 'index.html'));
 fs.writeFileSync(path.join(site, 'index.html'), html);
 
+/* imagens de fundo do tema minimalista: src/mn-*.webp -> img/ (o app as busca em img/mn-<modo>-<v|h>.webp) */
+for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => /^mn-.*\.webp$/.test(f))) {
+  for (const dir of [www, site]) { fs.mkdirSync(path.join(dir, 'img'), { recursive: true }); fs.copyFileSync(path.join(root, 'src', f), path.join(dir, 'img', f)); }
+}
+
 /* PWA (só no site): manifesto, ícones e service worker. O APK não usa nada disto. */
 fs.mkdirSync(path.join(site, 'icons'), { recursive: true });
 for (const size of [180, 192, 512]) fs.writeFileSync(path.join(site, 'icons', `icon-${size}.png`), webIcon(size, false));

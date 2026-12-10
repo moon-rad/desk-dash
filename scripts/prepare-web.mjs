@@ -30,8 +30,8 @@ fs.writeFileSync(path.join(www, 'app.html'), html);
 fs.copyFileSync(path.join(root, 'src', 'loader.html'), path.join(www, 'index.html'));
 fs.writeFileSync(path.join(site, 'index.html'), html);
 
-/* imagens de fundo do tema minimalista: src/mn-*.webp -> img/ (o app as busca em img/mn-<modo>-<v|h>.webp) */
-for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => /^mn-.*\.webp$/.test(f))) {
+/* imagens de fundo dos temas: src/mn-*.webp (minimalista) e src/os-*.webp (painel) -> img/ */
+for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => /^(mn|os)-.*\.webp$/.test(f))) {
   for (const dir of [www, site]) { fs.mkdirSync(path.join(dir, 'img'), { recursive: true }); fs.copyFileSync(path.join(root, 'src', f), path.join(dir, 'img', f)); }
 }
 

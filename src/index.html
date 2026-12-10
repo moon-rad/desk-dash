@@ -6,7 +6,7 @@
 <meta name="deskdash-build" content="dev">
 <meta name="theme-color" content="#f0d9ec">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Anton&family=Outfit:wght@200;300;400;500;600&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -67,6 +67,20 @@ html{font-size:min(calc(100vw/24),22px)}
   --card-line:rgba(236,230,244,.2); --line:rgba(238,231,231,.16); --accent-soft:rgba(238,231,231,.1);
   --nav-line:rgba(238,231,231,.16); --tog-off:rgba(238,231,231,.2); --art:#26262a; color-scheme:dark;
 }
+/* estilo: painel (vidro escuro sobre foto; 4 cores: floresta, inverno, deserto, campo) */
+:root[data-style="os"]{
+  --font:'Outfit','Montserrat',system-ui,sans-serif; --r-card:1.05rem;
+  --ink:#fff; --ink2:rgba(255,255,255,.74); --ink3:rgba(255,255,255,.52);
+  --card:rgba(var(--osc),.62); --card-line:rgba(255,255,255,.16); --card-shadow:none;
+  --line:rgba(255,255,255,.13); --accent:var(--osa); --accent-soft:rgba(255,255,255,.1);
+  --warm:var(--osa); --good:var(--osa); --nav:rgba(var(--osc),.62); --nav-line:rgba(255,255,255,.16);
+  --tog-off:rgba(255,255,255,.2); --tog-on:var(--osa); --art:rgba(255,255,255,.1);
+  --solid:transparent; --raise:none; --raise-s:none; --inset:none; --bg:var(--bg-solid); color-scheme:dark;
+}
+:root[data-style="os"][data-osv="floresta"]{--bg-solid:#0d1f10;--osc:14,32,17;--osa:#b9f34d;--on-accent:#10220a}
+:root[data-style="os"][data-osv="campo"]{--bg-solid:#12220f;--osc:18,36,16;--osa:#b9f34d;--on-accent:#10220a}
+:root[data-style="os"][data-osv="inverno"]{--bg-solid:#111c29;--osc:20,33,48;--osa:#a8dcf8;--on-accent:#0c1a26}
+:root[data-style="os"][data-osv="deserto"]{--bg-solid:#2b1407;--osc:56,26,10;--osa:#ff7a1c;--on-accent:#200d03}
 /* estilo: rádio-relógio (preto total, LED vermelho) */
 :root[data-style="rr"]{
   --bg:#000; --bg-solid:#000;
@@ -985,6 +999,151 @@ html.mnvt-close::view-transition-new(root){z-index:1}
   .mn-wxp{margin-top:.6rem;max-width:24rem;font-size:.72rem}
   .mn-ft{margin-top:.6rem}
 }
+/* ---------- tema painel ---------- */
+:root[data-style="os"] body{background:none;font-weight:300}
+:root[data-style="os"] body::before,:root[data-style="os"] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+:root[data-style="os"] body::before{background:var(--bg-solid) center/cover no-repeat}
+:root[data-style="os"] body::after{background:var(--bg-solid);opacity:.5;transition:opacity .35s ease}
+:root[data-style="os"] body[data-scr="home"]::after{opacity:0}
+:root[data-style="os"] .card,:root[data-style="os"] .chip,:root[data-style="os"] #nav,:root[data-style="os"] .oc{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root[data-style="os"][data-osflat] .card,:root[data-style="os"][data-osflat] .chip,:root[data-style="os"][data-osflat] #nav,:root[data-style="os"][data-osflat] .oc{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(var(--osc),.82)}
+:root[data-style="os"] .h1{font-weight:300}
+:root[data-style="os"] .head,:root[data-style="os"] .screen>.eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.5)}
+:root[data-style="os"] .btn.solid,:root[data-style="os"] .pick button.on{font-weight:500}
+:root[data-style="os"] .chk.on{background:var(--osa);border-color:var(--osa);color:var(--on-accent)}
+:root[data-style="os"] .wx .big{color:var(--ink)}
+.os{position:absolute;inset:0;display:flex;flex-direction:column;padding:.7rem .9rem .75rem .6rem;gap:.45rem;overflow:hidden}
+.os-tag,.os-foot{font-size:.42rem;letter-spacing:.24em;text-transform:uppercase;font-weight:500;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap}
+.os-tag{text-align:right;padding:.35rem .4rem .1rem}
+.os-tag i{font-style:normal;margin:0 .7em;opacity:.8}
+.os-foot{position:absolute;right:1.1rem;bottom:.5rem;display:flex;align-items:center;gap:.5rem;line-height:1.5;font-size:.36rem;text-align:left}
+.os-foot .ic{width:.8rem;height:.8rem;color:var(--osa);stroke-width:2}
+.os-g{flex:1;min-height:0;display:flex;gap:.5rem}
+.os-L,.os-R{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.os-R{flex:1.04}
+.oc{position:relative;min-height:0;min-width:0;border-radius:1.05rem;background:var(--card);border:1px solid var(--card-line);overflow:hidden}
+.os-clock{flex:46;display:flex;flex-direction:column;padding:.9rem 1.2rem .7rem}
+.os-time{flex:1;min-height:0;display:flex;align-items:center;font-weight:200;font-size:6.6rem;line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.os-time small{font-size:.16em;font-weight:400;margin-left:.6em;letter-spacing:.1em;align-self:flex-end;margin-bottom:.9em}
+.os-date{font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.1rem 0 .7rem}
+.os-sub{display:flex;align-items:center;gap:.8rem;border-top:1px solid var(--line);padding-top:.6rem}
+.os-now{flex:none;line-height:1}
+.os-now b{display:block;font-weight:300;font-size:1.35rem}
+.os-now span{font-size:.5rem;color:var(--ink2)}
+.os-chart{flex:1.5;min-width:0;height:2.1rem;overflow:visible}
+.os-chart .ln{fill:none;stroke:var(--osa);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.os-chart .ar{fill:var(--osa);opacity:.22;stroke:none}
+.os-goals{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:.8rem;cursor:pointer}
+.os-goals>span{display:block;font-size:.58rem;font-weight:400;margin-bottom:.35rem;white-space:nowrap}
+.os-segs{display:flex;gap:.22rem}
+.os-segs i{flex:1;height:.62rem;border-radius:.31rem;background:rgba(255,255,255,.16);overflow:hidden;position:relative}
+.os-segs i.on::after{content:"";position:absolute;inset:0;background:var(--osa);border-radius:inherit}
+.os-wxc{flex:22;display:flex;align-items:center;gap:1rem;padding:.6rem 1.2rem;cursor:pointer}
+.os-wxc>.ic{width:3.6rem;height:3.6rem;flex:none;stroke-width:1.3}
+.os-wxc .tp{flex:1;min-width:0}
+.os-wxc .tp b{display:block;font-weight:200;font-size:2.7rem;line-height:1}
+.os-wxc .tp span{display:block;font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-wxc .tp small{display:block;font-size:.42rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink2);margin-top:.22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-wxc ul{list-style:none;margin:0;padding:0 0 0 1rem;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.38rem;flex:none}
+.os-wxc li{display:flex;align-items:center;gap:.6rem;line-height:1.1}
+.os-wxc li .ic{width:.9rem;height:.9rem;flex:none}
+.os-wxc li b{display:block;font-weight:400;font-size:.58rem}
+.os-wxc li span{display:block;font-size:.38rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
+.os-wk{flex:none;display:flex;gap:.5rem;height:2.5rem}
+.os-wk div{flex:1;border-radius:.6rem;background:var(--card);border:1px solid var(--card-line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.55rem;font-weight:500;line-height:1.35}
+.os-wk div.on{background:var(--osa);border-color:var(--osa);color:var(--on-accent)}
+.os-ag{flex:1}.os-ml{flex:1}
+.os-ag,.os-ml{display:flex;flex-direction:column;padding:.65rem 1.1rem .3rem}
+.os-h{display:flex;align-items:center;gap:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--line);flex:none}
+.os-h .ic{color:var(--osa);width:1.15rem;height:1.15rem}
+.os-h b{font-weight:300;font-size:.92rem;flex:1}
+.os-h button{font-size:.44rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:400;display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.os-rows{flex:1;min-height:0;display:flex;flex-direction:column}
+.os-rows>div{flex:1;min-height:0;display:flex;align-items:center;gap:.8rem;border-top:1px solid var(--line);cursor:pointer}
+.os-rows>div:first-child{border-top:0}
+.os-rows .tm{flex:none;width:2.3rem;font-size:.56rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.os-rows .tm small{display:block;font-size:.5rem;color:var(--ink2)}
+.os-rows .br{flex:none;width:.2rem;align-self:stretch;margin:.45rem 0;border-radius:.1rem;background:var(--osa)}
+.os-rows .tx{flex:1;min-width:0;line-height:1.35}
+.os-rows .tx b{display:block;font-weight:400;font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-rows .tx span{display:block;font-size:.5rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-pill{flex:none;font-size:.56rem;font-weight:500;color:var(--osa);border:1.5px solid var(--osa);border-radius:99px;padding:.22rem .8rem;background:rgba(0,0,0,.22);white-space:nowrap}
+.os-pill:empty{display:none}
+.os-av{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(255,255,255,.12);color:var(--osa);display:grid;place-items:center;font-size:.6rem;font-weight:500}
+.os-rows .wn{flex:none;text-align:right;font-size:.5rem;line-height:1.6}
+.os-rows .wn i{display:block;width:.36rem;height:.36rem;border-radius:50%;background:var(--osa);margin:.15rem 0 0 auto}
+.os-rows .wn i.r{visibility:hidden}
+.os-empty{flex:1;display:grid;place-items:center;text-align:center;font-size:.55rem;color:var(--ink2);padding:.4rem}
+.os-bt{flex:none;height:4.7rem;min-height:0;display:flex;gap:.5rem}
+.os-ring{flex:1.25;display:flex;align-items:center;gap:.8rem;padding:.3rem 1rem;cursor:pointer}
+.os-ring svg{flex:none;height:76%;max-height:3.6rem;width:auto;aspect-ratio:1}
+.os-ring .tx{min-width:0;line-height:1.4}
+.os-ring .tx b{display:block;font-weight:400;font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-ring .tx span{display:block;font-size:.5rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-gauge{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.3rem .6rem;cursor:pointer}
+.os-gauge svg{height:94%;max-height:4.2rem;width:auto;aspect-ratio:100/62;overflow:visible}
+.os svg .trk{fill:none;stroke:rgba(255,255,255,.18);stroke-width:7;stroke-linecap:round}
+.os svg .val{fill:none;stroke:var(--osa);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.os svg text{fill:#fff;font-family:inherit;font-weight:300}
+:root[data-style="os"] #nav button.on{background:var(--osa);color:var(--on-accent);border-radius:.9rem}
+:root[data-style="os"] #nav button.on .ic{stroke-width:2}
+@media (orientation:landscape){
+  :root[data-style="os"] #nav{margin:var(--ostop,2.2rem) 0 .75rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.05rem;background:var(--card);align-items:center;gap:.3rem;overflow:hidden}
+  :root[data-style="os"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;width:2.7rem;padding:0;justify-content:center;color:var(--ink)}
+  :root[data-style="os"] #nav button span{display:none}
+  :root[data-style="os"] #nav button.on{border-radius:.9rem;animation:ospill .45s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes osin{from{opacity:0;filter:blur(8px);transform:translateY(.5rem)}}
+@keyframes osin2{from{opacity:0;transform:translateY(.7rem)}}
+@keyframes osbg{from{opacity:0;transform:scale(1.05)}}
+@keyframes oswipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes osfill{from{transform:scaleX(0)}}
+.os.in .oc,.os.in .os-wk,.os.in .os-tag,.os.in .os-foot{animation:osin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,7)*90ms + 200ms)}
+:root[data-osflat] .os.in .oc,:root[data-osflat] .os.in .os-wk,:root[data-osflat] .os.in .os-tag,:root[data-osflat] .os.in .os-foot{animation-name:osin2}
+html.osboot #nav{animation:osin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:.1s}
+html.osboot[data-osflat] #nav{animation-name:osin2}
+html.osboot body::before{animation:osbg .9s ease-out both}
+.os.in .os-chart{animation:oswipe 1.2s cubic-bezier(.4,0,.2,1) both;animation-delay:.85s}
+.os-segs i.on::after{transform-origin:left}
+.os.in .os-segs i.on::after{animation:osfill .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.9s}
+.os.in .os-segs i:nth-child(2).on::after{animation-delay:1.05s}.os.in .os-segs i:nth-child(3).on::after{animation-delay:1.2s}.os.in .os-segs i:nth-child(4).on::after{animation-delay:1.35s}.os.in .os-segs i:nth-child(5).on::after{animation-delay:1.5s}.os.in .os-segs i:nth-child(n+6).on::after{animation-delay:1.65s}
+@media (prefers-reduced-motion:reduce){.os.in *,html.osboot #nav,html.osboot body::before{animation:none!important}}
+@media (orientation:portrait){#nav{padding-left:.25rem;padding-right:.25rem}#nav button{flex:1;min-width:0;padding:.2rem .1rem;letter-spacing:.06em;font-size:.5rem}#nav button span{white-space:nowrap}}
+@keyframes ospill{from{clip-path:inset(0 100% 0 0 round .9rem)}to{clip-path:inset(0 0 0 0 round .9rem)}}
+/* em pé: os blocos ficam no mesmo lugar físico da tela deitada (direita vira topo, esquerda vira base) e o miolo de cada um se rearranja */
+@media (orientation:portrait){
+  .os{padding:.6rem .55rem .5rem}
+  .os-tag{text-align:center;font-size:.4rem}
+  .os-foot{display:none}
+  .os-g{flex-direction:column}
+  .os-R{order:1;flex-direction:row;flex:1}.os-L{order:2;flex-direction:row;flex:1}
+  .os-ag{flex:1.15}.os-ml{flex:1.15}.os-bt{flex:.8;height:auto;flex-direction:column}
+  .os-ag,.os-ml{padding:.6rem .55rem .2rem}
+  .os-h{flex-direction:column;align-items:flex-start;gap:.3rem}
+  .os-h button{font-size:.36rem}
+  .os-rows>div{flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+  .os-rows .br{display:none}
+  .os-rows .tm{width:auto;color:var(--osa);font-weight:500}.os-rows .tm small{display:inline;margin-left:.3rem}
+  .os-rows .tx{flex:none;width:100%}.os-rows .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .os-rows .wn{display:flex;gap:.4rem;align-items:center;order:-1}
+  .os-av{width:1.6rem;height:1.6rem}
+  .os-ring{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:.4rem;padding:.4rem}
+  .os-ring svg{height:auto;width:62%;max-height:none}
+  .os-ring .tx b{white-space:normal;font-size:.54rem}
+  .os-gauge svg{height:auto;width:84%;max-height:none}
+  .os-clock{flex:1.5;padding:.7rem .6rem .6rem}
+  .os-time{flex-direction:column;align-items:flex-start;justify-content:center;font-size:5.6rem;line-height:.86}
+  .os-time u{display:none}
+  .os-date{white-space:normal;letter-spacing:.24em;font-size:.5rem;line-height:1.6}
+  .os-sub{flex-direction:column;align-items:stretch;gap:.5rem}
+  .os-chart{flex:none;width:100%}
+  .os-goals{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:.5rem}
+  .os-wxc{flex:1.05;flex-direction:column;align-items:flex-start;justify-content:center;gap:.6rem;padding:.7rem .6rem}
+  .os-wxc>.ic{width:3rem;height:3rem}
+  .os-wxc .tp{flex:none;width:100%}.os-wxc .tp span,.os-wxc .tp small{white-space:normal;letter-spacing:.18em}
+  .os-wxc ul{border-left:0;padding:.6rem 0 0;border-top:1px solid var(--line);width:100%}
+  .os-wk{flex:none;flex-direction:column;height:auto;width:2.6rem}
+}
 </style>
 </head>
 <body>
@@ -1033,6 +1192,8 @@ const P = {
   snow:'<path d="M7 14a4 4 0 01-.4-8A5.5 5.5 0 0117 5.5 4.3 4.3 0 0117.5 14z"/><path d="M8 18h.01M12 19h.01M16 18h.01M10 21h.01M14 21h.01" stroke-width="2.4"/>',
   fog:'<path d="M5 9h14M3 13h18M6 17h12"/>',
   moon:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  drop:'<path d="M12 3.5s6 6.2 6 10.5a6 6 0 01-12 0c0-4.3 6-10.5 6-10.5z"/>',
   sunrise:'<path d="M3 19h18M7 19a5 5 0 0110 0M12 5v5M9.5 7.5L12 5l2.5 2.5"/>',
   sunset:'<path d="M3 19h18M7 19a5 5 0 0110 0M12 5v5M9.5 7.5L12 10l2.5-2.5"/>',
   wind:'<path d="M3 9h10a2.5 2.5 0 10-2.5-2.5M3 14h14a2.5 2.5 0 11-2.5 2.5M3 19h6"/>',
@@ -1061,6 +1222,7 @@ const DEFAULTS = {
   name: 'Moon', city: { name: 'Cianorte', lat: -23.66, lon: -52.6 },
   style: 'glass', mode: 'auto', hfmt: '24', ui: '20', forecast: true, lang: 'pt', demo: true, speak: true, assist: 'Claude',
   order: ['music', 'agenda', 'meeting', 'mail', 'notion', 'remind', 'countdown', 'timer', 'calc', 'assist'],
+  osv: 'floresta', osglass: true, ws: 8, we: 18, goals: [], goalHist: [], goalsDay: '',
   hidden: {}, reminders: [], countdowns: [], doneTasks: {}, cycles: {}, backend: { url: '', token: '' }
 };
 let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('deskdash.v1') || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } })();
@@ -1115,7 +1277,7 @@ async function fetchWeather() {
   const c = S.city;
   try {
     const base = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=auto`;
-    const full = base + '&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7';
+    const full = base + '&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day,visibility&past_hours=24&forecast_hours=24&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7';
     const lite = base + '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=5';
     const au = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=us_aqi&timezone=auto`;
     const get = u => nfetch(u).then(r => r.json()).then(j => { if (!j || !j.current || !j.daily) throw new Error('sem clima'); return j; });
@@ -1123,10 +1285,12 @@ async function fetchWeather() {
     const [a, b] = await Promise.allSettled([get(full).catch(() => get(lite)), nfetch(au).then(r => r.json())]);
     if (a.status !== 'fulfilled') throw new Error('sem clima');
     const j = a.value, d = j.daily, k = j.current, h = j.hourly, rnd = v => v == null ? null : Math.round(v);
-    let hours = [];
-    if (h && h.time) { const i0 = Math.max(0, h.time.findIndex(t => t >= String(k.time || '').slice(0, 13))); hours = h.time.slice(i0, i0 + 24).map((t, n) => ({ h: +t.slice(11, 13), t: rnd(h.temperature_2m[i0 + n]), code: h.weather_code[i0 + n], pop: h.precipitation_probability ? rnd(h.precipitation_probability[i0 + n]) : null, day: h.is_day ? h.is_day[i0 + n] : 1 })); }
+    let hours = [], today = [], vis = null;
+    if (h && h.time) { const i0 = Math.max(0, h.time.findIndex(t => t >= String(k.time || '').slice(0, 13))); hours = h.time.slice(i0, i0 + 24).map((t, n) => ({ h: +t.slice(11, 13), t: rnd(h.temperature_2m[i0 + n]), code: h.weather_code[i0 + n], pop: h.precipitation_probability ? rnd(h.precipitation_probability[i0 + n]) : null, day: h.is_day ? h.is_day[i0 + n] : 1 }));
+      const d0 = String(k.time || '').slice(0, 10); h.time.forEach((t, n) => { if (t.slice(0, 10) === d0 && h.temperature_2m[n] != null) today.push({ h: +t.slice(11, 13), t: h.temperature_2m[n] }); });
+      if (h.visibility && h.visibility[i0] != null) vis = Math.round(h.visibility[i0] / 100) / 10; }
     W = { ts: Date.now(), city: c.name, cur: { t: Math.round(k.temperature_2m), code: k.weather_code, day: k.is_day, feel: rnd(k.apparent_temperature), hum: rnd(k.relative_humidity_2m), wind: rnd(k.wind_speed_10m) },
-      days: d.time.map((t, i) => ({ date: t, max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), code: d.weather_code[i], pop: d.precipitation_probability_max ? rnd(d.precipitation_probability_max[i]) : null, uv: d.uv_index_max ? rnd(d.uv_index_max[i]) : null })), hours,
+      days: d.time.map((t, i) => ({ date: t, max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), code: d.weather_code[i], pop: d.precipitation_probability_max ? rnd(d.precipitation_probability_max[i]) : null, uv: d.uv_index_max ? rnd(d.uv_index_max[i]) : null })), hours, today, vis,
       rise: d.sunrise[0].slice(11, 16), set: d.sunset[0].slice(11, 16), aqi: b.status === 'fulfilled' && b.value.current ? Math.round(b.value.current.us_aqi) : (W && W.aqi) };
     try { localStorage.setItem('deskdash.wx', JSON.stringify(W)); } catch (e) {}
     applyMode(); if (cur === 'home' || cur === 'clima') render(cur);
@@ -1154,8 +1318,9 @@ function isNightNow() {
 function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
-  el.dataset.mode = night || S.style === 'rr' ? 'night' : 'day'; el.dataset.style = S.style;
-  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
+  el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style;
+  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-osflat', S.osglass === false);
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: '#2b1407' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
 /* ---------- dados de exemplo (modo demonstração) ---------- */
@@ -1372,7 +1537,7 @@ const CARDS = {
   meeting:   { label: 'Próximo evento', screen: 'home' },
   mail:      { label: 'Gmail', screen: 'tarefas' },
   remind:    { label: 'Lembretes', screen: 'lembretes' },
-  countdown: { label: 'Contagens', screen: 'lembretes' },
+  countdown: { label: 'Metas', screen: 'lembretes' },
   timer:     { label: 'Timer / Pomodoro', screen: 'foco' },
   calc:      { label: 'Calculadora', screen: 'calc' }
 };
@@ -1555,11 +1720,39 @@ function cardRemind() {
   const rows = l.length ? `<div class="list">${l.map((r, i) => `<div class="${r.demo ? '' : 'editable'} ${!r.demo && remDone(r) ? 'done' : ''}" ${r.demo ? '' : `data-act="rem:edit:${i}"`}>${ic(remIcon(r.name))}<div class="m"><b style="${!r.demo && remDone(r) ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(r.name)}</b></div><span class="w">${remWhen(r)}${r.time ? ' · ' + r.time : ''}</span>${r.demo ? '' : `<span class="pen">${ic('edit')}</span><button class="chk rdone ${remDone(r) ? 'on' : ''}" data-act="rem:done:${i}" aria-label="Marcar como feito">${ic('check', '')}</button>`}</div>`).join('')}</div>` : '<div class="empty">Nenhum lembrete ainda. Toque em adicionar para criar o primeiro.</div>';
   return `<div class="card" data-card="remind"><span class="eyebrow">Recorrentes${S.demo && !S.reminders.length ? demoTag() : ''}</span>${rows}<div class="add"><button class="btn" data-act="rem:add">${ic('plus')} Adicionar</button></div></div>`;
 }
+/* ---------- metas do dia (guardadas no aparelho; as marcações zeram a cada dia) ---------- */
+const goalOk = g => !!(g.done && g.due && g.at && g.at <= g.due);
+function goalsRoll() {
+  const t = ymd(new Date()); S.goals = S.goals || []; S.goalHist = S.goalHist || [];
+  if (S.goalsDay === t) return;
+  if (S.goalsDay) { const g = S.goals.filter(x => x.due); if (g.length) S.goalHist.push({ d: S.goalsDay, due: g.length, ok: g.filter(goalOk).length }); }
+  S.goalHist = S.goalHist.filter(h => daysUntil(parseYmd(h.d)) > -7);
+  S.goals.forEach(g => { g.done = false; g.at = ''; }); S.goalsDay = t; save();
+}
+/* ritmo = feitas ÷ (total × fração do expediente já decorrida); no prazo = com horário-limite cumpridas ÷ vencidas nos últimos 7 dias */
+function goalStats() {
+  goalsRoll();
+  const g = S.goals, now = new Date(), hm = hhmm(now), done = g.filter(x => x.done).length, ws = +S.ws || 0, we = +S.we > ws ? +S.we : ws + 1;
+  const f = Math.min(1, Math.max(0, (now.getHours() + now.getMinutes() / 60 - ws) / (we - ws)));
+  let due = 0, ok = 0; S.goalHist.forEach(h => { due += h.due; ok += h.ok; });
+  g.forEach(x => { if (x.due && x.due <= hm) { due++; if (goalOk(x)) ok++; } });
+  return { total: g.length, done, early: f <= 0, pace: !g.length || f <= 0 ? null : Math.min(100, Math.round(done / (g.length * f) * 100)), ontime: due ? Math.round(ok / due * 100) : null };
+}
 function cardCountdown() {
-  const l = cdList();
-  return `<div class="card" data-card="countdown"><span class="eyebrow">Contagem regressiva</span><div class="cds">${l.slice(0, 3).map(c => `<div class="cd ${c.i === undefined ? '' : 'editable'}" ${c.i === undefined ? '' : `data-act="cd:edit:${c.i}"`}><span class="eyebrow">${esc(c.name)}</span><b>${c.days}</b><span>${c.days === 1 ? 'DIA' : 'DIAS'}</span></div>`).join('')}</div>
-    ${l.length > 3 ? `<div class="list" style="margin-top:.6rem">${l.slice(3).map(c => `<div ${c.i === undefined ? '' : `class="editable" data-act="cd:edit:${c.i}"`}><div class="m"><b>${esc(c.name)}</b></div><span class="w">${c.days} dias</span>${c.i === undefined ? '' : `<span class="pen">${ic('edit')}</span>`}</div>`).join('')}</div>` : ''}
-    <div class="add"><button class="btn" data-act="cd:add">${ic('plus')} Adicionar</button></div></div>`;
+  goalsRoll(); const g = S.goals, st = goalStats();
+  const rows = g.length ? `<div class="list">${g.map((x, i) => `<div class="editable ${x.done ? 'done' : ''}" data-act="goal:edit:${i}"><button class="chk rdone ${x.done ? 'on' : ''}" data-act="goal:tog:${i}" aria-label="Marcar como feito" style="margin-left:0">${ic('check', '')}</button><div class="m"><b style="${x.done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${esc(x.name)}</b></div><span class="w">${x.due ? tr('até') + ' ' + x.due : ''}</span><span class="pen">${ic('edit')}</span></div>`).join('')}</div>` : '<div class="empty">Nenhuma meta para hoje. Toque em adicionar para criar a primeira.</div>';
+  return `<div class="card" data-card="countdown"><span class="eyebrow">Metas de hoje${g.length ? ' · ' + st.done + '/' + st.total : ''}</span>${rows}<div class="add"><button class="btn" data-act="goal:add">${ic('plus')} Adicionar</button></div></div>`;
+}
+function modalGoal(i) {
+  EDIT = i === undefined ? null : i; const g = EDIT === null ? { name: '', due: '' } : S.goals[EDIT];
+  openModal(`<h3>${EDIT === null ? 'Nova meta' : 'Editar meta'}</h3><input id="f-name" placeholder="Ex.: Enviar proposta" value="${esc(g.name)}"><input id="f-time" type="time" value="${g.due || ''}">
+    <div class="empty">O horário-limite é opcional. As marcações zeram todo dia; a lista fica.</div>
+    <div class="acts">${EDIT === null ? '' : '<button class="btn" data-act="goal:del">Excluir</button>'}<button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="goal:save">Salvar</button></div>`);
+}
+function modalWork() {
+  openModal(`<h3>Expediente</h3><div class="two"><input id="f-ws" type="number" min="0" max="23" value="${+S.ws || 0}"><input id="f-we" type="number" min="1" max="24" value="${+S.we || 18}"></div>
+    <div class="empty">Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.</div>
+    <div class="acts"><button class="btn" data-act="modal:close">Cancelar</button><button class="btn solid" data-act="work:save">Salvar</button></div>`);
 }
 
 /* ---------- Calculadora ---------- */
@@ -1934,9 +2127,70 @@ function mnNp() {
   const k = t + '|' + a; if (el.dataset.k === k) return; el.dataset.k = k;
   el.innerHTML = t ? `<i>${ic('play')}</i><span><small>${tr('Tocando agora')}</small><b>${esc(t)}${a ? ' — ' + esc(a) : ''}</b></span>` : '';
 }
+/* ---------- tela inicial do tema painel ---------- */
+let OS_IN = true, OS_PREV = {};
+const osArc = (id, cls, pct) => `<path class="${cls}" ${id ? `id="${id}"` : ''} pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - pct}" d="`;
+function osChart() {
+  const t = W && W.today && W.today.length > 1 ? W.today : null; if (!t) return '<svg class="os-chart" viewBox="0 0 100 30"></svg>';
+  const mn = Math.min(...t.map(x => x.t)), mx = Math.max(...t.map(x => x.t)), sp = mx - mn || 1, n = t.length;
+  const P = t.map((x, i) => [i / (n - 1) * 100, 26 - (x.t - mn) / sp * 22]);
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for (let i = 1; i < n; i++) { const a = P[i - 1], b = P[i], m = (a[0] + b[0]) / 2; d += ` C${m.toFixed(1)} ${a[1].toFixed(1)} ${m.toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+  return `<svg class="os-chart" viewBox="0 0 100 30" preserveAspectRatio="none"><path class="ar" d="${d} L100 30 L0 30Z"/><path class="ln" pathLength="100" d="${d}"/></svg>`;
+}
+function osHome() {
+  const d = new Date(), has = W && W.cur, c = has ? W.cur : {}, st = goalStats(), L = S.lang;
+  const v = (x, u = '') => x == null ? '—' : x + u, wi = has ? (c.code === 0 && !c.day ? 'moon' : WMO(c.code)[2]) : 'cloud';
+  const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const wk = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = new Date(mon); x.setDate(mon.getDate() + i); return `<div class="${x.getDate() === d.getDate() ? 'on' : ''}"><span>${WD[x.getDay()].charAt(0).toUpperCase()}</span><span>${x.getDate()}</span></div>`; }).join('');
+  const ev = events().slice(0, 2), sub = e => e.off > 0 ? dayLabel(e.off) : (e.cal || (e.guests ? e.guests + ' ' + tr('convidados') : ''));
+  const ag = ev.length ? `<div class="os-rows">${ev.map((e, i) => `<div data-act="go:agenda"><span class="tm">${e.allDay ? '—' : hhmm(e.s)}<small>${e.allDay ? '' : hhmm(e.end)}</small></span><i class="br"></i><div class="tx"><b>${esc(e.n)}</b><span>${esc(sub(e) || '')}</span></div>${i === 0 && !e.allDay && e.off === 0 ? `<span class="os-pill" id="os-pill" data-s="${e.s.getTime()}" data-e="${e.end.getTime()}"></span>` : ''}</div>`).join('')}</div>` : `<div class="os-empty">${calConn() ? tr('Nada na agenda.') : tr('Conecte a agenda em Config.')}</div>`;
+  const ini = n => (String(n).replace(/<.*>|["'()]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+  let ml = [];
+  if (isConn()) ml = D.mail ? D.mail.items.slice(0, 2).map(i => ({ f: i.from, s: i.subject, w: mailWhen(i.time), r: i.read })) : [];
+  else if (S.demo) ml = DEMO.mail.slice(0, 2).map(([imp, who, sub2, t]) => ({ f: who, s: sub2, w: t, r: !imp }));
+  const mail = ml.length ? `<div class="os-rows">${ml.map(m => `<div data-act="go:tarefas"><span class="os-av">${esc(ini(m.f))}</span><div class="tx"><b>${esc(m.f)}</b><span>${esc(m.s)}</span></div><span class="wn">${esc(m.w)}<i class="${m.r ? 'r' : ''}"></i></span></div>`).join('')}</div>` : `<div class="os-empty">${isConn() ? tr('Caixa de entrada em dia.') : tr('Conecte o Gmail em Config.')}</div>`;
+  const pace = st.pace, on = st.ontime;
+  const paceTx = !st.total ? [tr('Sem metas hoje'), tr('Toque para cadastrar')] : st.early ? [tr('Expediente ainda não começou'), st.done + '/' + st.total + ' ' + tr('metas')] : [tr(pace >= 85 ? 'Seu dia no ritmo certo' : pace >= 50 ? 'Dia um pouco atrás' : 'Dia atrasado'), st.done + '/' + st.total + ' ' + tr('metas feitas')];
+  const segs = st.total ? `<div class="os-segs">${S.goals.map(g => `<i class="${g.done ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="os-segs"><i></i><i></i><i></i><i></i></div>`;
+  const html = `<div class="os ${OS_IN ? 'in' : ''}">
+    <div class="os-tag">${tr('Trabalho')}<i>•</i>${tr('Planejamento')}<i>•</i>${tr('Equilíbrio')}</div>
+    <div class="os-g"><div class="os-L">
+      <div class="oc os-clock" style="--i:0"><div class="os-time" id="os-t"></div><div class="os-date" id="os-d"></div>
+        <div class="os-sub"><div class="os-now"><b>${has ? c.t + '°' : '—'}</b><span>${tr('agora')}</span></div>${osChart()}<div class="os-goals" data-act="go:lembretes"><span>${tr('Metas')} ${st.total ? st.done + '/' + st.total : ''}</span>${segs}</div></div></div>
+      <div class="oc os-wxc wx" style="--i:1">${ic(wi)}<div class="tp"><b>${has ? c.t + '°' : '—'}</b><span>${has ? esc(WMO(c.code)[0]) : tr('Sem dados')}</span><small>${esc(S.city.name)}</small></div>
+        <ul><li>${ic('drop')}<div><b>${v(c.hum, '%')}</b><span>${tr('Umidade')}</span></div></li><li>${ic('wind')}<div><b>${v(c.wind, ' km/h')}</b><span>${tr('Vento')}</span></div></li><li>${ic('eye')}<div><b>${v(W && W.vis, ' km')}</b><span>${tr('Visibilidade')}</span></div></li></ul></div>
+      <div class="os-wk" style="--i:2">${wk}</div>
+    </div><div class="os-R">
+      <div class="oc os-ag" style="--i:3"><div class="os-h">${ic('calendar')}<b>${tr('Agenda')}</b><button data-act="go:agenda">${tr('Ver todos')} ›</button></div>${ag}</div>
+      <div class="oc os-ml" style="--i:4"><div class="os-h">${ic('mail')}<b>E-mail</b><button data-act="go:tarefas">${tr('Ver todos')} ›</button></div>${mail}</div>
+      <div class="os-bt"><div class="oc os-ring" style="--i:5" data-act="go:lembretes"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18" style="stroke-width:4"/>${pace == null ? '' : `<circle class="val" id="os-rv" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.pace || 0)}" transform="rotate(-90 22 22)" style="stroke-width:4"/>`}<text x="22" y="25.5" text-anchor="middle" font-size="10" id="os-rn">${pace == null ? '—' : (OS_PREV.pace || 0) + '%'}</text></svg><div class="tx"><b>${paceTx[0]}</b><span>${paceTx[1]}</span></div></div>
+      <div class="oc os-gauge" style="--i:6" data-act="go:lembretes"><svg viewBox="0 0 100 62"><path class="trk" d="M10 56 A40 40 0 0 1 90 56"/>${on == null ? '' : `<path class="val" id="os-gv" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.on || 0)}" d="M10 56 A40 40 0 0 1 90 56"/>`}<text x="50" y="46" text-anchor="middle" font-size="${on == null ? 9 : 19}" id="os-gn">${on == null ? tr('sem histórico') : (OS_PREV.on || 0) + '%'}</text><text x="50" y="60" text-anchor="middle" font-size="7.5" letter-spacing="2.4">${tr('NO PRAZO')}</text></svg></div></div>
+    </div></div></div>`;
+  const first = OS_IN; OS_IN = false;
+  if (first) { document.documentElement.classList.add('osboot'); setTimeout(() => document.documentElement.classList.remove('osboot'), 1500); }
+  setTimeout(() => osAnim(pace, on, first), first ? 1150 : 30);
+  return html;
+}
+/* anel e gauge crescem do valor anterior ao novo, com o número contando junto (na carga inicial partem do zero) */
+function osAnim(pace, on, first) {
+  const run = (arc, num, from, to) => { const a = $(arc), n = $(num); if (!a || !n || to == null) return; a.style.strokeDashoffset = 100 - to; const t0 = performance.now(), dur = first ? 1100 : 600;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(from + (to - from) * e) + '%'; if (k < 1 && document.contains(n)) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  run('#os-rv', '#os-rn', OS_PREV.pace || 0, pace); run('#os-gv', '#os-gn', OS_PREV.on || 0, on);
+  OS_PREV = { pace: pace || 0, on: on || 0 };
+}
+function osTick(d) {
+  const t = $('#os-t'); if (!t) return;
+  const h24 = d.getHours(), h = S.hfmt === '12' ? String(h24 % 12 || 12) : pad(h24), k = h + pad(d.getMinutes());
+  if (t.dataset.k !== k) { t.dataset.k = k; t.innerHTML = `<span>${h}</span><u style="text-decoration:none">:</u><span>${pad(d.getMinutes())}</span>${S.hfmt === '12' ? `<small>${h24 < 12 ? 'AM' : 'PM'}</small>` : ''}`; }
+  const dt = $('#os-d'), s = dateLine(d).replace(/^(\S+?)(,)/, (m, a) => (S.lang === 'pt' && d.getDay() > 0 && d.getDay() < 6 ? a + '-feira' : a) + ','); if (dt && dt.textContent !== s) dt.textContent = s;
+  const p = $('#os-pill'); if (p) { const m = Math.ceil((+p.dataset.s - d) / 6e4), L = S.lang, pre = L === 'en' ? 'in ' : L === 'es' ? 'en ' : 'em ';
+    const tx = d >= +p.dataset.e ? '' : m <= 0 ? tr('agora') : pre + (m >= 60 ? Math.floor(m / 60) + 'h' + pad(m % 60) : m + ' min'); if (p.textContent !== tx) p.textContent = tx; }
+}
 function renderHome() {
   if (S.style === 'rr') return rrHome();
   if (S.style === 'mn') return mnHome();
+  if (S.style === 'os') return osHome();
   const d = new Date(), h = d.getHours(), greet = tr(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
   const has = W && W.cur, today = W && W.days && W.days[0];
   const [label, , icon] = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'];
@@ -2063,11 +2317,11 @@ function renderConfig() {
   </div><div>
     <div class="grp g-ap">
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista']]))}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
+    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista'], ['os', 'Painel']]))}${S.style === 'os' ? rowS('Cor', pick('osv', S.osv, [['floresta', 'Floresta'], ['inverno', 'Inverno'], ['deserto', 'Deserto'], ['campo', 'Campo']])) + row('Vidro desfocado', tg('set:osglass', S.osglass !== false)) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
     </div>
     <div class="grp g-ge">
     <div class="sec"><span class="eyebrow">Geral</span></div>
-    <div class="card"><div class="tl">${row('Idioma', pick('lang', S.lang, [['pt', 'PT'], ['es', 'ES'], ['en', 'US']]))}${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
+    <div class="card"><div class="tl">${row('Idioma', pick('lang', S.lang, [['pt', 'PT'], ['es', 'ES'], ['en', 'US']]))}${row('Seu nome', `<button class="val" data-act="edit:name">${esc(S.name)}</button>`)}${row('Cidade', `<button class="val" data-act="edit:city">${esc(S.city.name)}</button>`)}${row('Expediente', `<button class="val" data-act="edit:work">${pad(+S.ws || 0)}h – ${pad(+S.we || 18)}h</button>`)}${row('Dados de exemplo', tg('set:demo', S.demo))}</div></div>
     </div>
     ${ASSIST_ON ? `<div class="grp g-vo">
     <div class="sec"><span class="eyebrow">Voz</span></div>
@@ -2100,7 +2354,7 @@ function bindDrag() {
 }
 
 /* ---------- navegação ---------- */
-const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
+const TABS = [['home', 'Início', 'home'], ['agenda', 'Agenda', 'calendar'], ['tarefas', 'E-mail', 'mail'], ['clima', 'Clima', 'cloud'], ['lembretes', 'Lembretes', 'bell'], ['foco', 'Foco', 'timer'], ['calc', 'Calc', 'calc'], ['gap'], ['assist', 'Assistente', 'mic', 1], ['cartoes', 'Config', 'sliders', 1]];
 /* botão claro/escuro do tema minimalista (só deitado): troca com um círculo que se abre a partir do botão */
 let MN_SPIN = false;
 async function mnMode(el) {
@@ -2156,7 +2410,7 @@ function go(id) {
 let SW = null, SW_T = 0, SW_WHEEL = 0;
 const swTabs = () => TABS.map(t => t[0]).filter(t => t !== 'gap' && tabOn(t));
 function swGo(dir) {
-  const l = swTabs(), i = l.indexOf(cur === 'clima' ? 'home' : cur), n = i + dir;
+  const l = swTabs(), i = l.indexOf(cur), n = i + dir;
   if (i < 0 || n < 0 || n >= l.length || $('#modal').classList.contains('on')) return false;
   go(l[n]); const el = $('#s-' + l[n]), c = dir > 0 ? 'swu' : 'swd';
   el.classList.remove('swu', 'swd'); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), 420);
@@ -2262,7 +2516,7 @@ document.addEventListener('click', e => {
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); renderNav(); }
   else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
-  else if (a === 'pick') { S[b] = c; save(); applyMode(); if (b === 'ui') setRem(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
+  else if (a === 'pick') { S[b] = c; if (b === 'style' || b === 'osv') { OS_IN = true; OS_PREV = {}; } save(); applyMode(); if (b === 'ui') setRem(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
   else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
   else if (a === 'tm') {
     if (b === 'toggle') { if (TM.run) { TM.run = false; } else { if (TM.left <= 0) TM.left = TM.total; TM.run = true; TM.end = Date.now() + TM.left * 1000; } tmPaint(); }
@@ -2292,13 +2546,21 @@ document.addEventListener('click', e => {
     else { SEL = SEL === +b ? null : +b; render('agenda'); }
   }
   else if (a === 'rep') { repPick = b; $$('#f-rep button').forEach(x => x.classList.toggle('on', x.dataset.act === 'rep:' + b)); const h = $('#f-hint'); if (h) h.textContent = repHint(b); }
+  else if (a === 'goal') {
+    if (b === 'add') modalGoal();
+    else if (b === 'edit') modalGoal(+c);
+    else if (b === 'tog') { const g = S.goals[+c]; if (g) { g.done = !g.done; g.at = g.done ? hhmm(new Date()) : ''; save(); render(cur); } }
+    else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-time').value; if (!n) return toast('Dê um nome à meta'); if (EDIT === null) S.goals.push({ name: n, due: d, done: false, at: '' }); else Object.assign(S.goals[EDIT], { name: n, due: d }); save(); closeModal(); render(cur); }
+    else if (b === 'del') { if (EDIT !== null) { S.goals.splice(EDIT, 1); save(); } closeModal(); render(cur); }
+  }
+  else if (a === 'work') { const x = Math.max(0, Math.min(23, +$('#f-ws').value || 0)), y = Math.max(x + 1, Math.min(24, +$('#f-we').value || 18)); S.ws = x; S.we = y; save(); closeModal(); render(cur); }
   else if (a === 'cd') {
     if (b === 'add') modalCountdown();
     else if (b === 'edit') modalCountdown(+c);
     else if (b === 'save') { const n = $('#f-name').value.trim(), d = $('#f-date').value; if (!n || !d) return toast('Preencha nome e data'); if (EDIT === null) S.countdowns.push({ name: n, date: d }); else S.countdowns[EDIT] = { name: n, date: d }; S.fired = {}; save(); askNotif(); closeModal(); render('lembretes'); }
     else if (b === 'del') { if (EDIT !== null) { S.countdowns.splice(EDIT, 1); save(); } closeModal(); render('lembretes'); }
   }
-  else if (a === 'edit') { b === 'name' ? modalName() : modalCity(); }
+  else if (a === 'edit') { b === 'name' ? modalName() : b === 'work' ? modalWork() : modalCity(); }
   else if (a === 'name') { const n = $('#f-name').value.trim(); if (n) { S.name = n; save(); } closeModal(); render('cartoes'); }
   else if (a === 'city') {
     if (b === 'search') citySearch();
@@ -2333,7 +2595,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
-  mnNp();
+  mnNp(); osTick(d);
   const mt = $('#mn-t'); if (mt) mt.textContent = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? (d.getHours() < 12 ? ' AM' : ' PM') : '');
   if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }
@@ -2341,7 +2603,8 @@ const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 /* fundo do tema minimalista: uma imagem por modo (dia/noite) e por orientação */
 const MN_IMG = (m, o) => (window.Capacitor ? REMOTE : '') + 'img/mn-' + m + '-' + o + '.webp';
 (() => { const st = document.createElement('style'), r = (m, o) => `:root[data-style="mn"][data-mode="${m}"] body::before{background-image:url(${MN_IMG(m, o)})}`;
-  st.textContent = r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
+  const o = v => `:root[data-style="os"][data-osv="${v}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-' + v + '.webp'})}`;
+  st.textContent = o('floresta') + o('inverno') + o('deserto') + o('campo') + r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { LAST_TOUCH = Date.now(); }, true));
 /* atualização automática só entra com o app parado na tela inicial (nunca no meio do uso) */
@@ -2420,7 +2683,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Painel', 'Panel', 'Dashboard'], ['Cor', 'Color', 'Color'], ['Floresta', 'Bosque', 'Forest'], ['Inverno', 'Invierno', 'Winter'], ['Deserto', 'Desierto', 'Desert'], ['Campo', 'Campo', 'Field'], ['Vidro desfocado', 'Vidrio desenfocado', 'Blurred glass'], ['Expediente', 'Jornada', 'Work hours'], ['Metas', 'Metas', 'Goals'], ['Clima', 'Clima', 'Weather'], ['Trabalho', 'Trabajo', 'Work'], ['Planejamento', 'Planificación', 'Planning'], ['Equilíbrio', 'Equilibrio', 'Balance'], ['agora', 'ahora', 'now'], ['Visibilidade', 'Visibilidad', 'Visibility'], ['Ver todos', 'Ver todos', 'See all'], ['NO PRAZO', 'A TIEMPO', 'ON TIME'], ['sem histórico', 'sin historial', 'no history'], ['Pequenas ações', 'Pequeñas acciones', 'Small actions'], ['grandes transformações', 'grandes transformaciones', 'big changes'], ['Sem metas hoje', 'Sin metas hoy', 'No goals today'], ['Toque para cadastrar', 'Toca para crear', 'Tap to add'], ['Expediente ainda não começou', 'La jornada aún no empezó', 'Work day has not started'], ['Seu dia no ritmo certo', 'Tu día va a buen ritmo', 'Your day is on pace'], ['Dia um pouco atrás', 'Día algo atrasado', 'A bit behind today'], ['Dia atrasado', 'Día atrasado', 'Behind today'], ['metas', 'metas', 'goals'], ['metas feitas', 'metas hechas', 'goals done'], ['convidados', 'invitados', 'guests'], ['até', 'hasta', 'by'], ['Nada na agenda.', 'Nada en la agenda.', 'Nothing scheduled.'], ['Conecte a agenda em Config.', 'Conecta la agenda en Config.', 'Connect your calendar in Settings.'], ['Conecte o Gmail em Config.', 'Conecta Gmail en Config.', 'Connect Gmail in Settings.'], ['Nova meta', 'Nueva meta', 'New goal'], ['Editar meta', 'Editar meta', 'Edit goal'], ['Dê um nome à meta', 'Ponle un nombre a la meta', 'Give the goal a name'], ['O horário-limite é opcional. As marcações zeram todo dia; a lista fica.', 'La hora límite es opcional. Las marcas se reinician cada día; la lista se queda.', 'The deadline is optional. Check marks reset every day; the list stays.'], ['Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.', 'Hora de inicio y de fin (0 a 24). Se usa para calcular el ritmo de las metas.', 'Start and end hour (0 to 24). Used to compute your goal pace.'], ['Nenhuma meta para hoje. Toque em adicionar para criar a primeira.', 'Ninguna meta para hoy. Toca añadir para crear la primera.', 'No goals for today. Tap add to create the first one.'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

@@ -111,6 +111,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 .screen::-webkit-scrollbar{display:none}
 .screen.on{display:block;animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:none}}
+#nav{transition:opacity .6s ease}
+body.navidle #nav{opacity:0!important;pointer-events:none}
 @keyframes swu{from{opacity:0;transform:translateY(2.4rem)}to{opacity:1;transform:none}}
 @keyframes swd{from{opacity:0;transform:translateY(-2.4rem)}to{opacity:1;transform:none}}
 .screen.on.swu{animation:swu .36s cubic-bezier(.2,.8,.2,1)}
@@ -2100,11 +2102,18 @@ function rrPaint(d) {
 }
 /* tela inicial do tema minimalista */
 /* troca entre as duas telas do tema minimalista: a atual sobe e some, a nova entra linha a linha */
-let MN_IN = false, MN_BUSY = false;
-function mnSwap() {
+let MN_IN = false, MN_BUSY = false, MN_SINCE = Date.now();
+if (S.mnauto) { S.mnv = 'hello'; S.mnauto = false; }
+function mnSwap(auto) {
   const el = $('#s-home .mn'); if (!el || MN_BUSY) return;
-  MN_BUSY = true; el.classList.remove('in'); el.classList.add('out');
-  setTimeout(() => { S.mnv = S.mnv === 'day' ? 'hello' : 'day'; save(); MN_IN = true; render('home'); MN_IN = false; setTimeout(() => { MN_BUSY = false; }, 500); }, 300);
+  MN_BUSY = true; MN_SINCE = Date.now(); el.classList.remove('in'); el.classList.add('out');
+  setTimeout(() => { S.mnv = S.mnv === 'day' ? 'hello' : 'day'; S.mnauto = !!auto && S.mnv === 'day'; save(); MN_IN = true; render('home'); MN_IN = false; setTimeout(() => { MN_BUSY = false; }, 500); }, 300);
+}
+/* sozinho: depois de 5 min no HELLO mostra a saudação por 1 min e volta (a saudação aberta com dois toques fica até você voltar) */
+function mnAuto() {
+  if (S.style !== 'mn' || cur !== 'home' || MN_BUSY || $('#modal').classList.contains('on')) { if (cur !== 'home') MN_SINCE = Date.now(); return; }
+  const t = Date.now() - MN_SINCE;
+  if (S.mnv !== 'day' ? t >= 5 * 60000 : S.mnauto && t >= 60000) mnSwap(true);
 }
 function mnHome() {
   const has = W && W.cur, today = W && W.days && W.days[0], c = has ? W.cur : {}, L = S.lang, city = esc(S.city.name);
@@ -2405,6 +2414,12 @@ function go(id) {
   $('#s-' + id).scrollTop = 0; render(id); renderNav();
 }
 
+/* ---------- menu some depois de 2 min sem toque nem mouse; qualquer toque ou movimento traz de volta ---------- */
+let NAV_ACT = Date.now();
+const navWake = () => { NAV_ACT = Date.now(); if (document.body.classList.contains('navidle')) document.body.classList.remove('navidle'); };
+['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, navWake, { passive: true, capture: true }));
+setInterval(() => { if (Date.now() - NAV_ACT > 120000) document.body.classList.add('navidle'); }, 5000);
+
 /* ---------- trocar de tela arrastando (dedo, mouse ou rodinha) ---------- */
 /* de baixo para cima = próxima tela do menu; de cima para baixo = anterior */
 let SW = null, SW_T = 0, SW_WHEEL = 0;
@@ -2595,7 +2610,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
-  mnNp(); osTick(d);
+  mnNp(); osTick(d); mnAuto();
   const mt = $('#mn-t'); if (mt) mt.textContent = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? (d.getHours() < 12 ? ' AM' : ' PM') : '');
   if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }

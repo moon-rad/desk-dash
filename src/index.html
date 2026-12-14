@@ -178,6 +178,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* movimentos suaves: cada cena dura 6 s, começa e termina na pose neutra (olhos abertos, parados) e tudo acelera e freia devagar */
 #owl .o-ov,#owl .o-sq,#owl .o-sl,#owl .o-mug{transition:opacity .5s ease}
 #owl .o-pup,#owl .o-lid,#owl .o-face,#owl .o-beakg{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#owl .o-trk{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
+#owl.trk .o-pup{animation:none!important;transform:none!important}
 #owl svg [class^="o-"]{animation-timing-function:cubic-bezier(.45,.05,.3,1)}
 #owl[data-day="1"] .ow-t,#owl[data-day="1"] .ow-sum .t{color:var(--owc)}
 /* resumo e "olhando em volta": pisca devagar e passeia o olhar */
@@ -2772,11 +2774,11 @@ let SS_ACT = Date.now(), SS_WX = '';
 /* ---------- modo noite: coruja ---------- */
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
-  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
+  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
   return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
-function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st; if (st === 'sum') owlSum(); }
+function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : ''); if (st === 'sum') owlSum(); }
 function owlSum() {
   const d = new Date(), h = d.getHours(), has = W && W.cur, td = W && W.days && W.days[0];
   const greet = tr(h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'), tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes());
@@ -2812,6 +2814,17 @@ function owlTick(d) {
   const oe = $('#owl'), dy = night ? '0' : '1'; if (oe.dataset.day !== dy) oe.dataset.day = dy;
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
+/* só na web, com mouse: os olhos acompanham o ponteiro enquanto ele se mexe (cada olho mira por conta própria); 3 s parado e ela volta ao que estava fazendo */
+const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)');
+addEventListener('mousemove', e => {
+  if (!OW.on || native() || window.Capacitor || !OW_MOUSE.matches) return;
+  const el = $('#owl'), sv = el && $('svg', el); if (!sv) return;
+  const k = sv.getBoundingClientRect().width / 240 || 1;
+  $$('.o-disc', el).forEach(dc => { const r = dc.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, a = 11 * (1 - Math.exp(-d / (70 * k))), t = $('.o-trk', dc.parentNode); if (t) t.style.transform = `translate(${(dx / d * a).toFixed(1)}px,${(dy / d * a).toFixed(1)}px)`; });
+  if (!OW.trk) { OW.trk = true; el.classList.add('trk'); }
+  if (OW.force && OW_FUN.includes(OW.st)) OW.force = Date.now();
+  clearTimeout(OW.trkT); OW.trkT = setTimeout(() => { OW.trk = false; const o = $('#owl'); if (o) { o.classList.remove('trk'); $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); } }, 3000);
+}, { passive: true });
 /* toque com a coruja na tela: dormindo -> acorda (boceja, café, resumo); já acordando -> vai direto para o app */
 function owlTap() { if (OW.wake || OW_FUN.includes(OW.st)) { OW.wake = false; owlClose(); } else { OW.wake = true; OW.auto = false; owlSet('yawn'); } }
 function neuSS(d) {

@@ -1267,7 +1267,8 @@ html.osboot body::before{animation:osbg .9s ease-out both}
 .os.in .os-segs i.on::after{animation:osfill .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.9s}
 .os.in .os-segs i:nth-child(2).on::after{animation-delay:1.05s}.os.in .os-segs i:nth-child(3).on::after{animation-delay:1.2s}.os.in .os-segs i:nth-child(4).on::after{animation-delay:1.35s}.os.in .os-segs i:nth-child(5).on::after{animation-delay:1.5s}.os.in .os-segs i:nth-child(n+6).on::after{animation-delay:1.65s}
 @media (prefers-reduced-motion:reduce){.os.in *,html.osboot #nav,html.osboot body::before{animation:none!important}}
-@media (orientation:portrait){#nav{padding-left:.25rem;padding-right:.25rem}#nav button{flex:1;min-width:0;padding:.2rem .1rem;letter-spacing:-.01em;font-size:.4rem}#nav button span{white-space:nowrap}}
+/* em pé: cada item do menu mantém seu tamanho; se não couber tudo, a barra rola para o lado */
+@media (orientation:portrait){:root:root #nav{padding-left:.25rem;padding-right:.25rem;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#nav::-webkit-scrollbar{display:none}:root:root #nav>button{flex:1 0 auto;min-width:3.3rem}#nav button span{white-space:nowrap}#nav .gap{display:none}}
 @keyframes ospill{from{clip-path:inset(0 100% 0 0 round .9rem)}to{clip-path:inset(0 0 0 0 round .9rem)}}
 /* em pé: uma coluna só, de cima para baixo: relógio, clima, semana, agenda, e-mail e metas, cada card com o mesmo miolo da tela deitada */
 @media (orientation:portrait){
@@ -2626,8 +2627,10 @@ function navSel(b) {
   $$('button.sel', n).forEach(x => x.classList.remove('sel'));
   if (!b || getComputedStyle(b).display === 'none') { sl.style.opacity = 0; return; }
   b.classList.add('sel');
+  /* barra rolável (em pé): traz o item ativo para a área visível antes de medir */
+  if (b === on && n.scrollWidth > n.clientWidth + 1) { const l = b.offsetLeft, rt = l + b.offsetWidth; if (l < n.scrollLeft) n.scrollLeft = l - 10; else if (rt > n.scrollLeft + n.clientWidth) n.scrollLeft = rt - n.clientWidth + 10; }
   const e = S.style === 'mn' ? $('.ic', b) || b : b, nr = n.getBoundingClientRect(), r = e.getBoundingClientRect();
-  NAV_PREV = `--sx:${(r.left - nr.left - n.clientLeft).toFixed(1)}px;--sy:${(r.top - nr.top - n.clientTop).toFixed(1)}px;--sw:${r.width.toFixed(1)}px;--sh:${r.height.toFixed(1)}px;opacity:1`;
+  NAV_PREV = `--sx:${(r.left - nr.left - n.clientLeft + n.scrollLeft).toFixed(1)}px;--sy:${(r.top - nr.top - n.clientTop + n.scrollTop).toFixed(1)}px;--sw:${r.width.toFixed(1)}px;--sh:${r.height.toFixed(1)}px;opacity:1`;
   sl.style.cssText = NAV_PREV;
 }
 function navToggle() {

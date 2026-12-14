@@ -383,6 +383,32 @@ public class MainActivity extends BridgeActivity {
                 // ignora
             }
         }
+
+        /** Volume de mídia do aparelho, de 0 a 100 (-1 se indisponível). */
+        @JavascriptInterface
+        public int getVolume() {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+                if (max <= 0) return -1;
+                return Math.round(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / max);
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
+        /** Ajusta o volume de mídia do aparelho (0 a 100). */
+        @JavascriptInterface
+        public void setVolume(int pct) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+                int v = Math.max(0, Math.min(max, Math.round(pct * max / 100f)));
+                am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0);
+            } catch (Exception e) {
+                // ignora (por exemplo, modo Não Perturbe sem permissão)
+            }
+        }
     }
 
     private void applyBrightness(float b) {

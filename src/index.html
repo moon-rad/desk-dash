@@ -214,9 +214,17 @@ body.navidle #nav{opacity:0!important;pointer-events:none}
 /* neumorfismo: tela de descanso (só relógio e clima) depois de 5 min parado; some com um toque ou clique */
 #neuss{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .7s ease;cursor:pointer;-webkit-user-select:none;user-select:none}
 #neuss.on{opacity:1;pointer-events:auto}
-#neuss .plate{margin:0;width:min(78vw,25rem);box-sizing:border-box;padding:2rem 1.2rem 1.7rem;transform:scale(.96);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-#neuss .clock{font-size:6.6rem}
-#neuss .date{font-size:.7rem}
+#neuss .plate{display:block;margin:0;width:min(78vw,25rem);box-sizing:border-box;padding:2rem 1.2rem 1.7rem;text-align:center;transform:scale(.96);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#neuss .clock{font-size:6.6rem;margin:0 0 .55rem}
+#neuss .date{font-size:.7rem;border:0;padding:0;text-align:center;max-height:none}
+/* nos outros temas o fundo do próprio tema continua aparecendo (o app some por baixo) e os cards usam o estilo do tema */
+@supports selector(:has(a)){#neuss{background:none}#app{transition:opacity .7s ease}body:has(#neuss.on) #app{opacity:0;pointer-events:none}}
+#neuss .card.sswx{margin:0;flex-direction:row}
+#neuss .card.sswx .ic{padding:.25rem}
+:root[data-style="px"] #neuss .clock{font-size:3.6rem}
+:root[data-style="px"] #neuss .sswx{border-radius:0}
+:root[data-style="px"] #neuss .sswx .ic{border-radius:0}
+:root[data-style="mn"] #neuss .clock{font-weight:800;letter-spacing:-.03em}
 #neuss .ssw{position:relative}
 #neuss .sswx{position:absolute;left:calc(100% + 1rem);top:0;display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem .6rem .65rem;border-radius:1.5rem;background:var(--solid);box-shadow:var(--raise);color:var(--ink);max-width:9.5rem;box-sizing:border-box;transform:translateX(.6rem);transition:transform .9s cubic-bezier(.2,.8,.2,1) .08s}
 #neuss .sswx div{display:flex;flex-direction:column;gap:.1rem;min-width:0}
@@ -2690,10 +2698,12 @@ function owlTap() { if (OW.wake) { OW.wake = false; owlClose(); } else { OW.wake
 function neuSS(d) {
   let el = $('#neuss'); const on = el && el.classList.contains('on');
   if (!on) {
-    if (S.style !== 'neu' || OW.on || Date.now() - SS_ACT < 5 * 60000 || $('#modal').classList.contains('on') || (typeof TM !== 'undefined' && TM.run)) return;
-    if (!el) { el = document.createElement('div'); el.id = 'neuss'; el.innerHTML = '<div class="ssw"><div class="plate"><div class="clock" id="ss-clk"></div><div class="date" id="ss-dt"></div></div><div class="sswx" id="ss-wx"></div></div>'; document.body.appendChild(el); el.offsetWidth; }
+    if (OW.on || Date.now() - SS_ACT < 5 * 60000 || $('#modal').classList.contains('on') || (typeof TM !== 'undefined' && TM.run)) return;
+    if (!el) { el = document.createElement('div'); el.id = 'neuss'; document.body.appendChild(el); }
+    /* tela de descanso em todos os temas: no neumorfismo usa a placa do relógio; nos outros, o cartão do tema */
+    const c = S.style === 'neu' ? '' : 'card '; el.innerHTML = `<div class="ssw"><div class="${c}plate"><div class="clock" id="ss-clk"></div><div class="date" id="ss-dt"></div></div><div class="${c}sswx" id="ss-wx"></div></div>`; el.dataset.st = S.style; el.offsetWidth;
     SS_WX = ''; el.classList.add('on');
-  } else if (S.style !== 'neu') { el.classList.remove('on'); return; }
+  } else if (el.dataset.st !== S.style) { el.classList.remove('on'); return; }
   $('#ss-clk').innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   $('#ss-dt').textContent = dateLine(d);
   const has = W && W.cur, w = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'], icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : w[2];

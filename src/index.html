@@ -182,8 +182,48 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* movimentos suaves: cada cena dura 6 s, começa e termina na pose neutra (olhos abertos, parados) e tudo acelera e freia devagar */
 #owl .o-ov,#owl .o-sq,#owl .o-sl,#owl .o-mug{transition:opacity .5s ease}
 #owl .o-pup,#owl .o-lid,#owl .o-face,#owl .o-beakg{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#owl{touch-action:none}
 #owl .o-trk{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
-#owl.trk .o-pup{animation:none!important;transform:none!important}
+#owl.trk .o-pup{animation:none!important}
+#owl .o-beakg{transform-origin:120px 100px}
+#owl .ow-hint{position:absolute;left:0;right:0;bottom:calc(1.6rem + env(safe-area-inset-bottom));text-align:center;font-size:.6rem;letter-spacing:.08em;opacity:0;transition:opacity .8s ease;pointer-events:none}
+#owl.hint .ow-hint{opacity:.45}
+/* olhando o ponteiro: pisca normalmente */
+#owl.s-watch .o-ov{animation:owblink 4.4s cubic-bezier(.45,.05,.3,1) infinite}
+/* brincadeiras com o ponteiro ou o dedo */
+#owl .o-ht{fill:#ff8fa3;opacity:0;transform-box:fill-box}
+#owl .o-st{fill:#ffe89a;opacity:0;transform-box:fill-box}
+#owl .poke .o-ov{opacity:0!important;transition:opacity .15s ease}
+#owl .poke .o-sq{opacity:1!important;transition:opacity .15s ease}
+#owl.pop .o-ov{animation:owpop .65s cubic-bezier(.3,1.4,.5,1) 1}
+#owl.pop .o-face{animation:owpopf .65s ease-out 1}
+#owl.pop .o-lid{opacity:0}
+@keyframes owpop{0%,100%{transform:scale(1)}35%{transform:scale(1.16)}}
+@keyframes owpopf{0%,100%{transform:translateY(0)}35%{transform:translateY(-5px)}}
+#owl.boop .o-eL .o-trk{transform:translate(9px,6px)!important}
+#owl.boop .o-eR .o-trk{transform:translate(-9px,6px)!important}
+#owl.boop .o-beakg{animation:owboop .42s ease-in-out 3}
+#owl.boop .o-face{animation:owpopf .5s ease-out 1}
+#owl.boop .o-ht,#owl.pet .o-ht{animation:owheart 1.3s ease-out infinite}
+#owl.boop .o-ht.h2,#owl.pet .o-ht.h2{animation-delay:.45s}
+@keyframes owboop{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}
+@keyframes owheart{0%{opacity:0;transform:translate(0,12px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(4px,-24px) scale(1.15)}}
+#owl.pet .o-ov{opacity:0!important}
+#owl.pet .o-sq{opacity:1!important}
+#owl.pet .o-face{animation:owpet 1.1s ease-in-out infinite}
+@keyframes owpet{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(2px) rotate(3deg)}}
+#owl.dizzy .o-trk{transform:none!important}
+#owl.trk.dizzy .o-pup,#owl.dizzy .o-pup{animation:owspin 1s linear infinite!important}
+@keyframes owspin{0.0%{transform:translate(0.0px,-9.0px)}12.5%{transform:translate(6.4px,-6.4px)}25.0%{transform:translate(9.0px,0.0px)}37.5%{transform:translate(6.4px,6.4px)}50.0%{transform:translate(0.0px,9.0px)}62.5%{transform:translate(-6.4px,6.4px)}75.0%{transform:translate(-9.0px,0.0px)}87.5%{transform:translate(-6.4px,-6.4px)}100.0%{transform:translate(-0.0px,-9.0px)}}
+#owl.dizzy .o-face{animation:owdz 1.1s ease-in-out infinite}
+#owl.dizzy .o-st{animation:owstar 1.1s linear infinite}
+#owl.dizzy .o-st.t2{animation-delay:.55s}
+@keyframes owdz{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes owstar{0%{opacity:0;transform:translate(-8px,4px) scale(.6)}40%{opacity:1}100%{opacity:0;transform:translate(10px,-6px) scale(1.1) rotate(90deg)}}
+/* dormindo, um toque só: ela espia com um olho e volta a dormir */
+#owl.s-sleep.peek .o-eL .o-ov{opacity:1}
+#owl.s-sleep.peek .o-eL .o-sl{opacity:0}
+#owl.s-sleep.peek .o-eL .o-lid{opacity:1;transform:translateY(42px)}
 #owl svg [class^="o-"]{animation-timing-function:cubic-bezier(.45,.05,.3,1)}
 #owl[data-day="1"] .ow-t,#owl[data-day="1"] .ow-sum .t{color:var(--owc)}
 /* resumo e "olhando em volta": pisca devagar e passeia o olhar */
@@ -2779,22 +2819,22 @@ let SS_ACT = Date.now(), SS_WX = '';
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
   const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
-function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : ''); if (st === 'sum') owlSum(); }
+function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); }
 function owlSum() {
   const d = new Date(), h = d.getHours(), has = W && W.cur, td = W && W.days && W.days[0];
   const greet = tr(h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'), tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes());
   $('#ow-sum').innerHTML = `<div class="t">${tm}</div><div class="d">${greet}, ${esc(S.name)} · ${dateLine(d)}</div>` + (has ? `<div class="w"><b>${W.cur.t}°</b><span>${esc(tr(WMO(W.cur.code)[0]))}</span></div>` : '') + (td ? `<div class="f">${tr('Hoje')}: máx ${td.max}° · mín ${td.min}°<br>${esc(tr(WMO(td.code)[0]))}${td.pop != null ? ` · ${tr('chance de chuva')} ${td.pop}%` : ''}</div>` : '');
 }
 function owlClose() { const el = $('#owl'); if (el) el.className = ''; OW.on = false; OW.st = ''; OW.force = 0; SS_ACT = Date.now(); OW.idle = 180000; }
-function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div></div>`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
+function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div><div class="ow-hint">${tr('Toque duas vezes para sair')}</div></div>`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
 /* "Dormir agora" (Config): chama a coruja fora do horário; um toque acorda como à noite */
-const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove'], OW_REST = 15 * 60000;
+const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove', 'watch'], OW_REST = 15 * 60000;
 /* tem música tocando de verdade? (APK ou Spotify; o exemplo não conta) */
 function owlMusic() { const nat = native(); if (nat) { try { const m = JSON.parse(nat.getMedia()); return !!(m.access && m.active && m.playing !== false && m.title); } catch (e) { return false; } } return !!(spConn() && SP.now && SP.now.playing); }
-function owlNow() { owlEl(); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); owlSet(owlNight(new Date().getHours()) ? 'nod' : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
+function owlNow() { owlEl(); owlFx('hint', 5200); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); owlSet(owlNight(new Date().getHours()) ? 'nod' : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
 function owlTick(d) {
   const h = d.getHours(), night = owlNight(h);
   if (!OW.on) {
@@ -2810,25 +2850,52 @@ function owlTick(d) {
       const e = Date.now() - OW.force;
       if (e > OW_REST + 60000) { if (OW.st !== 'sleep') owlSet('sleep'); }
       else if (e > OW_REST) { if (OW.st !== 'nod') owlSet('nod'); }
+      else if (OW.st === 'watch') { /* olhando o ponteiro: espera ele parar */ }
       else if (t > 5900 && owlMusic() && Math.random() < .75) owlSet(OW.st === 'music' ? 'groove' : 'music');
-      else if (t > 5900) { const o = OW_FUN.filter(x => x !== OW.st && x !== 'music' && x !== 'groove' && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
+      else if (t > 5900) { const o = OW_FUN.filter(x => x !== OW.st && x !== 'music' && x !== 'groove' && x !== 'watch' && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
     }
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }
   const oe = $('#owl'), dy = night ? '0' : '1', ev = h >= 20 || h < 7 ? '1' : '0'; if (oe.dataset.day !== dy) oe.dataset.day = dy; if (oe.dataset.eve !== ev) oe.dataset.eve = ev;
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
-/* só na web, com mouse: os olhos acompanham o ponteiro enquanto ele se mexe (cada olho mira por conta própria); 3 s parado e ela volta ao que estava fazendo */
-const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)');
-addEventListener('mousemove', e => {
-  if (!OW.on || native() || window.Capacitor || !OW_MOUSE.matches) return;
-  const el = $('#owl'), sv = el && $('svg', el); if (!sv) return;
-  const k = sv.getBoundingClientRect().width / 240 || 1;
-  $$('.o-disc', el).forEach(dc => { const r = dc.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, a = 11 * (1 - Math.exp(-d / (70 * k))), t = $('.o-trk', dc.parentNode); if (t) t.style.transform = `translate(${(dx / d * a).toFixed(1)}px,${(dy / d * a).toFixed(1)}px)`; });
-  if (!OW.trk) { OW.trk = true; el.classList.add('trk'); }
-  if (OW.force && OW_FUN.includes(OW.st)) OW.force = Date.now();
-  clearTimeout(OW.trkT); OW.trkT = setTimeout(() => { OW.trk = false; const o = $('#owl'); if (o) { o.classList.remove('trk'); $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); } }, 3000);
-}, { passive: true });
+/* os olhos acompanham o ponteiro (mouse na web, dedo em qualquer aparelho); cada olho mira por conta própria. 3 s sem movimento e ela volta ao que fazia.
+   Brincadeiras: encostar num olho faz ele fechar; no bico, ela fica vesga e solta coração; carinho por cima da cabeça deixa ela feliz;
+   chacoalhar o ponteiro deixa ela tonta; um toque simples dá um sustinho (dormindo, ela espia com um olho). Duplo toque ou duplo clique fecha/acorda. */
+const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)'), OW_PT = { x: 0, dir: 0, revs: [], tap: 0, tx: 0, ty: 0, cool: 0 };
+function owlFx(name, ms) { const el = $('#owl'); if (!el) return; OW.fx = OW.fx || {}; clearTimeout(OW.fx[name]); el.classList.add(name); OW.fx[name] = setTimeout(() => { delete OW.fx[name]; const o = $('#owl'); if (o) o.classList.remove(name); }, ms); }
+function owlGeo() { const el = $('#owl'), d = $$('.o-disc', el).map(x => x.getBoundingClientRect()), b = $('.o-beak', el).getBoundingClientRect(); return { el, d, b, k: ($('svg', el).getBoundingClientRect().width / 240) || 1 }; }
+function owlLook(x, y) {
+  const g = owlGeo(), awake = OW_FUN.includes(OW.st) || OW.st === 'sum'; let hit = -1;
+  g.d.forEach((r, i) => { const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, a = 11 * (1 - Math.exp(-d / (70 * g.k))), t = $$('.o-trk', g.el)[i]; if (t) t.style.transform = `translate(${(dx / d * a).toFixed(1)}px,${(dy / d * a).toFixed(1)}px)`; if (d < r.width * .46) hit = i; });
+  if (!OW.trk) { OW.trk = true; g.el.classList.add('trk'); }
+  if (OW.force && OW_FUN.includes(OW.st)) { OW.force = Date.now(); if (OW.st !== 'watch' && OW.st !== 'music' && OW.st !== 'groove') owlSet('watch'); }
+  clearTimeout(OW.trkT); OW.trkT = setTimeout(() => { OW.trk = false; const o = $('#owl'); if (o) { o.classList.remove('trk'); $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); $$('.poke', o).forEach(e => e.classList.remove('poke')); } if (OW.on && OW.st === 'watch') owlSet('idle'); }, 3000);
+  if (!awake) return g;
+  /* olho: fecha enquanto o ponteiro está em cima */
+  $$('.o-eL,.o-eR', g.el).forEach((e, i) => e.classList.toggle('poke', i === hit));
+  /* bico */
+  const now = Date.now(), inBeak = x > g.b.left - 6 && x < g.b.right + 6 && y > g.b.top - 6 && y < g.b.bottom + 8;
+  if (inBeak && now > OW_PT.cool) { OW_PT.cool = now + 2600; owlFx('boop', 1700); }
+  /* vai e vem: carinho (por cima da cabeça) ou tontura (em qualquer outro lugar) */
+  const dx = x - OW_PT.x; if (Math.abs(dx) > 22 * g.k) { const dir = dx > 0 ? 1 : -1; if (OW_PT.dir && dir !== OW_PT.dir) OW_PT.revs.push(now); OW_PT.dir = dir; OW_PT.x = x; }
+  OW_PT.revs = OW_PT.revs.filter(t => now - t < 1500);
+  const top = Math.min(g.d[0].top, g.d[1].top), rr = g.d[0].width / 2, over = y < top + rr * .2 && y > top - rr * 3.2 && x > g.d[0].left - rr && x < g.d[1].right + rr;
+  if (over && OW_PT.revs.length >= 2) owlFx('pet', 1600);
+  else if (!over && OW_PT.revs.length >= 5 && !(OW.fx && OW.fx.pet)) { OW_PT.revs = []; owlFx('dizzy', 2600); }
+  return g;
+}
+addEventListener('pointermove', e => { if (!OW.on || (OW.wake && OW.st !== 'sum')) return; if (e.pointerType === 'mouse' && (native() || window.Capacitor || !OW_MOUSE.matches)) return; owlLook(e.clientX, e.clientY); }, { passive: true });
+/* toque na coruja: o segundo toque em seguida fecha (ou acorda); o primeiro só brinca */
+function owlDown(e) {
+  const now = Date.now(), x = e.clientX, y = e.clientY;
+  if (now - OW_PT.tap < 400 && Math.hypot(x - OW_PT.tx, y - OW_PT.ty) < 70) { OW_PT.tap = 0; owlTap(); SS_EAT = now; return; }
+  OW_PT.tap = now; OW_PT.tx = x; OW_PT.ty = y;
+  if (OW.wake && OW.st !== 'sum') return;
+  if (!OW_FUN.includes(OW.st) && OW.st !== 'sum') { if (OW.st === 'sleep') owlFx('peek', 1500); return; }
+  const g = owlLook(x, y), inEye = g.d.some(r => Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width * .46), inBeak = x > g.b.left - 6 && x < g.b.right + 6 && y > g.b.top - 6 && y < g.b.bottom + 8;
+  if (inBeak) { OW_PT.cool = now + 2600; owlFx('boop', 1700); } else if (!inEye) owlFx('pop', 700);
+}
 /* toque com a coruja na tela: dormindo -> acorda (boceja, café, resumo); já acordando -> vai direto para o app */
 function owlTap() { if (OW.wake || OW_FUN.includes(OW.st)) { OW.wake = false; owlClose(); } else { OW.wake = true; OW.auto = false; owlSet('yawn'); } }
 function neuSS(d) {
@@ -2845,7 +2912,7 @@ function neuSS(d) {
   const has = W && W.cur, w = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'], icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : w[2];
   const h = `${ic(icn)}<div><b>${has ? W.cur.t : '—'}°</b><span>${esc(tr(w[0]))}</span></div>`; if (h !== SS_WX) { SS_WX = h; $('#ss-wx').innerHTML = h; }
 }
-['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => { SS_ACT = Date.now(); if (OW.on) { if (ev === 'wheel' || (ev === 'touchstart' && Date.now() - SS_EAT < 500)) return; owlTap(); e.stopPropagation(); if (e.cancelable && ev !== 'touchstart') e.preventDefault(); SS_EAT = Date.now(); return; } const el = $('#neuss'); if (el && el.classList.contains('on')) { el.classList.remove('on'); e.stopPropagation(); if (e.cancelable && ev !== 'touchstart' && ev !== 'wheel') e.preventDefault(); SS_EAT = Date.now(); } }, { capture: true, passive: false }));
+['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => { SS_ACT = Date.now(); if (OW.on) { e.stopPropagation(); if (ev === 'wheel' || ev === 'touchstart') return; if (e.cancelable) e.preventDefault(); if (ev === 'keydown') { owlTap(); SS_EAT = Date.now(); } else owlDown(e); return; } const el = $('#neuss'); if (el && el.classList.contains('on')) { el.classList.remove('on'); e.stopPropagation(); if (e.cancelable && ev !== 'touchstart' && ev !== 'wheel') e.preventDefault(); SS_EAT = Date.now(); } }, { capture: true, passive: false }));
 let SS_EAT = 0; addEventListener('click', e => { if (Date.now() - SS_EAT < 500) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- trocar de tela arrastando (dedo, mouse ou rodinha) ---------- */
@@ -3132,7 +3199,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Modo noite (23h–7h)', 'Modo noche (23h–7h)', 'Night mode (11pm–7am)'], ['chance de chuva', 'prob. de lluvia', 'chance of rain'], ['Coruja', 'Búho', 'Owl'], ['Dormir agora', 'Dormir ahora', 'Sleep now'], ['Dormir', 'Dormir', 'Sleep'], ['Música', 'Música', 'Music'], ['Claro', 'Claro', 'Light'], ['Escuro', 'Oscuro', 'Dark'], ['Painel', 'Panel', 'Dashboard'], ['Cor', 'Color', 'Color'], ['Floresta', 'Bosque', 'Forest'], ['Inverno', 'Invierno', 'Winter'], ['Deserto', 'Desierto', 'Desert'], ['Campo', 'Campo', 'Field'], ['Desfoque do vidro', 'Desenfoque del vidrio', 'Glass blur'], ['Escurecer o fundo', 'Oscurecer el fondo', 'Darken background'], ['Expediente', 'Jornada', 'Work hours'], ['Metas', 'Metas', 'Goals'], ['Clima', 'Clima', 'Weather'], ['Trabalho', 'Trabajo', 'Work'], ['Planejamento', 'Planificación', 'Planning'], ['Equilíbrio', 'Equilibrio', 'Balance'], ['agora', 'ahora', 'now'], ['Visibilidade', 'Visibilidad', 'Visibility'], ['Ver todos', 'Ver todos', 'See all'], ['NO PRAZO', 'A TIEMPO', 'ON TIME'], ['sem histórico', 'sin historial', 'no history'], ['Pequenas ações', 'Pequeñas acciones', 'Small actions'], ['grandes transformações', 'grandes transformaciones', 'big changes'], ['Sem metas hoje', 'Sin metas hoy', 'No goals today'], ['Toque para cadastrar', 'Toca para crear', 'Tap to add'], ['Expediente ainda não começou', 'La jornada aún no empezó', 'Work day has not started'], ['Seu dia no ritmo certo', 'Tu día va a buen ritmo', 'Your day is on pace'], ['Dia um pouco atrás', 'Día algo atrasado', 'A bit behind today'], ['Dia atrasado', 'Día atrasado', 'Behind today'], ['metas', 'metas', 'goals'], ['metas feitas', 'metas hechas', 'goals done'], ['convidados', 'invitados', 'guests'], ['até', 'hasta', 'by'], ['Nada na agenda.', 'Nada en la agenda.', 'Nothing scheduled.'], ['Conecte a agenda em Config.', 'Conecta la agenda en Config.', 'Connect your calendar in Settings.'], ['Conecte o Gmail em Config.', 'Conecta Gmail en Config.', 'Connect Gmail in Settings.'], ['Nova meta', 'Nueva meta', 'New goal'], ['Editar meta', 'Editar meta', 'Edit goal'], ['Dê um nome à meta', 'Ponle un nombre a la meta', 'Give the goal a name'], ['O horário-limite é opcional. As marcações zeram todo dia; a lista fica.', 'La hora límite es opcional. Las marcas se reinician cada día; la lista se queda.', 'The deadline is optional. Check marks reset every day; the list stays.'], ['Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.', 'Hora de inicio y de fin (0 a 24). Se usa para calcular el ritmo de las metas.', 'Start and end hour (0 to 24). Used to compute your goal pace.'], ['Nenhuma meta para hoje. Toque em adicionar para criar a primeira.', 'Ninguna meta para hoy. Toca añadir para crear la primera.', 'No goals for today. Tap add to create the first one.'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Modo noite (23h–7h)', 'Modo noche (23h–7h)', 'Night mode (11pm–7am)'], ['chance de chuva', 'prob. de lluvia', 'chance of rain'], ['Coruja', 'Búho', 'Owl'], ['Dormir agora', 'Dormir ahora', 'Sleep now'], ['Dormir', 'Dormir', 'Sleep'], ['Toque duas vezes para sair', 'Toca dos veces para salir', 'Double-tap to leave'], ['Música', 'Música', 'Music'], ['Claro', 'Claro', 'Light'], ['Escuro', 'Oscuro', 'Dark'], ['Painel', 'Panel', 'Dashboard'], ['Cor', 'Color', 'Color'], ['Floresta', 'Bosque', 'Forest'], ['Inverno', 'Invierno', 'Winter'], ['Deserto', 'Desierto', 'Desert'], ['Campo', 'Campo', 'Field'], ['Desfoque do vidro', 'Desenfoque del vidrio', 'Glass blur'], ['Escurecer o fundo', 'Oscurecer el fondo', 'Darken background'], ['Expediente', 'Jornada', 'Work hours'], ['Metas', 'Metas', 'Goals'], ['Clima', 'Clima', 'Weather'], ['Trabalho', 'Trabajo', 'Work'], ['Planejamento', 'Planificación', 'Planning'], ['Equilíbrio', 'Equilibrio', 'Balance'], ['agora', 'ahora', 'now'], ['Visibilidade', 'Visibilidad', 'Visibility'], ['Ver todos', 'Ver todos', 'See all'], ['NO PRAZO', 'A TIEMPO', 'ON TIME'], ['sem histórico', 'sin historial', 'no history'], ['Pequenas ações', 'Pequeñas acciones', 'Small actions'], ['grandes transformações', 'grandes transformaciones', 'big changes'], ['Sem metas hoje', 'Sin metas hoy', 'No goals today'], ['Toque para cadastrar', 'Toca para crear', 'Tap to add'], ['Expediente ainda não começou', 'La jornada aún no empezó', 'Work day has not started'], ['Seu dia no ritmo certo', 'Tu día va a buen ritmo', 'Your day is on pace'], ['Dia um pouco atrás', 'Día algo atrasado', 'A bit behind today'], ['Dia atrasado', 'Día atrasado', 'Behind today'], ['metas', 'metas', 'goals'], ['metas feitas', 'metas hechas', 'goals done'], ['convidados', 'invitados', 'guests'], ['até', 'hasta', 'by'], ['Nada na agenda.', 'Nada en la agenda.', 'Nothing scheduled.'], ['Conecte a agenda em Config.', 'Conecta la agenda en Config.', 'Connect your calendar in Settings.'], ['Conecte o Gmail em Config.', 'Conecta Gmail en Config.', 'Connect Gmail in Settings.'], ['Nova meta', 'Nueva meta', 'New goal'], ['Editar meta', 'Editar meta', 'Edit goal'], ['Dê um nome à meta', 'Ponle un nombre a la meta', 'Give the goal a name'], ['O horário-limite é opcional. As marcações zeram todo dia; a lista fica.', 'La hora límite es opcional. Las marcas se reinician cada día; la lista se queda.', 'The deadline is optional. Check marks reset every day; the list stays.'], ['Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.', 'Hora de inicio y de fin (0 a 24). Se usa para calcular el ritmo de las metas.', 'Start and end hour (0 to 24). Used to compute your goal pace.'], ['Nenhuma meta para hoje. Toque em adicionar para criar a primeira.', 'Ninguna meta para hoy. Toca añadir para crear la primera.', 'No goals for today. Tap add to create the first one.'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

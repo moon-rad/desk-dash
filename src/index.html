@@ -149,7 +149,7 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* coruja: só olhos e bico (desenho do Sam) */
 #owl svg *{transform-box:view-box}
 #owl .o-disc{fill:#d9f5f5}
-#owl .o-pp{fill:#12303a}
+#owl .o-pp{fill:#000111}
 #owl .o-hl{fill:#fff}
 #owl .o-sq,#owl .o-sl{fill:none;stroke:#d9f5f5;stroke-width:7;stroke-linecap:round;opacity:0}
 #owl .o-lid{fill:#000}
@@ -163,78 +163,100 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .o-mug{opacity:0}
 #owl .o-ov,#owl .o-pup{transform-box:fill-box;transform-origin:50% 50%}
 #owl .o-face{transform-origin:120px 150px}
-/* resumo: acordada, pisca e olha em volta */
+/* movimentos suaves: cada cena dura 6 s, começa e termina na pose neutra (olhos abertos, parados) e tudo acelera e freia devagar */
+#owl .o-ov,#owl .o-sq,#owl .o-sl,#owl .o-mug{transition:opacity .5s ease}
+#owl .o-pup,#owl .o-lid,#owl .o-face,#owl .o-beakg{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#owl svg [class^="o-"]{animation-timing-function:cubic-bezier(.45,.05,.3,1)}
 #owl[data-day="1"] .ow-t,#owl[data-day="1"] .ow-sum .t{color:var(--owc)}
-#owl.s-sum .o-ov,#owl.s-idle .o-ov,#owl.s-tilt .o-ov,#owl.s-roll .o-ov{animation:owblink 5s ease-in-out infinite}
-#owl.s-sum .o-pup,#owl.s-idle .o-pup{animation:owlook 8s ease-in-out infinite}
+/* resumo e "olhando em volta": pisca devagar e passeia o olhar */
+#owl.s-sum .o-ov,#owl.s-idle .o-ov,#owl.s-tilt .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-sum .o-pup,#owl.s-idle .o-pup{animation:owlook 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owblink{0%,42%,55%,100%{transform:scaleY(1)}48.5%{transform:scaleY(.1)}}
+@keyframes owlook{0%,14%{transform:translate(0,0)}27%,44%{transform:translate(-6px,1px)}58%,74%{transform:translate(5px,-1px)}88%,100%{transform:translate(0,0)}}
 /* acordada, fora do horário da noite: brincadeiras que se alternam */
-#owl.s-wink .o-eR .o-ov{animation:owwk 6s ease-in-out infinite}
+#owl.s-wink .o-eR .o-ov{animation:owwk 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-wink .o-eR .o-sq{animation:owwq 6s ease-in-out infinite}
-#owl.s-wink .o-eL .o-pup{animation:owwp 6s ease-in-out infinite}
-#owl.s-wink .o-face{animation:owwf 6s ease-in-out infinite}
-@keyframes owwk{0%,26%,58%,100%{opacity:1}30%,54%{opacity:0}}
-@keyframes owwq{0%,26%,58%,100%{opacity:0}30%,54%{opacity:1}}
-@keyframes owwp{0%,20%,62%,100%{transform:translate(0,0)}28%,54%{transform:translate(6px,0)}}
-@keyframes owwf{0%,24%,60%,100%{transform:rotate(0)}32%,52%{transform:rotate(5deg)}}
-#owl.s-roll .o-pup{animation:owroll 3s linear infinite}
-@keyframes owroll{0%,100%{transform:translate(0,-9px)}25%{transform:translate(9px,0)}50%{transform:translate(0,9px)}75%{transform:translate(-9px,0)}}
-#owl.s-happy .o-ov{opacity:0}
-#owl.s-happy .o-sq{opacity:1}
-#owl.s-happy .o-face{animation:owhop .75s ease-in-out infinite}
-@keyframes owhop{0%,100%{transform:translateY(4px)}50%{transform:translateY(-7px)}}
-#owl.s-wow .o-ov{animation:owwow 6s cubic-bezier(.3,1.5,.5,1) infinite}
-#owl.s-wow .o-pup{animation:owwowp 6s ease-in-out infinite}
+#owl.s-wink .o-eL .o-pup{animation:owwp 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-wink .o-face{animation:owwf 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owwk{0%,24%,64%,100%{transform:scaleY(1);opacity:1}32%,55%{transform:scaleY(.15);opacity:0}}
+@keyframes owwq{0%,26%,62%,100%{opacity:0}33%,54%{opacity:1}}
+@keyframes owwp{0%,16%,72%,100%{transform:translate(0,0)}29%,56%{transform:translate(6px,0)}}
+@keyframes owwf{0%,18%,72%,100%{transform:rotate(0)}32%,54%{transform:rotate(5deg)}}
+#owl.s-roll .o-pup{animation:owroll 6s linear infinite}
+@keyframes owroll{0%,12%{transform:translate(0,0)}20.0%{transform:translate(0.0px,-9.0px)}23.6%{transform:translate(6.4px,-6.4px)}27.2%{transform:translate(9.0px,0.0px)}30.9%{transform:translate(6.4px,6.4px)}34.5%{transform:translate(0.0px,9.0px)}38.1%{transform:translate(-6.4px,6.4px)}41.8%{transform:translate(-9.0px,0.0px)}45.4%{transform:translate(-6.4px,-6.4px)}49.0%{transform:translate(-0.0px,-9.0px)}52.6%{transform:translate(6.4px,-6.4px)}56.2%{transform:translate(9.0px,-0.0px)}59.9%{transform:translate(6.4px,6.4px)}63.5%{transform:translate(0.0px,9.0px)}67.1%{transform:translate(-6.4px,6.4px)}70.8%{transform:translate(-9.0px,0.0px)}74.4%{transform:translate(-6.4px,-6.4px)}78.0%{transform:translate(-0.0px,-9.0px)}88%,100%{transform:translate(0,0)}}
+#owl.s-happy .o-ov{animation:owhov 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-happy .o-sq{animation:owhsq 6s ease-in-out infinite}
+#owl.s-happy .o-face{animation:owhop 6s ease-in-out infinite}
+@keyframes owhov{0%,12%,88%,100%{transform:scaleY(1);opacity:1}20%,80%{transform:scaleY(.2);opacity:0}}
+@keyframes owhsq{0%,14%,86%,100%{opacity:0}21%,79%{opacity:1}}
+@keyframes owhop{0%,18%,86%,100%{transform:translateY(0)}26%,42%,58%{transform:translateY(-8px)}34%,50%,66%{transform:translateY(2px)}74%{transform:translateY(-5px)}}
+#owl.s-wow .o-ov{animation:owwow 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-wow .o-pup{animation:owwowp 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-wow .o-lid{opacity:0}
-#owl.s-wow .o-face{animation:owwowf 6s cubic-bezier(.3,1.5,.5,1) infinite}
-@keyframes owwow{0%,18%,74%,100%{transform:scale(1)}24%,66%{transform:scale(1.14)}}
-@keyframes owwowp{0%,18%,74%,100%{transform:scale(1)}24%,66%{transform:scale(.55)}}
-@keyframes owwowf{0%,18%,74%,100%{transform:translateY(0)}24%,66%{transform:translateY(-6px)}}
-#owl.s-tilt .o-face{animation:owtilt 6s ease-in-out infinite}
-#owl.s-tilt .o-pup{animation:owtiltp 6s ease-in-out infinite}
-@keyframes owtilt{0%,100%{transform:rotate(0)}22%,40%{transform:rotate(-9deg)}62%,80%{transform:rotate(9deg)}}
-@keyframes owtiltp{0%,100%{transform:translate(0,0)}22%,40%{transform:translate(-6px,-2px)}62%,80%{transform:translate(6px,-2px)}}
-#owl.s-cross .o-eL .o-pup{animation:owcrl 6s ease-in-out infinite}
-#owl.s-cross .o-eR .o-pup{animation:owcrr 6s ease-in-out infinite}
-@keyframes owcrl{0%,16%,80%,100%{transform:translate(0,0)}28%,48%{transform:translate(10px,6px)}54%{transform:translate(8px,6px)}60%{transform:translate(11px,6px)}66%,70%{transform:translate(10px,6px)}}
-@keyframes owcrr{0%,16%,80%,100%{transform:translate(0,0)}28%,48%{transform:translate(-10px,6px)}54%{transform:translate(-8px,6px)}60%{transform:translate(-11px,6px)}66%,70%{transform:translate(-10px,6px)}}
-@keyframes owblink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.12)}}
-@keyframes owlook{0%,20%,100%{transform:translate(0,0)}26%,42%{transform:translate(-6px,1px)}50%,66%{transform:translate(5px,0)}}
-/* pescando de sono: as pálpebras descem, a cabeça cai e ela se assusta */
-#owl.s-nod .o-face{animation:ownod 4.6s ease-in infinite}
-#owl.s-nod .o-lid{animation:ownodlid 4.6s ease-in infinite}
+#owl.s-wow .o-face{animation:owwowf 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owwow{0%,16%,80%,100%{transform:scale(1)}25%{transform:scale(1.17)}31%,64%{transform:scale(1.13)}}
+@keyframes owwowp{0%,16%,80%,100%{transform:scale(1)}27%,64%{transform:scale(.55)}}
+@keyframes owwowf{0%,16%,80%,100%{transform:translateY(0)}26%,64%{transform:translateY(-6px)}}
+#owl.s-tilt .o-face{animation:owtilt 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-tilt .o-pup{animation:owtiltp 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owtilt{0%,10%,90%,100%{transform:rotate(0)}26%,40%{transform:rotate(-9deg)}60%,74%{transform:rotate(9deg)}}
+@keyframes owtiltp{0%,10%,90%,100%{transform:translate(0,0)}26%,40%{transform:translate(-6px,-2px)}60%,74%{transform:translate(6px,-2px)}}
+#owl.s-cross .o-eL .o-pup{animation:owcrl 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-cross .o-eR .o-pup{animation:owcrr 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owcrl{0%,14%,86%,100%{transform:translate(0,0)}29%,46%{transform:translate(10px,6px)}52%{transform:translate(8px,6px)}58%{transform:translate(11px,6px)}64%,70%{transform:translate(10px,6px)}}
+@keyframes owcrr{0%,14%,86%,100%{transform:translate(0,0)}29%,46%{transform:translate(-10px,6px)}52%{transform:translate(-8px,6px)}58%{transform:translate(-11px,6px)}64%,70%{transform:translate(-10px,6px)}}
+/* pescando de sono: as pálpebras descem devagar, a cabeça cai, ela se assusta e se recompõe */
+#owl.s-nod .o-face{animation:ownod 6s infinite}
+#owl.s-nod .o-lid{animation:ownodlid 6s infinite}
 #owl.s-nod .o-pup{transform:translateY(5px)}
-@keyframes ownod{0%,8%{transform:translateY(0) rotate(0)}68%{transform:translateY(9px) rotate(7deg)}74%,100%{transform:translateY(0) rotate(0)}}
-@keyframes ownodlid{0%,8%{transform:translateY(34px)}68%{transform:translateY(60px)}74%{transform:translateY(8px)}84%,100%{transform:translateY(34px)}}
+@keyframes ownod{0%,6%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.5,0,.85,.6)}62%{transform:translateY(9px) rotate(7deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}70%{transform:translateY(-3px) rotate(-1deg);animation-timing-function:ease-in-out}82%,100%{transform:translateY(0) rotate(0)}}
+@keyframes ownodlid{0%,6%{transform:translateY(34px);animation-timing-function:cubic-bezier(.5,0,.85,.6)}62%{transform:translateY(60px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}70%,80%{transform:translateY(6px);animation-timing-function:ease-in-out}100%{transform:translateY(34px)}}
 /* dormindo: olhos fechados, respira, zzz */
 #owl.s-sleep .o-ov,#owl.s-sleep .o-lid{opacity:0}
 #owl.s-sleep .o-sl{opacity:.8}
-#owl.s-sleep .o-face{animation:owbreathe 4.8s ease-in-out infinite}
-#owl.s-sleep .o-zz{animation:owz 4.8s ease-out infinite}
-#owl.s-sleep .o-zz.z2{animation-delay:1.6s}
-#owl.s-sleep .o-zz.z3{animation-delay:3.2s}
+#owl.s-sleep .o-face{animation:owbreathe 5s ease-in-out infinite}
+#owl.s-sleep .o-zz{animation:owz 5s ease-out infinite}
+#owl.s-sleep .o-zz.z2{animation-delay:1.65s}
+#owl.s-sleep .o-zz.z3{animation-delay:3.3s}
 @keyframes owbreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @keyframes owz{0%{opacity:0;transform:translate(0,12px)}25%{opacity:.8}100%{opacity:0;transform:translate(14px,-22px)}}
-/* bocejo: olhos pesados, aperta os olhos e abre o bico, depois abre um olho de cada vez */
-#owl.s-yawn .o-lid{animation:owyl 5.5s ease-in-out infinite}
+/* sonolenta (6h–7h): olhos pesados e um bocejo de vez em quando, em laço */
+#owl.s-drowsy .o-lid{animation:owdl 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-ov{animation:owdo 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-sq{animation:owdq 9s ease-in-out infinite}
+#owl.s-drowsy .o-mouth{animation:owdm 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-beakg{animation:owdb 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-face{animation:owdf 9s ease-in-out infinite}
+#owl.s-drowsy .o-pup{transform:translateY(4px)}
+@keyframes owdl{0%,100%{transform:translateY(36px)}22%{transform:translateY(30px)}34%,60%{transform:translateY(46px)}76%{transform:translateY(28px)}}
+@keyframes owdo{0%,34%,64%,100%{transform:scaleY(1);opacity:1}40%,57%{transform:scaleY(.25);opacity:0}}
+@keyframes owdq{0%,36%,62%,100%{opacity:0}41%,56%{opacity:1}}
+@keyframes owdm{0%,36%,64%,100%{transform:scaleY(0)}44%,56%{transform:scaleY(1)}}
+@keyframes owdb{0%,36%,64%,100%{transform:translateY(0)}44%,56%{transform:translateY(-4px)}}
+@keyframes owdf{0%,100%{transform:translateY(0)}25%{transform:translateY(3px)}46%,54%{transform:translateY(-5px)}78%{transform:translateY(3px)}}
+/* acordando (toca uma vez): os olhos surgem fechados, entreabrem, um bocejo comprido, e abrem um de cada vez */
+#owl.s-yawn .o-sl{animation:owyf 6s ease-in-out 1 both}
+#owl.s-yawn .o-ov{animation:owyo 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-yawn .o-lid{animation:owyl 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-yawn .o-eR .o-lid{animation-name:owylr}
-#owl.s-yawn .o-ov{animation:owyo 5.5s ease-in-out infinite}
-#owl.s-yawn .o-sq{animation:owyq 5.5s ease-in-out infinite}
-#owl.s-yawn .o-mouth{animation:owym 5.5s ease-in-out infinite}
-#owl.s-yawn .o-beakg{animation:owyb 5.5s ease-in-out infinite}
-#owl.s-yawn .o-face{animation:owys 5.5s ease-in-out infinite}
-@keyframes owyl{0%,8%{transform:translateY(56px)}24%,32%{transform:translateY(40px)}62%{transform:translateY(44px)}76%,100%{transform:translateY(8px)}}
-@keyframes owylr{0%,8%{transform:translateY(56px)}24%,32%{transform:translateY(40px)}62%,74%{transform:translateY(44px)}88%,100%{transform:translateY(8px)}}
-@keyframes owyo{0%,33%,62%,100%{opacity:1}37%,58%{opacity:0}}
-@keyframes owyq{0%,33%,62%,100%{opacity:0}37%,58%{opacity:1}}
-@keyframes owym{0%,34%,64%,100%{transform:scaleY(0)}42%,56%{transform:scaleY(1)}}
-@keyframes owyb{0%,34%,64%,100%{transform:translateY(0)}42%,56%{transform:translateY(-4px)}}
-@keyframes owys{0%,34%,66%,100%{transform:translateY(0)}44%,56%{transform:translateY(-5px)}}
+#owl.s-yawn .o-sq{animation:owyq 6s ease-in-out 1 both}
+#owl.s-yawn .o-mouth{animation:owym 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-yawn .o-beakg{animation:owyb 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-yawn .o-face{animation:owys 6s ease-in-out 1 both}
+@keyframes owyf{0%{opacity:.8}10%,100%{opacity:0}}
+@keyframes owyo{0%{transform:scaleY(1);opacity:0}10%,34%{transform:scaleY(1);opacity:1}41%,57%{transform:scaleY(.25);opacity:0}66%,100%{transform:scaleY(1);opacity:1}}
+@keyframes owyl{0%,10%{transform:translateY(60px)}26%,34%{transform:translateY(42px)}64%{transform:translateY(46px)}80%,100%{transform:translateY(0)}}
+@keyframes owylr{0%,10%{transform:translateY(60px)}26%,34%{transform:translateY(42px)}64%,76%{transform:translateY(46px)}92%,100%{transform:translateY(0)}}
+@keyframes owyq{0%,36%,63%,100%{opacity:0}42%,57%{opacity:1}}
+@keyframes owym{0%,36%,66%,100%{transform:scaleY(0)}45%,56%{transform:scaleY(1)}}
+@keyframes owyb{0%,36%,66%,100%{transform:translateY(0)}45%,56%{transform:translateY(-4px)}}
+@keyframes owys{0%,34%,68%,100%{transform:translateY(0)}46%,56%{transform:translateY(-5px)}}
 /* café (animação do Sam, 6 s) */
-#owl.s-coffee .o-ov{animation:owcov 6s ease-in-out infinite}
-#owl.s-coffee .o-pup{animation:owclook 6s ease-in-out infinite}
-#owl.s-coffee .o-sq{animation:owcsq 6s ease-in-out infinite}
-#owl.s-coffee .o-mug{animation:owsip 6s cubic-bezier(.45,0,.25,1) infinite;transform-origin:150px 108px}
-#owl.s-coffee .o-beakg{animation:owdip 6s ease-in-out infinite;transform-origin:120px 100px}
+#owl.s-coffee .o-ov{animation:owcov 6s ease-in-out 1 both}
+#owl.s-coffee .o-pup{animation:owclook 6s ease-in-out 1 both}
+#owl.s-coffee .o-sq{animation:owcsq 6s ease-in-out 1 both}
+#owl.s-coffee .o-mug{animation:owsip 6s cubic-bezier(.45,0,.25,1) 1 both;transform-origin:150px 108px}
+#owl.s-coffee .o-beakg{animation:owdip 6s ease-in-out 1 both;transform-origin:120px 100px}
 #owl.s-coffee .o-stm{animation:owsteam 2.2s ease-in-out infinite}
 @keyframes owclook{0%,6%{transform:translate(0,0)}10%,16%{transform:translate(-6px,1px)}22%,28%{transform:translate(4px,0)}30%,70%{transform:translate(0,0)}74%,80%{transform:translate(5px,-1px)}86%,100%{transform:translate(0,0)}}
 @keyframes owcov{0%,14%,18%,32%,56%,75%,79%,100%{transform:scaleY(1);opacity:1}16%{transform:scaleY(.12)}35%,50%{transform:scaleY(.25);opacity:0}54%{transform:scaleY(1);opacity:1}77%{transform:scaleY(.12)}}
@@ -2709,17 +2731,17 @@ function owlTick(d) {
   if (!OW.on) {
     if (!night) { OW.idle = 60000; return; }
     if (Date.now() - SS_ACT < OW.idle || $('#modal').classList.contains('on') || (typeof TM !== 'undefined' && TM.run)) return;
-    owlEl(); OW.on = true; OW.auto = false; OW.force = 0; owlSet(h === 23 ? 'nod' : h >= 6 ? 'yawn' : 'sleep');
+    owlEl(); OW.on = true; OW.auto = false; OW.force = 0; owlSet(h === 23 ? 'nod' : h >= 6 ? 'drowsy' : 'sleep');
   } else {
     const t = Date.now() - OW.t0;
-    if (OW.wake) { if (OW.st === 'yawn' && t > 5300) owlSet('coffee'); else if (OW.st === 'coffee' && t > 5800) owlSet('sum'); else if (OW.st === 'sum' && t > (OW.auto ? 600000 : 12000)) { OW.wake = false; owlClose(); return; } }
-    else if (night) { OW.force = 0; const st = h === 23 ? 'nod' : h >= 6 ? 'yawn' : 'sleep'; if (st !== OW.st) owlSet(st); }
+    if (OW.wake) { if (OW.st === 'yawn' && t > 5900) owlSet('coffee'); else if (OW.st === 'coffee' && t > 5900) owlSet('sum'); else if (OW.st === 'sum' && t > (OW.auto ? 600000 : 12000)) { OW.wake = false; owlClose(); return; } }
+    else if (night) { OW.force = 0; const st = h === 23 ? 'nod' : h >= 6 ? 'drowsy' : 'sleep'; if (st !== OW.st) owlSet(st); }
     else if (OW.force) {
       /* de dia: brinca acordada; só depois de 15 min parada começa a pescar e dorme */
       const e = Date.now() - OW.force;
       if (e > OW_REST + 60000) { if (OW.st !== 'sleep') owlSet('sleep'); }
       else if (e > OW_REST) { if (OW.st !== 'nod') owlSet('nod'); }
-      else if (t > 5800) { const o = OW_FUN.filter(x => x !== OW.st && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
+      else if (t > 5900) { const o = OW_FUN.filter(x => x !== OW.st && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
     }
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }

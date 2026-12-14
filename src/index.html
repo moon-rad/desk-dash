@@ -113,10 +113,11 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes fade{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:none}}
 #nav{transition:opacity .6s ease}
 /* tela Música: capa grande, faixa, progresso e controles */
-.mus{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2.2rem;padding:.2rem .4rem 1rem}
-.mus .art{width:min(11.5rem,52vh);height:min(11.5rem,52vh);border-radius:1.6rem;flex:none}
+.mus{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:.1rem 0 .3rem}
+.mus-c{display:flex;flex-direction:row;align-items:center;gap:2rem;margin:0;width:min(100%,38rem);max-height:100%;padding:1.5rem 1.8rem;box-sizing:border-box}
+.mus .art{width:min(11rem,46vh);height:min(11rem,46vh);border-radius:1.4rem;flex:none}
 .mus .art .ic{width:3.2rem;height:3.2rem}
-.mus-r{flex:0 1 19rem;min-width:0;display:flex;flex-direction:column}
+.mus-r{flex:1;min-width:0;display:flex;flex-direction:column}
 .mus-r .eyebrow{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
 .mus-r>b{font-weight:400;font-size:1.5rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mus-a{color:var(--ink3);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;margin-top:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -125,7 +126,7 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 .mus .ctrl{margin-top:.7rem;gap:2.2rem;transition:opacity .3s ease}
 .mus .ctrl .play{width:3.6rem;height:3.6rem}
 #mu-msg:empty{display:none}
-@media (orientation:portrait){.mus{flex-direction:column;gap:1.6rem;justify-content:center}.mus .art{width:min(15rem,62vw);height:min(15rem,62vw)}.mus-r{flex:none;width:100%;text-align:center;align-items:stretch}.mus-r .eyebrow{justify-content:center}}
+@media (orientation:portrait){.mus-c{flex-direction:column;gap:1.5rem;padding:1.6rem 1.3rem 1.5rem;width:100%}.mus .art{width:min(14rem,58vw);height:min(14rem,58vw)}.mus-r{flex:none;width:100%;text-align:center;align-items:stretch}.mus-r .eyebrow{justify-content:center}}
 body.navidle #nav{opacity:0!important;pointer-events:none}
 /* neumorfismo: tela de descanso (só relógio e clima) depois de 5 min parado; some com um toque ou clique */
 #neuss{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .7s ease;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -2138,11 +2139,11 @@ async function spCmd(c) {
 }
 /* ---------- música: lê o que está tocando (APK), Spotify (web) ou mostra exemplo ---------- */
 function renderMusica() {
-  return head('Música') + `<div class="mus"><div class="art" id="mu-art">${ic('note')}</div><div class="mus-r"><span class="eyebrow">Tocando agora<span id="mu-src">${native() ? '' : spConn() ? '<span class="tag">Spotify</span>' : demoTag()}</span></span>
+  return head('Música') + `<div class="mus"><div class="card mus-c"><div class="art" id="mu-art">${ic('note')}</div><div class="mus-r"><span class="eyebrow">Tocando agora<span id="mu-src">${native() ? '' : spConn() ? '<span class="tag">Spotify</span>' : demoTag()}</span></span>
     <b id="mu-title">—</b><span class="mus-a" id="mu-artist"></span>
     <div class="bar"><i id="mu-bar"></i></div><div class="mus-t"><span id="mu-pos"></span><span id="mu-dur"></span></div>
     <div class="ctrl" id="mu-ctrl"><button data-act="media:prev" aria-label="Anterior">${ic('prev')}</button><button class="play" data-act="media:toggle" id="mu-play" aria-label="Tocar ou pausar">${ic('pause')}</button><button data-act="media:next" aria-label="Próxima">${ic('next')}</button></div>
-    <div id="mu-msg"></div></div></div>`;
+    <div id="mu-msg"></div></div></div></div>`;
 }
 const muT = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + pad(t % 60); };
 function updateMusic() {

@@ -113,6 +113,18 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes fade{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:none}}
 #nav{transition:opacity .6s ease}
 body.navidle #nav{opacity:0!important;pointer-events:none}
+/* neumorfismo: tela de descanso (só relógio e clima) depois de 5 min parado; some com um toque ou clique */
+#neuss{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .7s ease;cursor:pointer;-webkit-user-select:none;user-select:none}
+#neuss.on{opacity:1;pointer-events:auto}
+#neuss .plate{margin:0;width:min(78vw,25rem);box-sizing:border-box;padding:2rem 1.2rem 1.7rem;transform:scale(.96);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#neuss .clock{font-size:6.6rem}
+#neuss .date{font-size:.7rem}
+#neuss .sswx{display:flex;align-items:center;gap:.7rem;padding:.6rem 1.2rem .6rem .7rem;border-radius:99px;background:var(--solid);box-shadow:var(--raise);color:var(--ink);transform:translateY(.6rem);transition:transform .9s cubic-bezier(.2,.8,.2,1) .08s}
+#neuss.on .plate,#neuss.on .sswx{transform:none}
+#neuss .sswx .ic{width:2.1rem;height:2.1rem;padding:.5rem;box-sizing:border-box;border-radius:50%;box-shadow:var(--inset);color:var(--warm,var(--accent));stroke-width:1.5}
+#neuss .sswx b{font-size:1.25rem;font-weight:300;letter-spacing:-.02em}
+#neuss .sswx span{font-size:.62rem;color:var(--ink2);letter-spacing:.04em}
+@media (orientation:portrait){#neuss .clock{font-size:4.9rem}}
 @keyframes swu{from{opacity:0;transform:translateY(2.4rem)}to{opacity:1;transform:none}}
 @keyframes swd{from{opacity:0;transform:translateY(-2.4rem)}to{opacity:1;transform:none}}
 .screen.on.swu{animation:swu .36s cubic-bezier(.2,.8,.2,1)}
@@ -2527,6 +2539,21 @@ let NAV_ACT = Date.now();
 const navWake = () => { NAV_ACT = Date.now(); if (document.body.classList.contains('navidle')) document.body.classList.remove('navidle'); };
 ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, navWake, { passive: true, capture: true }));
 setInterval(() => { if (Date.now() - NAV_ACT > 120000) document.body.classList.add('navidle'); }, 5000);
+let SS_ACT = Date.now(), SS_WX = '';
+function neuSS(d) {
+  let el = $('#neuss'); const on = el && el.classList.contains('on');
+  if (!on) {
+    if (S.style !== 'neu' || Date.now() - SS_ACT < 5 * 60000 || $('#modal').classList.contains('on') || (typeof TM !== 'undefined' && TM.run)) return;
+    if (!el) { el = document.createElement('div'); el.id = 'neuss'; el.innerHTML = '<div class="plate"><div class="clock" id="ss-clk"></div><div class="date" id="ss-dt"></div></div><div class="sswx" id="ss-wx"></div>'; document.body.appendChild(el); el.offsetWidth; }
+    SS_WX = ''; el.classList.add('on');
+  } else if (S.style !== 'neu') { el.classList.remove('on'); return; }
+  $('#ss-clk').innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
+  $('#ss-dt').textContent = dateLine(d);
+  const has = W && W.cur, w = has ? WMO(W.cur.code) : ['Sem dados', '', 'cloud'], icn = has && W.cur.code === 0 && !W.cur.day ? 'moon' : w[2];
+  const h = `${ic(icn)}<b>${has ? W.cur.t : '—'}°</b><span>${esc(tr(w[0]))}</span>`; if (h !== SS_WX) { SS_WX = h; $('#ss-wx').innerHTML = h; }
+}
+['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, e => { SS_ACT = Date.now(); const el = $('#neuss'); if (el && el.classList.contains('on')) { el.classList.remove('on'); e.stopPropagation(); if (e.cancelable && ev !== 'touchstart' && ev !== 'wheel') e.preventDefault(); SS_EAT = Date.now(); } }, { capture: true, passive: false }));
+let SS_EAT = 0; addEventListener('click', e => { if (Date.now() - SS_EAT < 500) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- trocar de tela arrastando (dedo, mouse ou rodinha) ---------- */
 /* de baixo para cima = próxima tela do menu; de cima para baixo = anterior */
@@ -2719,7 +2746,7 @@ function tick() {
   if (c) c.innerHTML = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${d.getHours() < 12 ? 'AM' : 'PM'}</small>` : '');
   const dt = $('#dt'); if (dt) dt.textContent = dateLine(d);
   rrPaint(d);
-  mnNp(); osTick(d); mnAuto();
+  mnNp(); osTick(d); mnAuto(); neuSS(d);
   const mt = $('#mn-t'); if (mt) mt.textContent = (S.hfmt === '12' ? String(d.getHours() % 12 || 12) : pad(d.getHours())) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? (d.getHours() < 12 ? ' AM' : ' PM') : '');
   if (MUSIC_OPEN && !MO_ANIMS.length) moVars();
 }

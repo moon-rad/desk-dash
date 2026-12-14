@@ -1509,7 +1509,7 @@ function isNightNow() {
 function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
-  el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style;
+  el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style; el.dataset.osd = night ? 'night' : 'day';
   el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
   const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: '#2b1407' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
@@ -2903,7 +2903,9 @@ const REMOTE = 'https://moon-rad.github.io/desk-dash/';
 const MN_IMG = (m, o) => (window.Capacitor ? REMOTE : '') + 'img/mn-' + m + '-' + o + '.webp';
 (() => { const st = document.createElement('style'), r = (m, o) => `:root[data-style="mn"][data-mode="${m}"] body::before{background-image:url(${MN_IMG(m, o)})}`;
   const o = v => `:root[data-style="os"][data-osv="${v}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-' + v + '.webp'})}`;
-  st.textContent = o('floresta') + o('inverno') + o('deserto') + o('campo') + r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
+  /* deserto tem uma foto para o dia e outra para a noite (segue o Modo); se o arquivo novo faltar, fica a foto antiga */
+  const od = m => `:root[data-style="os"][data-osv="deserto"][data-osd="${m}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-deserto-' + m + '.webp'}),url(${(window.Capacitor ? REMOTE : '') + 'img/os-deserto.webp'})}`;
+  st.textContent = o('floresta') + o('inverno') + o('deserto') + o('campo') + od('day') + od('night') + r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { LAST_TOUCH = Date.now(); }, true));
 /* atualização automática só entra com o app parado na tela inicial (nunca no meio do uso) */

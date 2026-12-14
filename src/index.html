@@ -219,12 +219,18 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owcrr{0%,14%,86%,100%{transform:translate(0,0)}29%,46%{transform:translate(-10px,6px)}52%{transform:translate(-8px,6px)}58%{transform:translate(-11px,6px)}64%,70%{transform:translate(-10px,6px)}}
 /* música tocando, duas cenas que se alternam: cabeça de um lado para o outro com olhinhos felizes; e um aceno leve de cima para baixo, olhos relaxados. Notas sobem nas duas */
 #owl .o-nt{fill:var(--owc);opacity:0;transform-box:fill-box}
+/* fone: arco escuro com um filete claro e conchas arredondadas com almofada */
+#owl .o-hp{opacity:0;transition:opacity .6s ease}
+#owl .o-hb{fill:none;stroke:#3d4d6b;stroke-width:8;stroke-linecap:round}
+#owl .o-hh{fill:none;stroke:#8fb4e0;stroke-width:2;stroke-linecap:round;opacity:.8}
+#owl .o-hc{fill:#3d4d6b}
+#owl .o-hi{fill:#8fb4e0}
+#owl.s-music .o-hp,#owl.s-groove .o-hp{opacity:1}
 #owl.s-groove .o-face{animation:owgb 6s ease-in-out infinite}
-#owl.s-groove .o-lid{animation:owgl 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-groove .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-groove .o-pup{animation:owgp 6s ease-in-out infinite}
 @keyframes owgb{0%,6%,94%,100%{transform:translateY(0)}14%,30%,46%,62%,78%{transform:translateY(4px)}22%,38%,54%,70%,86%{transform:translateY(-1px)}}
-@keyframes owgl{0%,6%,94%,100%{transform:translateY(0)}16%,84%{transform:translateY(17px)}}
-@keyframes owgp{0%,6%,94%,100%{transform:translate(0,0)}14%,30%,46%,62%,78%{transform:translate(0,4px)}22%,38%,54%,70%,86%{transform:translate(0,2px)}}
+@keyframes owgp{0%,6%,94%,100%{transform:translate(0,0)}14%,30%,46%,62%,78%{transform:translate(0,3px)}22%,38%,54%,70%,86%{transform:translate(0,1px)}}
 #owl.s-music .o-face{animation:owmb 6s ease-in-out infinite}
 #owl.s-music .o-pup{animation:owmp 6s ease-in-out infinite}
 #owl.s-music .o-ov{animation:owmo 6s cubic-bezier(.45,.05,.3,1) infinite}
@@ -2767,7 +2773,7 @@ let SS_ACT = Date.now(), SS_WX = '';
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
   const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 0 210 0 210 70"/><path class="o-hh" d="M52 34C84 10 156 10 188 34"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
 function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st; if (st === 'sum') owlSum(); }

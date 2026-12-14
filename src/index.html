@@ -217,19 +217,21 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-cross .o-eR .o-pup{animation:owcrr 6s cubic-bezier(.45,.05,.3,1) infinite}
 @keyframes owcrl{0%,14%,86%,100%{transform:translate(0,0)}29%,46%{transform:translate(10px,6px)}52%{transform:translate(8px,6px)}58%{transform:translate(11px,6px)}64%,70%{transform:translate(10px,6px)}}
 @keyframes owcrr{0%,14%,86%,100%{transform:translate(0,0)}29%,46%{transform:translate(-10px,6px)}52%{transform:translate(-8px,6px)}58%{transform:translate(-11px,6px)}64%,70%{transform:translate(-10px,6px)}}
-/* música tocando: fone de ouvido, cabeça no ritmo, olhinhos felizes e notas subindo */
-#owl .o-hp{opacity:0;transition:opacity .6s ease}
-#owl .o-hp path{fill:none;stroke:var(--owc);stroke-width:6;stroke-linecap:round}
-#owl .o-hp rect{fill:var(--owc)}
+/* música tocando, duas cenas que se alternam: cabeça de um lado para o outro com olhinhos felizes; e um aceno leve de cima para baixo, olhos relaxados. Notas sobem nas duas */
 #owl .o-nt{fill:var(--owc);opacity:0;transform-box:fill-box}
-#owl.s-music .o-hp{opacity:1}
+#owl.s-groove .o-face{animation:owgb 6s ease-in-out infinite}
+#owl.s-groove .o-lid{animation:owgl 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-groove .o-pup{animation:owgp 6s ease-in-out infinite}
+@keyframes owgb{0%,6%,94%,100%{transform:translateY(0)}14%,30%,46%,62%,78%{transform:translateY(4px)}22%,38%,54%,70%,86%{transform:translateY(-1px)}}
+@keyframes owgl{0%,6%,94%,100%{transform:translateY(0)}16%,84%{transform:translateY(17px)}}
+@keyframes owgp{0%,6%,94%,100%{transform:translate(0,0)}14%,30%,46%,62%,78%{transform:translate(0,4px)}22%,38%,54%,70%,86%{transform:translate(0,2px)}}
 #owl.s-music .o-face{animation:owmb 6s ease-in-out infinite}
 #owl.s-music .o-pup{animation:owmp 6s ease-in-out infinite}
 #owl.s-music .o-ov{animation:owmo 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-music .o-sq{animation:owmq 6s ease-in-out infinite}
-#owl.s-music .o-nt{animation:ownt 3s ease-out infinite}
-#owl.s-music .o-nt.n2{animation-delay:1s}
-#owl.s-music .o-nt.n3{animation-delay:2s}
+#owl.s-music .o-nt,#owl.s-groove .o-nt{animation:ownt 3s ease-out infinite}
+#owl.s-music .o-nt.n2,#owl.s-groove .o-nt.n2{animation-delay:1s}
+#owl.s-music .o-nt.n3,#owl.s-groove .o-nt.n3{animation-delay:2s}
 @keyframes owmb{0%,6%,94%,100%{transform:translateY(0) rotate(0)}14%,30%,46%,62%,78%{transform:translateY(3px) rotate(-5deg)}22%,38%,54%,70%,86%{transform:translateY(3px) rotate(5deg)}18%,26%,34%,42%,50%,58%,66%,74%,82%{transform:translateY(-2px) rotate(0)}}
 @keyframes owmp{0%,6%,48%,100%{transform:translate(0,0)}14%,30%{transform:translate(-5px,1px)}22%,38%{transform:translate(5px,1px)}}
 @keyframes owmo{0%,46%,90%,100%{transform:scaleY(1);opacity:1}53%,82%{transform:scaleY(.2);opacity:0}}
@@ -2765,7 +2767,7 @@ let SS_ACT = Date.now(), SS_WX = '';
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
   const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path d="M36 72C36 4 204 4 204 72"/><rect x="24" y="56" width="18" height="38" rx="8"/><rect x="198" y="56" width="18" height="38" rx="8"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
 function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st; if (st === 'sum') owlSum(); }
@@ -2777,7 +2779,7 @@ function owlSum() {
 function owlClose() { const el = $('#owl'); if (el) el.className = ''; OW.on = false; OW.st = ''; OW.force = 0; SS_ACT = Date.now(); OW.idle = 180000; }
 function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div></div>`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
 /* "Dormir agora" (Config): chama a coruja fora do horário; um toque acorda como à noite */
-const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music'], OW_REST = 15 * 60000;
+const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove'], OW_REST = 15 * 60000;
 /* tem música tocando de verdade? (APK ou Spotify; o exemplo não conta) */
 function owlMusic() { const nat = native(); if (nat) { try { const m = JSON.parse(nat.getMedia()); return !!(m.access && m.active && m.playing !== false && m.title); } catch (e) { return false; } } return !!(spConn() && SP.now && SP.now.playing); }
 function owlNow() { owlEl(); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); owlSet(owlNight(new Date().getHours()) ? 'nod' : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
@@ -2796,8 +2798,8 @@ function owlTick(d) {
       const e = Date.now() - OW.force;
       if (e > OW_REST + 60000) { if (OW.st !== 'sleep') owlSet('sleep'); }
       else if (e > OW_REST) { if (OW.st !== 'nod') owlSet('nod'); }
-      else if (t > 5900 && owlMusic() && Math.random() < .75) owlSet('music');
-      else if (t > 5900) { const o = OW_FUN.filter(x => x !== OW.st && x !== 'music' && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
+      else if (t > 5900 && owlMusic() && Math.random() < .75) owlSet(OW.st === 'music' ? 'groove' : 'music');
+      else if (t > 5900) { const o = OW_FUN.filter(x => x !== OW.st && x !== 'music' && x !== 'groove' && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
     }
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }
@@ -3025,8 +3027,9 @@ const MN_IMG = (m, o) => (window.Capacitor ? REMOTE : '') + 'img/mn-' + m + '-' 
 (() => { const st = document.createElement('style'), r = (m, o) => `:root[data-style="mn"][data-mode="${m}"] body::before{background-image:url(${MN_IMG(m, o)})}`;
   const o = v => `:root[data-style="os"][data-osv="${v}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-' + v + '.webp'})}`;
   /* deserto tem uma foto para o dia e outra para a noite (segue o Modo); se o arquivo novo faltar, fica a foto antiga */
-  const od = m => `:root[data-style="os"][data-osv="deserto"][data-osd="${m}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-deserto-' + m + '.webp'}),url(${(window.Capacitor ? REMOTE : '') + 'img/os-deserto.webp'})}`;
-  st.textContent = o('floresta') + o('inverno') + o('deserto') + o('campo') + od('day') + od('night') + r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
+  const od = (v, m) => `:root[data-style="os"][data-osv="${v}"][data-osd="${m}"] body::before{background-image:url(${(window.Capacitor ? REMOTE : '') + 'img/os-' + v + '-' + m + '.webp'}),url(${(window.Capacitor ? REMOTE : '') + 'img/os-' + v + '.webp'})}`;
+  /* campo: os-campo-day / os-campo-night; inverno: os-inverno (dia) / os-inverno-night */
+  st.textContent = o('floresta') + o('inverno') + o('deserto') + o('campo') + od('deserto', 'day') + od('deserto', 'night') + od('campo', 'day') + od('campo', 'night') + od('inverno', 'night') + r('day', 'v') + r('night', 'v') + `@media (orientation:landscape){${r('day', 'h')}${r('night', 'h')}}`; document.head.appendChild(st); })();
 let PENDING_UPDATE = false, LAST_TOUCH = Date.now();
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { LAST_TOUCH = Date.now(); }, true));
 /* atualização automática só entra com o app parado na tela inicial (nunca no meio do uso) */

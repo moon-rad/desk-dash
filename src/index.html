@@ -80,7 +80,8 @@ html{font-size:min(calc(100vw/24),22px)}
 :root[data-style="os"][data-osv="floresta"]{--bg-solid:#0d1f10;--osc:14,32,17;--osa:#b9f34d;--on-accent:#10220a}
 :root[data-style="os"][data-osv="campo"]{--bg-solid:#12220f;--osc:18,36,16;--osa:#b9f34d;--on-accent:#10220a}
 :root[data-style="os"][data-osv="inverno"]{--bg-solid:#111c29;--osc:20,33,48;--osa:#a8dcf8;--on-accent:#0c1a26}
-:root[data-style="os"][data-osv="deserto"]{--bg-solid:#2b1407;--osc:56,26,10;--osa:#ff7a1c;--on-accent:#200d03}
+:root[data-style="os"][data-osv="deserto"]{--bg-solid:#2a2622;--osc:54,47,40;--osa:#f1c79b;--on-accent:#2a1c0e}
+:root[data-style="os"][data-osv="deserto"][data-osd="night"]{--bg-solid:#1b1a24;--osc:34,32,46;--osa:#dca8b6;--on-accent:#26141b}
 /* estilo: rádio-relógio (preto total, LED vermelho) */
 :root[data-style="rr"]{
   --bg:#000; --bg-solid:#000;
@@ -130,10 +131,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* modo noite (23h–7h, todos os temas): fundo preto, coruja e hora; toque acorda */
 #owl{--owc:#9fdcff;position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease;cursor:pointer;-webkit-user-select:none;user-select:none;font-family:Montserrat,system-ui,sans-serif;color:var(--owc)}
 #owl.on{opacity:1;pointer-events:auto}
-#owl .ow-in{display:flex;align-items:center;justify-content:center;gap:2rem;animation:owdrift 420s ease-in-out infinite alternate}
+#owl .ow-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2rem;animation:owdrift 420s ease-in-out infinite alternate}
 @keyframes owdrift{from{transform:translate(-1.1rem,-.5rem)}to{transform:translate(1.1rem,.5rem)}}
 #owl svg{height:min(18rem,76vh);width:auto;flex:none;overflow:visible}
-#owl .ow-t{color:#ff3b2a;font-size:5.2rem;font-weight:300;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.6}
+#owl .ow-t{position:absolute;right:calc(2rem + env(safe-area-inset-right));bottom:calc(1.5rem + env(safe-area-inset-bottom));color:#ff3b2a;font-size:3.6rem;font-weight:300;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.6}
 #owl .ow-t small{font-size:.3em;margin-left:.3em;font-weight:400}
 #owl .ow-sum{display:none;flex-direction:column;gap:.5rem;font-size:.9rem;max-width:19rem}
 #owl .ow-sum .t{color:#ff3b2a;font-size:3.6rem;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
@@ -163,8 +164,39 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .o-ov,#owl .o-pup{transform-box:fill-box;transform-origin:50% 50%}
 #owl .o-face{transform-origin:120px 150px}
 /* resumo: acordada, pisca e olha em volta */
-#owl.s-sum .o-ov{animation:owblink 5s ease-in-out infinite}
-#owl.s-sum .o-pup{animation:owlook 8s ease-in-out infinite}
+#owl[data-day="1"] .ow-t,#owl[data-day="1"] .ow-sum .t{color:var(--owc)}
+#owl.s-sum .o-ov,#owl.s-idle .o-ov,#owl.s-tilt .o-ov,#owl.s-roll .o-ov{animation:owblink 5s ease-in-out infinite}
+#owl.s-sum .o-pup,#owl.s-idle .o-pup{animation:owlook 8s ease-in-out infinite}
+/* acordada, fora do horário da noite: brincadeiras que se alternam */
+#owl.s-wink .o-eR .o-ov{animation:owwk 6s ease-in-out infinite}
+#owl.s-wink .o-eR .o-sq{animation:owwq 6s ease-in-out infinite}
+#owl.s-wink .o-eL .o-pup{animation:owwp 6s ease-in-out infinite}
+#owl.s-wink .o-face{animation:owwf 6s ease-in-out infinite}
+@keyframes owwk{0%,26%,58%,100%{opacity:1}30%,54%{opacity:0}}
+@keyframes owwq{0%,26%,58%,100%{opacity:0}30%,54%{opacity:1}}
+@keyframes owwp{0%,20%,62%,100%{transform:translate(0,0)}28%,54%{transform:translate(6px,0)}}
+@keyframes owwf{0%,24%,60%,100%{transform:rotate(0)}32%,52%{transform:rotate(5deg)}}
+#owl.s-roll .o-pup{animation:owroll 3s linear infinite}
+@keyframes owroll{0%,100%{transform:translate(0,-9px)}25%{transform:translate(9px,0)}50%{transform:translate(0,9px)}75%{transform:translate(-9px,0)}}
+#owl.s-happy .o-ov{opacity:0}
+#owl.s-happy .o-sq{opacity:1}
+#owl.s-happy .o-face{animation:owhop .75s ease-in-out infinite}
+@keyframes owhop{0%,100%{transform:translateY(4px)}50%{transform:translateY(-7px)}}
+#owl.s-wow .o-ov{animation:owwow 6s cubic-bezier(.3,1.5,.5,1) infinite}
+#owl.s-wow .o-pup{animation:owwowp 6s ease-in-out infinite}
+#owl.s-wow .o-lid{opacity:0}
+#owl.s-wow .o-face{animation:owwowf 6s cubic-bezier(.3,1.5,.5,1) infinite}
+@keyframes owwow{0%,18%,74%,100%{transform:scale(1)}24%,66%{transform:scale(1.14)}}
+@keyframes owwowp{0%,18%,74%,100%{transform:scale(1)}24%,66%{transform:scale(.55)}}
+@keyframes owwowf{0%,18%,74%,100%{transform:translateY(0)}24%,66%{transform:translateY(-6px)}}
+#owl.s-tilt .o-face{animation:owtilt 6s ease-in-out infinite}
+#owl.s-tilt .o-pup{animation:owtiltp 6s ease-in-out infinite}
+@keyframes owtilt{0%,100%{transform:rotate(0)}22%,40%{transform:rotate(-9deg)}62%,80%{transform:rotate(9deg)}}
+@keyframes owtiltp{0%,100%{transform:translate(0,0)}22%,40%{transform:translate(-6px,-2px)}62%,80%{transform:translate(6px,-2px)}}
+#owl.s-cross .o-eL .o-pup{animation:owcrl 6s ease-in-out infinite}
+#owl.s-cross .o-eR .o-pup{animation:owcrr 6s ease-in-out infinite}
+@keyframes owcrl{0%,16%,80%,100%{transform:translate(0,0)}28%,48%{transform:translate(10px,6px)}54%{transform:translate(8px,6px)}60%{transform:translate(11px,6px)}66%,70%{transform:translate(10px,6px)}}
+@keyframes owcrr{0%,16%,80%,100%{transform:translate(0,0)}28%,48%{transform:translate(-10px,6px)}54%{transform:translate(-8px,6px)}60%{transform:translate(-11px,6px)}66%,70%{transform:translate(-10px,6px)}}
 @keyframes owblink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.12)}}
 @keyframes owlook{0%,20%,100%{transform:translate(0,0)}26%,42%{transform:translate(-6px,1px)}50%,66%{transform:translate(5px,0)}}
 /* pescando de sono: as pálpebras descem, a cabeça cai e ela se assusta */
@@ -207,7 +239,7 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owclook{0%,6%{transform:translate(0,0)}10%,16%{transform:translate(-6px,1px)}22%,28%{transform:translate(4px,0)}30%,70%{transform:translate(0,0)}74%,80%{transform:translate(5px,-1px)}86%,100%{transform:translate(0,0)}}
 @keyframes owcov{0%,14%,18%,32%,56%,75%,79%,100%{transform:scaleY(1);opacity:1}16%{transform:scaleY(.12)}35%,50%{transform:scaleY(.25);opacity:0}54%{transform:scaleY(1);opacity:1}77%{transform:scaleY(.12)}}
 @keyframes owcsq{0%,32%{opacity:0}36%,49%{opacity:1}53%,100%{opacity:0}}
-@keyframes owsip{0%,12%{transform:translate(46px,26px) rotate(8deg);opacity:0}28%{transform:translate(0,0) rotate(0);opacity:1}38%,46%{transform:translate(-2px,0) rotate(-16deg);opacity:1}54%{transform:translate(0,0) rotate(0);opacity:1}66%,100%{transform:translate(46px,26px) rotate(8deg);opacity:0}}
+@keyframes owsip{0%,12%{transform:translate(0,48px) rotate(0);opacity:0}28%{transform:translate(0,0) rotate(0);opacity:1}38%,46%{transform:translate(-2px,0) rotate(-16deg);opacity:1}54%{transform:translate(0,0) rotate(0);opacity:1}66%,100%{transform:translate(0,48px) rotate(0);opacity:0}}
 @keyframes owdip{0%,34%,50%,100%{transform:translateY(0)}40%,46%{transform:translateY(3px)}}
 @keyframes owsteam{0%,100%{opacity:.2;transform:translateY(3px)}50%{opacity:.85;transform:translateY(-3px)}}
 body.navidle #nav{opacity:0!important;pointer-events:none}
@@ -1144,6 +1176,9 @@ html.mnvt-close::view-transition-new(root){z-index:1}
 .os-g{flex:1;min-height:0;display:flex;gap:.5rem}
 .os-L,.os-R{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem}
 .os-R{flex:1.04}
+.os-g.solo{justify-content:center}
+.os-g.solo .os-L{flex:0 1 31rem}
+@media (orientation:portrait){.os-R.bt1{flex:none;height:8.2rem}.os-R.bt1 .os-bt{flex:1;height:auto;flex-direction:row}}
 .oc{position:relative;min-height:0;min-width:0;border-radius:1.05rem;background:var(--card);border:1px solid var(--card-line);overflow:hidden}
 .os-clock{flex:46;display:flex;flex-direction:column;padding:.9rem 1.2rem .7rem}
 .os-time{flex:1;min-height:0;display:flex;align-items:center;font-weight:200;font-size:6.6rem;line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -1520,7 +1555,7 @@ function applyMode() {
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style; el.dataset.osd = night ? 'night' : 'day';
   el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
-  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: '#2b1407' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
+  const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: night ? '#1b1a24' : '#2a2622' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
 /* ---------- dados de exemplo (modo demonstração) ---------- */
@@ -2360,30 +2395,32 @@ function osHome() {
   const v = (x, u = '') => x == null ? '—' : x + u, wi = has ? (c.code === 0 && !c.day ? 'moon' : WMO(c.code)[2]) : 'cloud';
   const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   const wk = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = new Date(mon); x.setDate(mon.getDate() + i); return `<div class="${x.getDate() === d.getDate() ? 'on' : ''}"><span>${WD[x.getDay()].charAt(0).toUpperCase()}</span><span>${x.getDate()}</span></div>`; }).join('');
-  const ev = events().slice(0, 2), sub = e => e.off > 0 ? dayLabel(e.off) : (e.cal || (e.guests ? e.guests + ' ' + tr('convidados') : ''));
+  /* cartões ocultos em Config não aparecem; sem metas cadastradas, os cartões de metas também somem e a lista que sobra ganha linhas */
+  const sAg = visible('agenda'), sMl = visible('mail'), sGo = visible('countdown') && st.total > 0, sGa = sGo && st.ontime != null, nRow = o => o ? (sGo ? 2 : 3) : (sGo ? 4 : 5);
+  const ev = events().slice(0, nRow(sMl)), sub = e => e.off > 0 ? dayLabel(e.off) : (e.cal || (e.guests ? e.guests + ' ' + tr('convidados') : ''));
   const ag = ev.length ? `<div class="os-rows">${ev.map((e, i) => `<div data-act="go:agenda"><span class="tm">${e.allDay ? '—' : hhmm(e.s)}<small>${e.allDay ? '' : hhmm(e.end)}</small></span><i class="br"></i><div class="tx"><b>${esc(e.n)}</b><span>${esc(sub(e) || '')}</span></div>${i === 0 && !e.allDay && e.off === 0 ? `<span class="os-pill" id="os-pill" data-s="${e.s.getTime()}" data-e="${e.end.getTime()}"></span>` : ''}</div>`).join('')}</div>` : `<div class="os-empty">${calConn() ? tr('Nada na agenda.') : tr('Conecte a agenda em Config.')}</div>`;
   const ini = n => (String(n).replace(/<.*>|["'()]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
   let ml = [];
-  if (isConn()) ml = D.mail ? D.mail.items.slice(0, 2).map(i => ({ f: i.from, s: i.subject, w: mailWhen(i.time), r: i.read })) : [];
-  else if (S.demo) ml = DEMO.mail.slice(0, 2).map(([imp, who, sub2, t]) => ({ f: who, s: sub2, w: t, r: !imp }));
+  if (isConn()) ml = D.mail ? D.mail.items.slice(0, nRow(sAg)).map(i => ({ f: i.from, s: i.subject, w: mailWhen(i.time), r: i.read })) : [];
+  else if (S.demo) ml = DEMO.mail.slice(0, nRow(sAg)).map(([imp, who, sub2, t]) => ({ f: who, s: sub2, w: t, r: !imp }));
   const mail = ml.length ? `<div class="os-rows">${ml.map(m => `<div data-act="go:tarefas"><span class="os-av">${esc(ini(m.f))}</span><div class="tx"><b>${esc(m.f)}</b><span>${esc(m.s)}</span></div><span class="wn">${esc(m.w)}<i class="${m.r ? 'r' : ''}"></i></span></div>`).join('')}</div>` : `<div class="os-empty">${isConn() ? tr('Caixa de entrada em dia.') : tr('Conecte o Gmail em Config.')}</div>`;
   const pace = st.pace, on = st.ontime;
   const paceTx = !st.total ? [tr('Sem metas hoje'), tr('Toque para cadastrar')] : st.early ? [tr('Expediente ainda não começou'), st.done + '/' + st.total + ' ' + tr('metas')] : [tr(pace >= 85 ? 'Seu dia no ritmo certo' : pace >= 50 ? 'Dia um pouco atrás' : 'Dia atrasado'), st.done + '/' + st.total + ' ' + tr('metas feitas')];
   const segs = st.total ? `<div class="os-segs">${S.goals.map(g => `<i class="${g.done ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="os-segs"><i></i><i></i><i></i><i></i></div>`;
   const html = `<div class="os ${OS_IN ? 'in' : ''}">
     <div class="os-tag">${tr('Trabalho')}<i>•</i>${tr('Planejamento')}<i>•</i>${tr('Equilíbrio')}</div>
-    <div class="os-g"><div class="os-L">
+    <div class="os-g ${sAg || sMl || sGo ? '' : 'solo'}"><div class="os-L">
       <div class="oc os-clock" style="--i:0"><div class="os-time" id="os-t"></div><div class="os-date" id="os-d"></div>
-        <div class="os-sub"><div class="os-now"><b>${has ? c.t + '°' : '—'}</b><span>${tr('agora')}</span></div>${osChart()}<div class="os-goals" data-act="go:lembretes"><span>${tr('Metas')} ${st.total ? st.done + '/' + st.total : ''}</span>${segs}</div></div></div>
+        <div class="os-sub"><div class="os-now"><b>${has ? c.t + '°' : '—'}</b><span>${tr('agora')}</span></div>${osChart()}${sGo ? `<div class="os-goals" data-act="go:lembretes"><span>${tr('Metas')} ${st.done + '/' + st.total}</span>${segs}</div>` : ''}</div></div>
       <div class="oc os-wxc wx" style="--i:1">${ic(wi)}<div class="tp"><b>${has ? c.t + '°' : '—'}</b><span>${has ? esc(WMO(c.code)[0]) : tr('Sem dados')}</span><small>${esc(S.city.name)}</small></div>
         <ul><li>${ic('drop')}<div><b>${v(c.hum, '%')}</b><span>${tr('Umidade')}</span></div></li><li>${ic('wind')}<div><b>${v(c.wind, ' km/h')}</b><span>${tr('Vento')}</span></div></li><li>${ic('eye')}<div><b>${v(W && W.vis, ' km')}</b><span>${tr('Visibilidade')}</span></div></li></ul></div>
       <div class="os-wk" style="--i:2">${wk}</div>
-    </div><div class="os-R">
-      <div class="oc os-ag" style="--i:3"><div class="os-h">${ic('calendar')}<b>${tr('Agenda')}</b><button data-act="go:agenda">${tr('Ver todos')} ›</button></div>${ag}</div>
-      <div class="oc os-ml" style="--i:4"><div class="os-h">${ic('mail')}<b>E-mail</b><button data-act="go:tarefas">${tr('Ver todos')} ›</button></div>${mail}</div>
-      <div class="os-bt"><div class="oc os-ring" style="--i:5" data-act="go:lembretes"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18" style="stroke-width:4"/>${pace == null ? '' : `<circle class="val" id="os-rv" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.pace || 0)}" transform="rotate(-90 22 22)" style="stroke-width:4"/>`}<text x="22" y="25.5" text-anchor="middle" font-size="10" id="os-rn">${pace == null ? '—' : (OS_PREV.pace || 0) + '%'}</text></svg><div class="tx"><b>${paceTx[0]}</b><span>${paceTx[1]}</span></div></div>
-      <div class="oc os-gauge" style="--i:6" data-act="go:lembretes"><svg viewBox="0 0 100 62"><path class="trk" d="M10 56 A40 40 0 0 1 90 56"/>${on == null ? '' : `<path class="val" id="os-gv" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.on || 0)}" d="M10 56 A40 40 0 0 1 90 56"/>`}<text x="50" y="46" text-anchor="middle" font-size="${on == null ? 9 : 19}" id="os-gn">${on == null ? tr('sem histórico') : (OS_PREV.on || 0) + '%'}</text><text x="50" y="60" text-anchor="middle" font-size="7.5" letter-spacing="2.4">${tr('NO PRAZO')}</text></svg></div></div>
-    </div></div></div>`;
+    </div>${sAg || sMl || sGo ? `<div class="os-R ${sAg || sMl ? '' : 'bt1'}">
+      ${!sAg ? '' : `<div class="oc os-ag" style="--i:3"><div class="os-h">${ic('calendar')}<b>${tr('Agenda')}</b><button data-act="go:agenda">${tr('Ver todos')} ›</button></div>${ag}</div>`}
+      ${!sMl ? '' : `<div class="oc os-ml" style="--i:4"><div class="os-h">${ic('mail')}<b>E-mail</b><button data-act="go:tarefas">${tr('Ver todos')} ›</button></div>${mail}</div>`}
+      ${!sGo ? '' : `<div class="os-bt"><div class="oc os-ring" style="--i:5" data-act="go:lembretes"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18" style="stroke-width:4"/>${pace == null ? '' : `<circle class="val" id="os-rv" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.pace || 0)}" transform="rotate(-90 22 22)" style="stroke-width:4"/>`}<text x="22" y="25.5" text-anchor="middle" font-size="10" id="os-rn">${pace == null ? '—' : (OS_PREV.pace || 0) + '%'}</text></svg><div class="tx"><b>${paceTx[0]}</b><span>${paceTx[1]}</span></div></div>
+      ${!sGa ? '' : `<div class="oc os-gauge" style="--i:6" data-act="go:lembretes"><svg viewBox="0 0 100 62"><path class="trk" d="M10 56 A40 40 0 0 1 90 56"/>${on == null ? '' : `<path class="val" id="os-gv" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (OS_PREV.on || 0)}" d="M10 56 A40 40 0 0 1 90 56"/>`}<text x="50" y="46" text-anchor="middle" font-size="${on == null ? 9 : 19}" id="os-gn">${on == null ? tr('sem histórico') : (OS_PREV.on || 0) + '%'}</text><text x="50" y="60" text-anchor="middle" font-size="7.5" letter-spacing="2.4">${tr('NO PRAZO')}</text></svg></div>`}</div>`}
+    </div>` : ''}</div></div>`;
   const first = OS_IN; OS_IN = false;
   if (first) { document.documentElement.classList.add('osboot'); setTimeout(() => document.documentElement.classList.remove('osboot'), 1500); }
   setTimeout(() => osAnim(pace, on, first), first ? 1150 : 30);
@@ -2678,7 +2715,8 @@ function owlSum() {
 function owlClose() { const el = $('#owl'); if (el) el.className = ''; OW.on = false; OW.st = ''; OW.force = 0; SS_ACT = Date.now(); OW.idle = 180000; }
 function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div></div>`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
 /* "Dormir agora" (Config): chama a coruja fora do horário; um toque acorda como à noite */
-function owlNow() { owlEl(); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); owlSet('nod'); owlTick(new Date()); }
+const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross'], OW_REST = 15 * 60000;
+function owlNow() { owlEl(); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); owlSet(owlNight(new Date().getHours()) ? 'nod' : 'happy'); owlTick(new Date()); }
 function owlTick(d) {
   const h = d.getHours(), night = owlNight(h);
   if (!OW.on) {
@@ -2689,13 +2727,20 @@ function owlTick(d) {
     const t = Date.now() - OW.t0;
     if (OW.wake) { if (OW.st === 'yawn' && t > 5300) owlSet('coffee'); else if (OW.st === 'coffee' && t > 5800) owlSet('sum'); else if (OW.st === 'sum' && t > (OW.auto ? 600000 : 12000)) { OW.wake = false; owlClose(); return; } }
     else if (night) { OW.force = 0; const st = h === 23 ? 'nod' : h >= 6 ? 'yawn' : 'sleep'; if (st !== OW.st) owlSet(st); }
-    else if (OW.force) { if (OW.st === 'nod' && Date.now() - OW.force > 13000) owlSet('sleep'); }
+    else if (OW.force) {
+      /* de dia: brinca acordada; só depois de 15 min parada começa a pescar e dorme */
+      const e = Date.now() - OW.force;
+      if (e > OW_REST + 60000) { if (OW.st !== 'sleep') owlSet('sleep'); }
+      else if (e > OW_REST) { if (OW.st !== 'nod') owlSet('nod'); }
+      else if (t > 5800) { const o = OW_FUN.filter(x => x !== OW.st && (x !== 'happy' || Math.random() < .4)); owlSet(OW.st === 'idle' || Math.random() < .5 ? o[Math.floor(Math.random() * o.length)] : 'idle'); }
+    }
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }
+  const oe = $('#owl'), dy = night ? '0' : '1'; if (oe.dataset.day !== dy) oe.dataset.day = dy;
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
 /* toque com a coruja na tela: dormindo -> acorda (boceja, café, resumo); já acordando -> vai direto para o app */
-function owlTap() { if (OW.wake) { OW.wake = false; owlClose(); } else { OW.wake = true; OW.auto = false; owlSet('yawn'); } }
+function owlTap() { if (OW.wake || OW_FUN.includes(OW.st)) { OW.wake = false; owlClose(); } else { OW.wake = true; OW.auto = false; owlSet('yawn'); } }
 function neuSS(d) {
   let el = $('#neuss'); const on = el && el.classList.contains('on');
   if (!on) {

@@ -165,6 +165,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .o-hl{fill:#fff}
 #owl .o-sq,#owl .o-sl{fill:none;stroke:#d9f5f5;stroke-width:7;stroke-linecap:round;opacity:0}
 #owl .o-lid{fill:#000}
+/* das 20h às 7h os olhos ficam amarelinhos */
+#owl .o-disc{transition:fill 1.2s ease}
+#owl[data-eve="1"] .o-disc,#owl[data-eve="1"] .o-zz{fill:#ffe89a}
+#owl[data-eve="1"] .o-sq,#owl[data-eve="1"] .o-sl{stroke:#ffe89a}
 #owl .o-beak{fill:#f6a21e}
 #owl .o-mouth{fill:#8a3d12;transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
 #owl .o-mugb{fill:#ffd9a8}
@@ -2811,7 +2815,7 @@ function owlTick(d) {
     }
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }
-  const oe = $('#owl'), dy = night ? '0' : '1'; if (oe.dataset.day !== dy) oe.dataset.day = dy;
+  const oe = $('#owl'), dy = night ? '0' : '1', ev = h >= 20 || h < 7 ? '1' : '0'; if (oe.dataset.day !== dy) oe.dataset.day = dy; if (oe.dataset.eve !== ev) oe.dataset.eve = ev;
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
 /* só na web, com mouse: os olhos acompanham o ponteiro enquanto ele se mexe (cada olho mira por conta própria); 3 s parado e ela volta ao que estava fazendo */

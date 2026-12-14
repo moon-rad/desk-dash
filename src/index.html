@@ -133,10 +133,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .ow-in{display:flex;align-items:center;justify-content:center;gap:2rem;animation:owdrift 420s ease-in-out infinite alternate}
 @keyframes owdrift{from{transform:translate(-1.1rem,-.5rem)}to{transform:translate(1.1rem,.5rem)}}
 #owl svg{height:min(18rem,76vh);width:auto;flex:none;overflow:visible}
-#owl .ow-t{font-size:5.2rem;font-weight:300;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.6}
+#owl .ow-t{color:#ff3b2a;font-size:5.2rem;font-weight:300;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.6}
 #owl .ow-t small{font-size:.3em;margin-left:.3em;font-weight:400}
 #owl .ow-sum{display:none;flex-direction:column;gap:.5rem;font-size:.9rem;max-width:19rem}
-#owl .ow-sum .t{font-size:3.6rem;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+#owl .ow-sum .t{color:#ff3b2a;font-size:3.6rem;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
 #owl .ow-sum .d{opacity:.75;letter-spacing:.05em}
 #owl .ow-sum .w{display:flex;align-items:baseline;gap:.6rem;margin-top:.5rem}
 #owl .ow-sum .w b{font-size:1.9rem;font-weight:300}
@@ -1056,7 +1056,7 @@ input{user-select:text;-webkit-user-select:text}
 :root[data-style="mn"] .wx .big{color:var(--ink)}
 :root[data-style="mn"] .wx .deg{font-weight:800;letter-spacing:-.04em}
 .mn{position:absolute;inset:0;overflow:hidden;padding:1.1rem 1.3rem}
-#nav .mnmode{display:none}
+#nav .mnmode,#nav .navowl{display:none}
 html.mnvt::view-transition-old(root),html.mnvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @keyframes mnopen{from{clip-path:circle(0px at var(--mx,50%) var(--my,50%))}to{clip-path:circle(var(--mr,150vmax) at var(--mx,50%) var(--my,50%))}}
 @keyframes mnclose{from{clip-path:circle(var(--mr,150vmax) at var(--mx,50%) var(--my,50%))}to{clip-path:circle(0px at var(--mx,50%) var(--my,50%))}}
@@ -1304,7 +1304,7 @@ html.osboot body::before{animation:osbg .9s ease-out both}
   :root[data-navx] #nav>button span{opacity:1;transform:translate(0,-50%);transition:opacity .35s ease .16s,transform .45s cubic-bezier(.2,.8,.2,1) .1s}
   :root[data-style="px"] #nav>button span{font-family:var(--pxf);font-size:.42rem}
   :root[data-navx] #nav .nb{top:50%;right:.5rem;transform:translateY(-50%)}
-  #nav .mnmode{display:flex}
+  #nav .mnmode,#nav .navowl{display:flex}
   .navh{display:flex;align-items:center;flex:none;height:1.7rem;position:relative;margin-bottom:.15rem}
   .navh b{position:absolute;left:3.15rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;font-weight:500;font-size:.68rem;white-space:nowrap;transition:opacity .2s ease,transform .3s ease}
   :root[data-navx] .navh b{opacity:1;transform:translate(0,-50%);transition:opacity .35s ease .16s,transform .45s cubic-bezier(.2,.8,.2,1) .1s}
@@ -1412,6 +1412,7 @@ const P = {
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12h8l1-12"/>',
   calc:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
+  owl:'<circle cx="7.5" cy="10.5" r="4.5"/><circle cx="16.5" cy="10.5" r="4.5"/><circle cx="7.5" cy="10.5" r=".7"/><circle cx="16.5" cy="10.5" r=".7"/><path d="M10.6 15.5l1.4 3 1.4-3"/><path d="M3.5 4.5l2.2 2.2M20.5 4.5l-2.2 2.2"/>',
   note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -2594,7 +2595,7 @@ const NAV_MODES = ['glass', 'neu', 'px', 'mn'];
 function renderNav() {
   const night = document.documentElement.dataset.mode === 'night', un = isConn() && D.mail && D.mail.unread > 0 ? D.mail.unread : 0;
   const mode = NAV_MODES.includes(S.style) ? `<button class="mnmode ${MN_SPIN ? 'spin' : ''}" data-act="mnmode" data-tip="${night ? 'Escuro' : 'Claro'}" aria-label="Claro ou escuro">${ic(night ? 'moon' : 'sun')}<span>${night ? 'Escuro' : 'Claro'}</span></button>` : '';
-  $('#nav').innerHTML = `<i class="navsel" style="${NAV_PREV}"></i><div class="navh"><b>Desk Dash</b><button class="navx" data-act="navx" aria-label="Expandir ou recolher o menu">${ic('chev')}</button></div>` + TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + mode : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on sel' : ''}" data-act="go:${t[0]}" data-tip="${t[1]}">${ic(t[2])}<span>${t[1]}</span>${t[0] === 'tarefas' && un ? `<em class="nb">${un > 99 ? '99+' : un}</em>` : ''}</button>`).join('');
+  $('#nav').innerHTML = `<i class="navsel" style="${NAV_PREV}"></i><div class="navh"><b>Desk Dash</b><button class="navx" data-act="navx" aria-label="Expandir ou recolher o menu">${ic('chev')}</button></div>` + TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + mode + `<button class="navowl" data-act="owl:now" data-tip="Dormir agora" aria-label="Dormir agora">${ic('owl')}<span>${tr('Dormir agora')}</span></button>` : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on sel' : ''}" data-act="go:${t[0]}" data-tip="${t[1]}">${ic(t[2])}<span>${t[1]}</span>${t[0] === 'tarefas' && un ? `<em class="nb">${un > 99 ? '99+' : un}</em>` : ''}</button>`).join('');
   requestAnimationFrame(() => navSel());
 }
 /* leva o seletor até o botão dado (ou até o item ativo) */

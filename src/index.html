@@ -195,10 +195,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .o-st{fill:#ffe89a;opacity:0;transform-box:fill-box}
 #owl .poke .o-ov{opacity:0!important;transition:opacity .15s ease}
 #owl .poke .o-sq{opacity:1!important;transition:opacity .15s ease}
-#owl.pop .o-ov{animation:owpop .65s cubic-bezier(.3,1.4,.5,1) 1}
-#owl.pop .o-face{animation:owpopf .65s ease-out 1}
-#owl.pop .o-lid{opacity:0}
-@keyframes owpop{0%,100%{transform:scale(1)}35%{transform:scale(1.16)}}
+/* toque simples: uma piscadinha rápida com um pulinho (os olhos não mudam de tamanho) */
+#owl.pop .o-ov{animation:owpop .5s ease-in-out 1}
+#owl.pop .o-face{animation:owpopf .5s ease-out 1}
+@keyframes owpop{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
 @keyframes owpopf{0%,100%{transform:translateY(0)}35%{transform:translateY(-5px)}}
 #owl.boop .o-eL .o-trk{transform:translate(9px,6px)!important}
 #owl.boop .o-eR .o-trk{transform:translate(-9px,6px)!important}
@@ -212,6 +212,13 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.pet .o-sq{opacity:1!important}
 #owl.pet .o-face{animation:owpet 1.1s ease-in-out infinite}
 @keyframes owpet{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(2px) rotate(3deg)}}
+/* zonza: as pupilas viram espirais girando, a cabeça balança e sobem estrelinhas */
+#owl .o-sp{fill:none;stroke:#000111;stroke-width:3.2;stroke-linecap:round;opacity:0;transition:opacity .3s ease;transform-box:fill-box;transform-origin:50% 50%}
+#owl.dizzy .o-sp{opacity:1;animation:owspiral .9s linear infinite}
+#owl.dizzy .o-eR .o-sp{animation-direction:reverse}
+#owl.dizzy .o-trk{opacity:0;transition:opacity .3s ease}
+#owl .o-trk{opacity:1}
+@keyframes owspiral{to{transform:rotate(360deg)}}
 #owl.dizzy .o-trk{transform:none!important}
 #owl.trk.dizzy .o-pup,#owl.dizzy .o-pup{animation:owspin 1s linear infinite!important}
 @keyframes owspin{0.0%{transform:translate(0.0px,-9.0px)}12.5%{transform:translate(6.4px,-6.4px)}25.0%{transform:translate(9.0px,0.0px)}37.5%{transform:translate(6.4px,6.4px)}50.0%{transform:translate(0.0px,9.0px)}62.5%{transform:translate(-6.4px,6.4px)}75.0%{transform:translate(-9.0px,0.0px)}87.5%{transform:translate(-6.4px,-6.4px)}100.0%{transform:translate(-0.0px,-9.0px)}}
@@ -2818,7 +2825,7 @@ let SS_ACT = Date.now(), SS_WX = '';
 /* ---------- modo noite: coruja ---------- */
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
-  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
+  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
   return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
@@ -2862,7 +2869,7 @@ function owlTick(d) {
 /* os olhos acompanham o ponteiro (mouse na web, dedo em qualquer aparelho); cada olho mira por conta própria. 3 s sem movimento e ela volta ao que fazia.
    Brincadeiras: encostar num olho faz ele fechar; no bico, ela fica vesga e solta coração; carinho por cima da cabeça deixa ela feliz;
    chacoalhar o ponteiro deixa ela tonta; um toque simples dá um sustinho (dormindo, ela espia com um olho). Duplo toque ou duplo clique fecha/acorda. */
-const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)'), OW_PT = { x: 0, dir: 0, revs: [], tap: 0, tx: 0, ty: 0, cool: 0 };
+const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)'), OW_PT = { x: 0, dir: 0, revs: [], tap: 0, tx: 0, ty: 0, cool: 0, lx: 0, ly: 0, path: [] };
 function owlFx(name, ms) { const el = $('#owl'); if (!el) return; OW.fx = OW.fx || {}; clearTimeout(OW.fx[name]); el.classList.add(name); OW.fx[name] = setTimeout(() => { delete OW.fx[name]; const o = $('#owl'); if (o) o.classList.remove(name); }, ms); }
 function owlGeo() { const el = $('#owl'), d = $$('.o-disc', el).map(x => x.getBoundingClientRect()), b = $('.o-beak', el).getBoundingClientRect(); return { el, d, b, k: ($('svg', el).getBoundingClientRect().width / 240) || 1 }; }
 function owlLook(x, y) {
@@ -2880,9 +2887,12 @@ function owlLook(x, y) {
   /* vai e vem: carinho (por cima da cabeça) ou tontura (em qualquer outro lugar) */
   const dx = x - OW_PT.x; if (Math.abs(dx) > 22 * g.k) { const dir = dx > 0 ? 1 : -1; if (OW_PT.dir && dir !== OW_PT.dir) OW_PT.revs.push(now); OW_PT.dir = dir; OW_PT.x = x; }
   OW_PT.revs = OW_PT.revs.filter(t => now - t < 1500);
+  /* rapidez: quanto o ponteiro andou nos últimos 0,9 s, em larguras de tela */
+  OW_PT.path.push([now, Math.hypot(x - OW_PT.lx, y - OW_PT.ly)]); OW_PT.lx = x; OW_PT.ly = y; OW_PT.path = OW_PT.path.filter(q => now - q[0] < 900);
+  const fast = OW_PT.path.slice(1).reduce((a, q) => a + q[1], 0) > innerWidth * 1.5;
   const top = Math.min(g.d[0].top, g.d[1].top), rr = g.d[0].width / 2, over = y < top + rr * .2 && y > top - rr * 3.2 && x > g.d[0].left - rr && x < g.d[1].right + rr;
-  if (over && OW_PT.revs.length >= 2) owlFx('pet', 1600);
-  else if (!over && OW_PT.revs.length >= 5 && !(OW.fx && OW.fx.pet)) { OW_PT.revs = []; owlFx('dizzy', 2600); }
+  if (fast && OW_PT.revs.length >= 3) { OW_PT.revs = []; OW_PT.path = []; if (OW.fx && OW.fx.pet) { clearTimeout(OW.fx.pet); delete OW.fx.pet; g.el.classList.remove('pet'); } owlFx('dizzy', 3200); }
+  else if (over && !fast && OW_PT.revs.length >= 2 && !(OW.fx && OW.fx.dizzy)) owlFx('pet', 1600);
   return g;
 }
 addEventListener('pointermove', e => { if (!OW.on || (OW.wake && OW.st !== 'sum')) return; if (e.pointerType === 'mouse' && (native() || window.Capacitor || !OW_MOUSE.matches)) return; owlLook(e.clientX, e.clientY); }, { passive: true });

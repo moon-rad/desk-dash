@@ -1185,13 +1185,14 @@ html.osboot body::before{animation:osbg .9s ease-out both}
   :root[data-navx] #nav .nb{top:50%;right:.5rem;transform:translateY(-50%)}
   #nav .mnmode{display:flex}
   .navh{display:flex;align-items:center;flex:none;height:1.7rem;position:relative;margin-bottom:.15rem}
-  .navh b{position:absolute;left:.2rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;font-weight:500;font-size:.68rem;white-space:nowrap;transition:opacity .2s ease,transform .3s ease}
+  .navh b{position:absolute;left:3.15rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;font-weight:500;font-size:.68rem;white-space:nowrap;transition:opacity .2s ease,transform .3s ease}
   :root[data-navx] .navh b{opacity:1;transform:translate(0,-50%);transition:opacity .35s ease .16s,transform .45s cubic-bezier(.2,.8,.2,1) .1s}
-  :root:root #nav .navh .navx{position:absolute;right:50%;top:50%;transform:translate(50%,-50%);width:1.5rem;height:1.5rem;min-height:0;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;background:none;border:1px solid var(--card-line,var(--line));color:var(--ink2);transition:right .5s cubic-bezier(.3,.85,.25,1),transform .5s cubic-bezier(.3,.85,.25,1)}
-  #nav .navh .navx .ic{width:.85rem;padding:0;border:0;background:none;height:.85rem;stroke-width:2;transition:transform .5s cubic-bezier(.3,.85,.25,1)}
-  :root[data-navx] #nav .navh .navx{right:0;transform:translate(0,-50%)}
-  :root[data-navx] #nav .navh .navx .ic{transform:rotate(180deg)}
+  :root:root #nav .navh .navx{position:absolute;left:1.35rem;top:50%;transform:translate(-50%,-50%);width:1.5rem;height:1.5rem;min-height:0;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;background:none;border:1px solid var(--card-line,var(--line));color:var(--ink2)}
+  :root:root #nav .navh .navx .ic{width:.85rem;padding:0;border:0;background:none;height:.85rem;stroke-width:2;transition:transform .5s cubic-bezier(.3,.85,.25,1)}
+  :root:root[data-navx] #nav .navh .navx .ic{transform:rotate(180deg)}
   :root[data-style="neu"] #nav .navh .navx{border:0;box-shadow:var(--raise-s)}
+  :root[data-style="neu"] #nav>button{border-radius:1.35rem}
+  @media (hover:hover) and (pointer:fine){:root[data-style="neu"] #nav>button[data-tip]:hover:not(.on){box-shadow:inset 0 0 0 1px var(--ink3)}}
   :root[data-style="px"] #nav .navh .navx{border-radius:0;border:0;box-shadow:0 -2px 0 0 var(--bd),0 2px 0 0 var(--bd),-2px 0 0 0 var(--bd),2px 0 0 0 var(--bd)}
   :root[data-style="mn"] #nav .navh .navx{border:1.5px solid var(--ink);color:var(--ink);border-radius:.45rem}
   /* deitado o seletor ocupa a largura útil do menu e só desliza na vertical, acompanhando a abertura */
@@ -2486,7 +2487,7 @@ function navTip(b) {
   t.style.left = (r.right + 10) + 'px'; t.style.top = (r.top + r.height / 2) + 'px'; t.classList.add('on');
 }
 (() => { const n = $('#nav'), mq = matchMedia('(hover:hover) and (pointer:fine)');
-  n.addEventListener('mouseover', e => { if (!mq.matches) return; const b = e.target.closest('button[data-tip]'); if (!b) return; if (b.dataset.act.startsWith('go:')) navSel(b); if (!S.navx && innerWidth > innerHeight) navTip(b); else navTip(); });
+  n.addEventListener('mouseover', e => { if (!mq.matches) return; const b = e.target.closest('button[data-tip]'); if (!b) return; if (b.dataset.act.startsWith('go:') && S.style !== 'neu') navSel(b); if (!S.navx && innerWidth > innerHeight) navTip(b); else navTip(); });
   n.addEventListener('mouseleave', () => { navTip(); navSel(); });
   addEventListener('resize', () => requestAnimationFrame(() => navSel()));
 })();

@@ -1208,6 +1208,17 @@ html.osboot body::before{animation:osbg .9s ease-out both}
 :root[data-style="os"] .card,:root[data-style="os"] .chip,:root[data-style="os"] #nav,:root[data-style="os"] .oc,:root[data-style="os"] .os-wk div:not(.on){background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 42%,rgba(255,255,255,.07)),rgba(var(--osc),.5);border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.38);border-left-color:rgba(255,255,255,.3);box-shadow:0 .7rem 1.8rem rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.22)}
 :root[data-style="os"] #navtip{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06)),rgba(var(--osc),.8);border-color:rgba(255,255,255,.3)}
 :root[data-style="os"] #nav .navh .navx{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+/* painel: menu como no vídeo de referência — pílula de vidro, seletor de vidro com barra de acento, botão branco */
+:root[data-style="os"] #nav button.sel{color:#fff}
+:root[data-style="os"] .navsel{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.5);border-radius:99px;box-shadow:0 .25rem .7rem rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45);box-sizing:border-box}
+:root[data-style="os"] .navsel::before{background:var(--osa);left:-.42rem;width:.2rem;top:22%;bottom:22%;box-shadow:0 0 .5rem var(--osa)}
+:root[data-style="os"] #navtip{border-radius:99px;padding:.35rem .8rem;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (orientation:landscape){
+  :root[data-style="os"] #nav{border-radius:2.05rem;transition:width .5s cubic-bezier(.3,.85,.25,1),border-radius .5s cubic-bezier(.3,.85,.25,1),opacity .6s ease}
+  :root[data-style="os"][data-navx] #nav{border-radius:1.5rem}
+  :root[data-style="os"] #nav>button{border-radius:99px}
+  :root[data-style="os"] #nav .navh .navx{background:#fff;border-color:#fff;color:rgb(var(--osc));box-shadow:0 .15rem .5rem rgba(0,0,0,.3)}
+}
 </style>
 </head>
 <body>

@@ -1093,7 +1093,6 @@ html.mnvt-close::view-transition-new(root){z-index:1}
   :root[data-style="os"] #nav{margin:var(--ostop,2.2rem) 0 .75rem calc(.9rem + env(safe-area-inset-left));width:4.1rem;padding:.7rem .3rem;border:1px solid var(--card-line);border-radius:1.05rem;background:var(--card);align-items:center;gap:.3rem;overflow:hidden}
   :root[data-style="os"] #nav button{height:2.7rem;flex:0 1 2.7rem;min-height:0;width:2.7rem;padding:0;justify-content:center;color:var(--ink)}
   :root[data-style="os"] #nav button span{display:none}
-  :root[data-style="os"] #nav button.on{border-radius:.9rem;animation:ospill .45s cubic-bezier(.2,.8,.2,1)}
 }
 @keyframes osin{from{opacity:0;filter:blur(min(var(--osb,3px),5px));transform:translateY(.5rem)}}
 @keyframes osin2{from{opacity:0;transform:translateY(.7rem)}}
@@ -1146,6 +1145,69 @@ html.osboot body::before{animation:osbg .9s ease-out both}
   .os-wxc ul{border-left:0;padding:.6rem 0 0;border-top:1px solid var(--line);width:100%}
   .os-wk{flex:none;flex-direction:column;height:auto;width:2.6rem}
 }
+/* ---------- menu: seletor deslizante, expandir/recolher, dica ---------- */
+#nav{position:relative}
+#nav>button{position:relative;z-index:1}
+.navh{display:none}
+.navsel{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;width:var(--sw,0);height:var(--sh,0);transform:translate(var(--sx,0),var(--sy,0));border-radius:1.1rem;background:var(--accent-soft);transition:transform .42s cubic-bezier(.3,.9,.25,1),width .42s cubic-bezier(.3,.9,.25,1),height .42s cubic-bezier(.3,.9,.25,1),opacity .3s ease}
+.navsel::before{content:"";position:absolute;left:-.32rem;top:28%;bottom:28%;width:.18rem;border-radius:.1rem;background:var(--accent);opacity:0;transition:opacity .3s ease}
+.nb{position:absolute;top:.15rem;right:.1rem;min-width:.85rem;height:.85rem;padding:0 .2rem;border-radius:.45rem;background:var(--warm,var(--accent));color:#fff;font-style:normal;font-size:.42rem;font-weight:600;letter-spacing:0;display:grid;place-items:center;line-height:1}
+#navtip{position:fixed;z-index:60;transform:translateY(-50%) translateX(-.4rem);opacity:0;pointer-events:none;padding:.35rem .7rem;border-radius:.6rem;background:var(--bg-solid,rgba(30,30,36,.92));color:var(--ink);border:1px solid var(--card-line);font-size:.6rem;font-weight:400;white-space:nowrap;display:flex;align-items:center;gap:.45rem;box-shadow:0 .4rem 1rem rgba(0,0,0,.18);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+#navtip.on{opacity:1;transform:translateY(-50%)}
+#navtip em{font-style:normal;font-size:.48rem;font-weight:600;background:var(--warm,var(--accent));color:#fff;border-radius:.4rem;padding:.05rem .3rem}
+/* o destaque do item ativo passa a ser o seletor; os botões só mudam de cor */
+:root[data-style] #nav button.on{background:none;box-shadow:none;animation:none}
+:root[data-style="glass"] #nav button.sel,:root[data-style="rr"] #nav button.sel{color:var(--ink)}
+:root[data-style="neu"] #nav button.on{color:var(--ink3)}
+:root[data-style="neu"] #nav button.sel{color:var(--accent)}
+:root[data-style="neu"] .navsel{background:none;box-shadow:var(--inset);border-radius:1.35rem}
+:root[data-style="px"] #nav button.on{color:var(--ink2)}
+:root[data-style="px"] #nav button.sel{color:var(--on-accent)}
+:root[data-style="px"] .navsel{border-radius:0;background:var(--accent);box-shadow:0 -4px 0 0 var(--pxsh),0 4px 0 0 var(--pxsh),-4px 0 0 0 var(--pxsh),4px 0 0 0 var(--pxsh);transition-timing-function:steps(5)}
+:root[data-style="px"][data-mode="day"] .navsel{box-shadow:0 -4px 0 0 var(--bd),0 4px 0 0 var(--bd),-4px 0 0 0 var(--bd),4px 0 0 0 var(--bd)}
+:root[data-style="mn"] #nav button.on .ic{background:none;color:var(--ink)}
+:root[data-style="mn"] #nav button.sel .ic{color:var(--bg-solid)}
+:root[data-style="mn"] .navsel{background:var(--ink);border-radius:.6rem}
+:root[data-style="os"] #nav button.on{color:var(--ink)}
+:root[data-style="os"] #nav button.sel{color:var(--on-accent)}
+:root[data-style="os"] #nav button.sel .ic{stroke-width:2}
+:root[data-style="os"] .navsel{background:var(--osa);border-radius:.9rem;box-shadow:0 .25rem .8rem rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)}
+@media (orientation:landscape){
+  :root[data-style] #nav{--navw:4.1rem;width:var(--navw);padding-left:.7rem;padding-right:.7rem;align-items:stretch;overflow:hidden;box-sizing:border-box;transition:width .5s cubic-bezier(.3,.85,.25,1),opacity .6s ease}
+  :root[data-style="glass"] #nav,:root[data-style="rr"] #nav,:root[data-style="mn"] #nav,:root[data-style="os"] #nav{padding-left:calc(.7rem - 1px);padding-right:calc(.7rem - 1px)}
+  :root[data-navx] #nav{--navw:10.6rem}
+  :root[data-style] #nav>button{width:auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:0;padding:0 0 0 var(--navp,.6rem);border-radius:1.1rem}
+  :root[data-style="mn"] #nav>button{--navp:.275rem}
+  :root[data-style] #nav>button .ic{flex:none}
+  :root[data-style] #nav>button span{display:block;position:absolute;left:3.15rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;white-space:nowrap;font-size:.62rem;letter-spacing:.02em;text-transform:none;font-weight:400;pointer-events:none;transition:opacity .2s ease,transform .3s ease}
+  :root[data-navx] #nav>button span{opacity:1;transform:translate(0,-50%);transition:opacity .35s ease .16s,transform .45s cubic-bezier(.2,.8,.2,1) .1s}
+  :root[data-style="px"] #nav>button span{font-family:var(--pxf);font-size:.42rem}
+  :root[data-navx] #nav .nb{top:50%;right:.5rem;transform:translateY(-50%)}
+  #nav .mnmode{display:flex}
+  .navh{display:flex;align-items:center;flex:none;height:1.7rem;position:relative;margin-bottom:.15rem}
+  .navh b{position:absolute;left:.2rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;font-weight:500;font-size:.68rem;white-space:nowrap;transition:opacity .2s ease,transform .3s ease}
+  :root[data-navx] .navh b{opacity:1;transform:translate(0,-50%);transition:opacity .35s ease .16s,transform .45s cubic-bezier(.2,.8,.2,1) .1s}
+  :root:root #nav .navh .navx{position:absolute;right:50%;top:50%;transform:translate(50%,-50%);width:1.5rem;height:1.5rem;min-height:0;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;background:none;border:1px solid var(--card-line,var(--line));color:var(--ink2);transition:right .5s cubic-bezier(.3,.85,.25,1),transform .5s cubic-bezier(.3,.85,.25,1)}
+  #nav .navh .navx .ic{width:.85rem;padding:0;border:0;background:none;height:.85rem;stroke-width:2;transition:transform .5s cubic-bezier(.3,.85,.25,1)}
+  :root[data-navx] #nav .navh .navx{right:0;transform:translate(0,-50%)}
+  :root[data-navx] #nav .navh .navx .ic{transform:rotate(180deg)}
+  :root[data-style="neu"] #nav .navh .navx{border:0;box-shadow:var(--raise-s)}
+  :root[data-style="px"] #nav .navh .navx{border-radius:0;border:0;box-shadow:0 -2px 0 0 var(--bd),0 2px 0 0 var(--bd),-2px 0 0 0 var(--bd),2px 0 0 0 var(--bd)}
+  :root[data-style="mn"] #nav .navh .navx{border:1.5px solid var(--ink);color:var(--ink);border-radius:.45rem}
+  /* deitado o seletor ocupa a largura útil do menu e só desliza na vertical, acompanhando a abertura */
+  :root[data-style] .navsel{left:.7rem;right:.7rem;width:auto;transform:translateY(var(--sy,0))}
+  :root[data-style="glass"] .navsel,:root[data-style="rr"] .navsel,:root[data-style="os"] .navsel{left:calc(.7rem - 1px);right:calc(.7rem - 1px)}
+  :root[data-style="mn"] .navsel{left:calc(.7rem - 1px + .275rem);right:auto;width:2.15rem}
+  :root[data-navx] .navsel::before{opacity:1}
+  :root[data-navx] .os-time{font-size:5.2rem}
+  :root[data-navx] .os-date{letter-spacing:.28em;font-size:.56rem}
+  .os-time{transition:font-size .5s cubic-bezier(.3,.85,.25,1)}
+  :root[data-style="mn"] .navsel::before{display:none}
+}
+/* ---------- painel: vidro claro com borda brilhante (menu e cartões) ---------- */
+:root[data-style="os"] .card,:root[data-style="os"] .chip,:root[data-style="os"] #nav,:root[data-style="os"] .oc,:root[data-style="os"] .os-wk div:not(.on){background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 42%,rgba(255,255,255,.07)),rgba(var(--osc),.5);border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.38);border-left-color:rgba(255,255,255,.3);box-shadow:0 .7rem 1.8rem rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.22)}
+:root[data-style="os"] #navtip{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06)),rgba(var(--osc),.8);border-color:rgba(255,255,255,.3)}
+:root[data-style="os"] #nav .navh .navx{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
 </style>
 </head>
 <body>
@@ -1202,6 +1264,7 @@ const P = {
   pin:'<path d="M12 21s6-5.6 6-10.5A6 6 0 006 10.5C6 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   up:'<path d="M6 15l6-6 6 6"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
   mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
   leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>',
   paw:'<circle cx="7" cy="10" r="1.6"/><circle cx="11" cy="6.5" r="1.6"/><circle cx="15.5" cy="7" r="1.6"/><circle cx="18" cy="11.5" r="1.6"/><path d="M8.5 17c0-3 2-5 3.8-5s3.7 2 3.7 4.5c0 2-1.5 2.5-3 2-1.2-.4-1.8-.4-3 0-1.3.4-1.5-.4-1.5-1.5z"/>',
@@ -1321,7 +1384,7 @@ function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style;
-  el.dataset.osv = S.osv || 'floresta'; const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
+  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
   const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: '#2b1407' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
@@ -2375,14 +2438,47 @@ async function mnMode(el) {
   de.style.setProperty('--mx', x + 'px'); de.style.setProperty('--my', y + 'px'); de.style.setProperty('--mr', Math.ceil(rad) + 'px');
   de.classList.add('mnvt'); de.classList.toggle('mnvt-close', close);
   /* a imagem do modo de destino já fica decodificada antes de a animação começar, para não engasgar */
-  const im = new Image(); im.src = MN_IMG(close ? 'day' : 'night', innerWidth > innerHeight ? 'h' : 'v');
-  try { await Promise.race([im.decode(), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
+  if (S.style === 'mn') { const im = new Image(); im.src = MN_IMG(close ? 'day' : 'night', innerWidth > innerHeight ? 'h' : 'v');
+    try { await Promise.race([im.decode(), new Promise(r => setTimeout(r, 400))]); } catch (e) {} }
   const t = document.startViewTransition(flip);
   t.finished.finally(() => de.classList.remove('mnvt', 'mnvt-close'));
 }
+/* ---------- menu: seletor que desliza, expandir/recolher (deitado) e dica com o nome ao passar o mouse ---------- */
+let NAV_PREV = '';
+const NAV_MODES = ['glass', 'neu', 'px', 'mn'];
 function renderNav() {
-  $('#nav').innerHTML = TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + (S.style === 'mn' ? `<button class="mnmode ${MN_SPIN ? 'spin' : ''}" data-act="mnmode" aria-label="Claro ou escuro">${ic(document.documentElement.dataset.mode === 'night' ? 'moon' : 'sun')}</button>` : '') : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on' : ''}" data-act="go:${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
+  const night = document.documentElement.dataset.mode === 'night', un = isConn() && D.mail && D.mail.unread > 0 ? D.mail.unread : 0;
+  const mode = NAV_MODES.includes(S.style) ? `<button class="mnmode ${MN_SPIN ? 'spin' : ''}" data-act="mnmode" data-tip="${night ? 'Escuro' : 'Claro'}" aria-label="Claro ou escuro">${ic(night ? 'moon' : 'sun')}<span>${night ? 'Escuro' : 'Claro'}</span></button>` : '';
+  $('#nav').innerHTML = `<i class="navsel" style="${NAV_PREV}"></i><div class="navh"><b>Desk Dash</b><button class="navx" data-act="navx" aria-label="Expandir ou recolher o menu">${ic('chev')}</button></div>` + TABS.filter(t => t[0] === 'gap' || tabOn(t[0])).map(t => t[0] === 'gap' ? '<span class="gap"></span>' + mode : `<button class="${t[3] ? 'extra ' : ''}${cur === t[0] ? 'on sel' : ''}" data-act="go:${t[0]}" data-tip="${t[1]}">${ic(t[2])}<span>${t[1]}</span>${t[0] === 'tarefas' && un ? `<em class="nb">${un > 99 ? '99+' : un}</em>` : ''}</button>`).join('');
+  requestAnimationFrame(() => navSel());
 }
+/* leva o seletor até o botão dado (ou até o item ativo) */
+function navSel(b) {
+  const n = $('#nav'), sl = $('.navsel', n); if (!sl) return;
+  const on = $('button.on', n); b = b || on;
+  $$('button.sel', n).forEach(x => x.classList.remove('sel'));
+  if (!b || getComputedStyle(b).display === 'none') { sl.style.opacity = 0; return; }
+  b.classList.add('sel');
+  const e = S.style === 'mn' ? $('.ic', b) || b : b, nr = n.getBoundingClientRect(), r = e.getBoundingClientRect();
+  NAV_PREV = `--sx:${(r.left - nr.left - n.clientLeft).toFixed(1)}px;--sy:${(r.top - nr.top - n.clientTop).toFixed(1)}px;--sw:${r.width.toFixed(1)}px;--sh:${r.height.toFixed(1)}px;opacity:1`;
+  sl.style.cssText = NAV_PREV;
+}
+function navToggle() {
+  S.navx = !S.navx; save(); applyMode(); navTip();
+  /* o conteúdo é empurrado junto com a largura do menu; ao terminar, a tela se reajusta ao novo espaço */
+  const t0 = performance.now(), follow = t => { navSel(); if (t - t0 < 520) requestAnimationFrame(follow); else render(cur); }; requestAnimationFrame(follow);
+}
+function navTip(b) {
+  let t = $('#navtip'); if (!b) { if (t) t.classList.remove('on'); return; }
+  if (!t) { t = document.createElement('div'); t.id = 'navtip'; document.body.appendChild(t); }
+  const r = b.getBoundingClientRect(), nb = $('.nb', b); t.innerHTML = esc(tr(b.dataset.tip || '')) + (nb ? `<em>${nb.textContent}</em>` : '');
+  t.style.left = (r.right + 10) + 'px'; t.style.top = (r.top + r.height / 2) + 'px'; t.classList.add('on');
+}
+(() => { const n = $('#nav'), mq = matchMedia('(hover:hover) and (pointer:fine)');
+  n.addEventListener('mouseover', e => { if (!mq.matches) return; const b = e.target.closest('button[data-tip]'); if (!b) return; if (b.dataset.act.startsWith('go:')) navSel(b); if (!S.navx && innerWidth > innerHeight) navTip(b); else navTip(); });
+  n.addEventListener('mouseleave', () => { navTip(); navSel(); });
+  addEventListener('resize', () => requestAnimationFrame(() => navSel()));
+})();
 function fitScreen(id) {
   const el = $('#s-' + id); if (!el || id === 'cartoes' || id === 'clima' || !el.classList.contains('on')) return;
   const over = () => el.scrollHeight > el.clientHeight + 1;
@@ -2526,6 +2622,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const [a, b, c] = el.dataset.act.split(':'), arg = el.dataset.act.slice(a.length + 1);
   if (a === 'go') go(b);
+  else if (a === 'navx') navToggle();
   else if (a === 'mnmode') mnMode(el);
   else if (a === 'sp') { if (b === 'in') spLogin(); else spLogout(); }
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
@@ -2699,7 +2796,7 @@ const DICT = [
   ['Leitura de música', 'Lectura de música', 'Music access'], ['Lê qualquer player, sem Premium', 'Lee cualquier reproductor, sin Premium', 'Reads any player, no Premium needed'], ['Só no app Android', 'Solo en la app Android', 'Android app only'], ['Disponível no app Android', 'Disponible en la app Android', 'Available in the Android app'], ['Leitura de música desligada', 'Lectura de música desactivada', 'Music access is off'], ['Precisa do acesso às notificações', 'Necesita acceso a las notificaciones', 'Needs notification access'], ['Controle de música só no app Android', 'Control de música solo en la app Android', 'Music control only in the Android app'], ['Toque algo no Spotify, Amazon Music…', 'Reproduce algo en Spotify, Amazon Music…', 'Play something on Spotify, Amazon Music…'],
   ['Sem conexão para verificar', 'Sin conexión para comprobar', 'No connection to check'], ['Versão remota indisponível', 'Versión remota no disponible', 'Remote version unavailable'], ['Você já está na versão mais recente', 'Ya tienes la versión más reciente', "You're on the latest version"], ['Atualização automática só no app Android', 'Actualización automática solo en la app Android', 'Auto-update only in the Android app'], ['Atualizando…', 'Actualizando…', 'Updating…'], ['Atualizado', 'Actualizado', 'Updated'],
   ['Conecte o Gmail em Config > Contas para ver aqui.', 'Conecta Gmail en Ajustes > Cuentas para verlo aquí.', 'Connect Gmail in Settings > Accounts to see it here.'], ['Conecte o Google Agenda em Config > Contas para ver aqui.', 'Conecta Google Calendar en Ajustes > Cuentas para verlo aquí.', 'Connect Google Calendar in Settings > Accounts to see it here.'], ['Conecte o Notion em Config > Contas para ver aqui.', 'Conecta Notion en Ajustes > Cuentas para verlo aquí.', 'Connect Notion in Settings > Accounts to see it here.'], ['Conecte o intermediário em Config > Contas para falar com o Claude.', 'Conecta el intermediario en Ajustes > Cuentas para hablar con Claude.', 'Connect the gateway in Settings > Accounts to talk to Claude.'],
-  ['Sem dados', 'Sin datos', 'No data'], ['Painel', 'Panel', 'Dashboard'], ['Cor', 'Color', 'Color'], ['Floresta', 'Bosque', 'Forest'], ['Inverno', 'Invierno', 'Winter'], ['Deserto', 'Desierto', 'Desert'], ['Campo', 'Campo', 'Field'], ['Desfoque do vidro', 'Desenfoque del vidrio', 'Glass blur'], ['Escurecer o fundo', 'Oscurecer el fondo', 'Darken background'], ['Expediente', 'Jornada', 'Work hours'], ['Metas', 'Metas', 'Goals'], ['Clima', 'Clima', 'Weather'], ['Trabalho', 'Trabajo', 'Work'], ['Planejamento', 'Planificación', 'Planning'], ['Equilíbrio', 'Equilibrio', 'Balance'], ['agora', 'ahora', 'now'], ['Visibilidade', 'Visibilidad', 'Visibility'], ['Ver todos', 'Ver todos', 'See all'], ['NO PRAZO', 'A TIEMPO', 'ON TIME'], ['sem histórico', 'sin historial', 'no history'], ['Pequenas ações', 'Pequeñas acciones', 'Small actions'], ['grandes transformações', 'grandes transformaciones', 'big changes'], ['Sem metas hoje', 'Sin metas hoy', 'No goals today'], ['Toque para cadastrar', 'Toca para crear', 'Tap to add'], ['Expediente ainda não começou', 'La jornada aún no empezó', 'Work day has not started'], ['Seu dia no ritmo certo', 'Tu día va a buen ritmo', 'Your day is on pace'], ['Dia um pouco atrás', 'Día algo atrasado', 'A bit behind today'], ['Dia atrasado', 'Día atrasado', 'Behind today'], ['metas', 'metas', 'goals'], ['metas feitas', 'metas hechas', 'goals done'], ['convidados', 'invitados', 'guests'], ['até', 'hasta', 'by'], ['Nada na agenda.', 'Nada en la agenda.', 'Nothing scheduled.'], ['Conecte a agenda em Config.', 'Conecta la agenda en Config.', 'Connect your calendar in Settings.'], ['Conecte o Gmail em Config.', 'Conecta Gmail en Config.', 'Connect Gmail in Settings.'], ['Nova meta', 'Nueva meta', 'New goal'], ['Editar meta', 'Editar meta', 'Edit goal'], ['Dê um nome à meta', 'Ponle un nombre a la meta', 'Give the goal a name'], ['O horário-limite é opcional. As marcações zeram todo dia; a lista fica.', 'La hora límite es opcional. Las marcas se reinician cada día; la lista se queda.', 'The deadline is optional. Check marks reset every day; the list stays.'], ['Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.', 'Hora de inicio y de fin (0 a 24). Se usa para calcular el ritmo de las metas.', 'Start and end hour (0 to 24). Used to compute your goal pace.'], ['Nenhuma meta para hoje. Toque em adicionar para criar a primeira.', 'Ninguna meta para hoy. Toca añadir para crear la primera.', 'No goals for today. Tap add to create the first one.'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
+  ['Sem dados', 'Sin datos', 'No data'], ['Claro', 'Claro', 'Light'], ['Escuro', 'Oscuro', 'Dark'], ['Painel', 'Panel', 'Dashboard'], ['Cor', 'Color', 'Color'], ['Floresta', 'Bosque', 'Forest'], ['Inverno', 'Invierno', 'Winter'], ['Deserto', 'Desierto', 'Desert'], ['Campo', 'Campo', 'Field'], ['Desfoque do vidro', 'Desenfoque del vidrio', 'Glass blur'], ['Escurecer o fundo', 'Oscurecer el fondo', 'Darken background'], ['Expediente', 'Jornada', 'Work hours'], ['Metas', 'Metas', 'Goals'], ['Clima', 'Clima', 'Weather'], ['Trabalho', 'Trabajo', 'Work'], ['Planejamento', 'Planificación', 'Planning'], ['Equilíbrio', 'Equilibrio', 'Balance'], ['agora', 'ahora', 'now'], ['Visibilidade', 'Visibilidad', 'Visibility'], ['Ver todos', 'Ver todos', 'See all'], ['NO PRAZO', 'A TIEMPO', 'ON TIME'], ['sem histórico', 'sin historial', 'no history'], ['Pequenas ações', 'Pequeñas acciones', 'Small actions'], ['grandes transformações', 'grandes transformaciones', 'big changes'], ['Sem metas hoje', 'Sin metas hoy', 'No goals today'], ['Toque para cadastrar', 'Toca para crear', 'Tap to add'], ['Expediente ainda não começou', 'La jornada aún no empezó', 'Work day has not started'], ['Seu dia no ritmo certo', 'Tu día va a buen ritmo', 'Your day is on pace'], ['Dia um pouco atrás', 'Día algo atrasado', 'A bit behind today'], ['Dia atrasado', 'Día atrasado', 'Behind today'], ['metas', 'metas', 'goals'], ['metas feitas', 'metas hechas', 'goals done'], ['convidados', 'invitados', 'guests'], ['até', 'hasta', 'by'], ['Nada na agenda.', 'Nada en la agenda.', 'Nothing scheduled.'], ['Conecte a agenda em Config.', 'Conecta la agenda en Config.', 'Connect your calendar in Settings.'], ['Conecte o Gmail em Config.', 'Conecta Gmail en Config.', 'Connect Gmail in Settings.'], ['Nova meta', 'Nueva meta', 'New goal'], ['Editar meta', 'Editar meta', 'Edit goal'], ['Dê um nome à meta', 'Ponle un nombre a la meta', 'Give the goal a name'], ['O horário-limite é opcional. As marcações zeram todo dia; a lista fica.', 'La hora límite es opcional. Las marcas se reinician cada día; la lista se queda.', 'The deadline is optional. Check marks reset every day; the list stays.'], ['Hora de início e de fim (0 a 24). Usado para calcular o ritmo das metas.', 'Hora de inicio y de fin (0 a 24). Se usa para calcular el ritmo de las metas.', 'Start and end hour (0 to 24). Used to compute your goal pace.'], ['Nenhuma meta para hoje. Toque em adicionar para criar a primeira.', 'Ninguna meta para hoy. Toca añadir para crear la primera.', 'No goals for today. Tap add to create the first one.'], ['Tocando agora', 'Sonando ahora', 'Now playing'], ['Minimalista', 'Minimalista', 'Minimal'], ['Previsão do tempo', 'Pronóstico del tiempo', 'Weather forecast'], ['Próximos dias', 'Próximos días', 'Next days'], ['Sensação', 'Sensación', 'Feels like'], ['Umidade', 'Humedad', 'Humidity'], ['Vento', 'Viento', 'Wind'], ['Chuva hoje', 'Lluvia hoy', 'Rain today'], ['Índice UV', 'Índice UV', 'UV index'], ['% = chance de chuva', '% = prob. de lluvia', '% = chance of rain'], ['Nascer', 'Salida', 'Sunrise'], ['Pôr', 'Puesta', 'Sunset'],
   ['Céu limpo', 'Cielo despejado', 'Clear sky'], ['Parcialmente nublado', 'Parcialmente nublado', 'Partly cloudy'], ['Nublado', 'Nublado', 'Cloudy'], ['Neblina', 'Niebla', 'Fog'], ['Garoa', 'Llovizna', 'Drizzle'], ['Chuva', 'Lluvia', 'Rain'], ['Neve', 'Nieve', 'Snow'], ['Pancadas de chuva', 'Chubascos', 'Showers'], ['Tempestade', 'Tormenta', 'Storm'],
   ['limpo', 'despejado', 'clear'], ['com poucas nuvens', 'con pocas nubes', 'with few clouds'], ['nublado', 'nublado', 'cloudy'], ['com neblina', 'con niebla', 'foggy'], ['com garoa', 'con llovizna', 'drizzly'], ['com chuva', 'con lluvia', 'rainy'], ['com neve', 'con nieve', 'snowy'], ['com pancadas de chuva', 'con chubascos', 'with showers'], ['com tempestade', 'con tormenta', 'stormy'],
   ['ar bom', 'aire bueno', 'good air'], ['ar moderado', 'aire moderado', 'moderate air'], ['ar ruim', 'aire malo', 'poor air'], ['ar muito ruim', 'aire muy malo', 'very poor air'],

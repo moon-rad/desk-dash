@@ -2349,7 +2349,7 @@ function updateMusic() {
     if (!m.access) return set('Leitura de música desligada', 'Precisa do acesso às notificações', { dim: 1, msg: `<div class="add" style="justify-content:center"><button class="btn solid" data-act="media:access">Ligar acesso</button></div>` });
     if (!m.active) return set('Nada tocando', 'Toque algo no Spotify, Amazon Music…', { dim: 1 });
     const pct = m.duration > 0 ? Math.min(100, (m.position || 0) / m.duration * 100) : 0;
-    return set(m.title || 'Sem título', m.artist, { pct, art: m.art, playing: m.playing, pos: m.position || 0, dur: m.duration || 0, vol: typeof nat.setVolume === 'function' ? (typeof nat.getVolume === 'function' ? +nat.getVolume() : m.volume != null ? +m.volume : 50) : null });
+    return set(m.title || 'Sem título', m.artist, { pct, art: m.art, playing: m.playing, pos: m.position || 0, dur: m.duration || 0, vol: typeof nat.setVolume === 'function' ? (typeof nat.getVolume === 'function' ? (+nat.getVolume() >= 0 ? +nat.getVolume() : null) : m.volume != null ? +m.volume : 50) : null });
   }
   if (spConn()) {
     if (SP.err) return set('Spotify com problema', SP.err, { dim: 1 });

@@ -165,6 +165,9 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .o-hl{fill:#fff}
 #owl .o-sq,#owl .o-sl{fill:none;stroke:#d9f5f5;stroke-width:7;stroke-linecap:round;opacity:0}
 #owl .o-lid{fill:#000}
+/* piscada: pálpebras curvas (a de cima desce mais, a de baixo sobe um pouco); o olho continua redondo */
+#owl .o-bt,#owl .o-bb{fill:#000}
+#owl.s-wow .o-bt,#owl.s-wow .o-bb{opacity:0}
 /* das 20h às 7h os olhos ficam amarelinhos */
 #owl .o-disc{transition:fill 1.2s ease}
 #owl[data-eve="1"] .o-disc,#owl[data-eve="1"] .o-zz{fill:#ffe89a}
@@ -190,6 +193,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.hint .ow-hint{opacity:.45}
 /* olhando o ponteiro: pisca normalmente */
 #owl.s-watch .o-ov{animation:owblink 4.4s cubic-bezier(.45,.05,.3,1) infinite}
+/* olhando o ponteiro: pisca normalmente */
+#owl.s-watch .o-bt{animation:owblinkT 4.4s cubic-bezier(.45,.05,.3,1) infinite}
+/* olhando o ponteiro: pisca normalmente */
+#owl.s-watch .o-bb{animation:owblinkB 4.4s cubic-bezier(.45,.05,.3,1) infinite}
 /* brincadeiras com o ponteiro ou o dedo */
 #owl .o-ht{fill:#ff8fa3;opacity:0;transform-box:fill-box}
 #owl .o-st{fill:#ffe89a;opacity:0;transform-box:fill-box}
@@ -197,8 +204,14 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl .poke .o-sq{opacity:1!important;transition:opacity .15s ease}
 /* toque simples: uma piscadinha rápida com um pulinho (os olhos não mudam de tamanho) */
 #owl.pop .o-ov{animation:owpop .5s ease-in-out 1}
+/* toque simples: uma piscadinha rápida com um pulinho (os olhos não mudam de tamanho) */
+#owl.pop .o-bt{animation:owpopT .5s ease-in-out 1}
+/* toque simples: uma piscadinha rápida com um pulinho (os olhos não mudam de tamanho) */
+#owl.pop .o-bb{animation:owpopB .5s ease-in-out 1}
 #owl.pop .o-face{animation:owpopf .5s ease-out 1}
-@keyframes owpop{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes owpop{0%,100%{}45%{}}
+@keyframes owpopT{0%,100%{transform:translateY(0px)}45%{transform:translateY(58px)}}
+@keyframes owpopB{0%,100%{transform:translateY(0px)}45%{transform:translateY(-17px)}}
 @keyframes owpopf{0%,100%{transform:translateY(0)}35%{transform:translateY(-5px)}}
 #owl.boop .o-eL .o-trk{transform:translate(9px,6px)!important}
 #owl.boop .o-eR .o-trk{transform:translate(-9px,6px)!important}
@@ -260,6 +273,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* espia o relógio no canto e volta (também quando tem compromisso chegando) */
 #owl.s-clock .o-pup{animation:owclk 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-clock .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-clock .o-bt{animation:owblinkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-clock .o-bb{animation:owblinkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 @keyframes owclk{0%,10%,36%,62%,100%{transform:translate(0,0)}20%,30%{transform:translate(9px,8px)}46%,56%{transform:translate(9px,8px)}}
 /* e-mail novo: um envelope passa voando e ela acompanha */
 #owl.s-mail .o-ml{animation:owmlf 6s ease-in-out 1 both}
@@ -268,6 +283,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owmlp{0%,8%,94%,100%{transform:translate(0,0)}14%{transform:translate(-9px,-4px)}50%{transform:translate(0,-9px)}86%{transform:translate(9px,-4px)}}
 /* comemoração (meta concluída): pulinhos, olhos felizes e confete */
 #owl.s-cheer .o-ov{animation:owhov 6s cubic-bezier(.45,.05,.3,1) infinite}
+ olhos felizes e confete */
+#owl.s-cheer .o-bt{animation:owhovT 6s cubic-bezier(.45,.05,.3,1) infinite}
+ olhos felizes e confete */
+#owl.s-cheer .o-bb{animation:owhovB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-cheer .o-sq{animation:owhsq 6s ease-in-out infinite}
 #owl.s-cheer .o-face{animation:owhop 6s ease-in-out infinite}
 #owl.s-cheer .o-cf{animation-name:owconf;animation-duration:1.9s;animation-timing-function:linear;animation-iteration-count:infinite}
@@ -275,9 +294,13 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* espreguiçada (foco terminou) */
 #owl.s-stretch .o-face{animation:owstr 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-stretch .o-ov{animation:owstro 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-stretch .o-bt{animation:owstroT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-stretch .o-bb{animation:owstroB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-stretch .o-sq{animation:owstrq 6s ease-in-out infinite}
 @keyframes owstr{0%,12%,76%,100%{transform:translateY(0) scaleY(1)}34%,56%{transform:translateY(-9px) scaleY(1.07)}}
-@keyframes owstro{0%,18%,70%,100%{transform:scaleY(1);opacity:1}26%,62%{transform:scaleY(.2);opacity:0}}
+@keyframes owstro{0%,18%,70%,100%{opacity:1}26%,62%{opacity:0}}
+@keyframes owstroT{0%,18%,70%,100%{transform:translateY(0px)}26%,62%{transform:translateY(54.6px)}}
+@keyframes owstroB{0%,18%,70%,100%{transform:translateY(0px)}26%,62%{transform:translateY(-16px)}}
 @keyframes owstrq{0%,20%,68%,100%{opacity:0}27%,61%{opacity:1}}
 /* espirro: prepara duas vezes e solta */
 #owl.s-sneeze .o-lid{animation:owszl 6s ease-in-out infinite}
@@ -315,8 +338,12 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owseek{0%,18%,100%{transform:translate(-10px,0)}50%,68%{transform:translate(10px,0)}}
 @keyframes owseekf{0%,18%,100%{transform:rotate(-3deg)}50%,68%{transform:rotate(3deg)}}
 #owl.found .o-ov{animation:owfound .8s ease-in-out 1}
+#owl.found .o-bt{animation:owfoundT .8s ease-in-out 1}
+#owl.found .o-bb{animation:owfoundB .8s ease-in-out 1}
 #owl.found .o-face{animation:owpopf .5s ease-out 1}
-@keyframes owfound{0%,40%,100%{transform:scaleY(1)}20%,62%{transform:scaleY(.12)}}
+@keyframes owfound{0%,40%,100%{}20%,62%{}}
+@keyframes owfoundT{0%,40%,100%{transform:translateY(0px)}20%,62%{transform:translateY(58px)}}
+@keyframes owfoundB{0%,40%,100%{transform:translateY(0px)}20%,62%{transform:translateY(-17px)}}
 #owl.tired:not(.dizzy) .o-trk{transform:none!important}
 #owl.tired:not(.dizzy) .o-lid{transform:translateY(32px)}
 #owl.tired:not(.dizzy) .o-face{transform:translateY(5px)}
@@ -364,6 +391,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-moon .k-moon{opacity:1}
 #owl.s-moon .o-pup{animation:owmoonp 6s ease-in-out infinite}
 #owl.s-moon .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-moon .o-bt{animation:owblinkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-moon .o-bb{animation:owblinkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 @keyframes owmoonp{0%,8%,92%,100%{transform:translate(0,0)}20%,80%{transform:translate(-9px,-7px)}}
 #owl.s-shoot .k-ss{animation:owss 6s linear 1 both}
 #owl.s-shoot .o-pup{animation:owssp 6s ease-in-out 1 both}
@@ -412,6 +441,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* caretas */
 #owl.s-tongue .o-tg{animation:owtg 6s ease-in-out infinite}
 #owl.s-tongue .o-eR .o-ov{animation:owwk 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-tongue .o-eR .o-bt{animation:owwkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-tongue .o-eR .o-bb{animation:owwkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-tongue .o-eR .o-sq{animation:owwq 6s ease-in-out infinite}
 #owl.s-tongue .o-face{animation:owtgf 6s ease-in-out infinite}
 @keyframes owtg{0%,22%,68%,100%{transform:scaleY(0)}30%,60%{transform:scaleY(1)}36%,48%{transform:scaleY(1) rotate(-9deg)}42%,54%{transform:scaleY(1) rotate(9deg)}}
@@ -473,11 +504,15 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* 2. reflexo atrasado */
 #owl.s-mirror .o-rf{animation:owmr 6s ease-in-out 1 both}
 #owl.s-mirror .o-ov{animation:owmro 6s ease-in-out 1 both}
+#owl.s-mirror .o-bt{animation:owmroT 6s ease-in-out 1 both}
+#owl.s-mirror .o-bb{animation:owmroB 6s ease-in-out 1 both}
 #owl.s-mirror .o-rfe{animation:owmre 6s ease-in-out 1 both}
 #owl.s-mirror .o-face{animation:owmrf 6s ease-in-out 1 both}
 #owl.s-mirror .o-pup{animation:owmrp 6s ease-in-out 1 both}
 @keyframes owmr{0%,6%,88%,100%{opacity:0}12%,82%{opacity:.24}}
-@keyframes owmro{0%,17%,23%,27%,33%,100%{transform:scaleY(1)}20%,30%{transform:scaleY(.1)}}
+@keyframes owmro{0%,17%,23%,27%,33%,100%{}20%,30%{}}
+@keyframes owmroT{0%,17%,23%,27%,33%,100%{transform:translateY(0px)}20%,30%{transform:translateY(58px)}}
+@keyframes owmroB{0%,17%,23%,27%,33%,100%{transform:translateY(0px)}20%,30%{transform:translateY(-17px)}}
 @keyframes owmre{0%,25%,31%,35%,41%,55%,61%,100%{transform:scaleY(1)}28%,38%,58%{transform:scaleY(.1)}}
 @keyframes owmrf{0%,46%,86%,100%{transform:translateY(0)}54%,78%{transform:translateY(8px)}}
 @keyframes owmrp{0%,44%,90%,100%{transform:translate(0,0) scale(1)}52%,58%{transform:translate(0,8px) scale(1)}62%,82%{transform:translate(0,8px) scale(.7)}}
@@ -486,31 +521,43 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-bdrop .o-pup{animation:owbdp 6s ease-in-out 1 both}
 #owl.s-bdrop .o-lid{animation:owbdl 6s ease-in-out 1 both}
 #owl.s-bdrop .o-ov{animation:owbdo 6s ease-in-out 1 both}
+#owl.s-bdrop .o-bt{animation:owbdoT 6s ease-in-out 1 both}
+#owl.s-bdrop .o-bb{animation:owbdoB 6s ease-in-out 1 both}
 @keyframes owbd{0%,12%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.6,0,.9,.5)}19%,50%{transform:translateY(16px) rotate(0);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}57%,74%{transform:translateY(0) rotate(15deg);animation-timing-function:cubic-bezier(.2,1.8,.4,1)}78%,100%{transform:translateY(0) rotate(0)}}
 @keyframes owbdp{0%,13%,60%,100%{transform:translate(0,0)}20%,26%,32%,38%,46%{transform:translate(0,9px)}23%,35%{transform:translate(-2px,9px)}29%,41%{transform:translate(2px,9px)}64%,72%{transform:translate(0,7px)}}
 @keyframes owbdl{0%,44%,58%,100%{transform:translateY(0)}50%,54%{transform:translateY(18px)}}
-@keyframes owbdo{0%,82%,90%,100%{transform:scaleY(1)}86%{transform:scaleY(.1)}}
+@keyframes owbdo{0%,82%,90%,100%{}86%{}}
+@keyframes owbdoT{0%,82%,90%,100%{transform:translateY(0px)}86%{transform:translateY(58px)}}
+@keyframes owbdoB{0%,82%,90%,100%{transform:translateY(0px)}86%{transform:translateY(-17px)}}
 /* 4. coruja de 8 bits */
 #owl.s-pixel .o-eL,#owl.s-pixel .o-eR,#owl.s-pixel .o-beakg{animation:owpxh 6s step-end 1 both}
 #owl.s-pixel .o-px{animation:owpx 6s step-end 1 both}
 #owl.s-pixel .o-pxq{animation:owpxq 6s step-end 1 both}
 #owl.s-pixel .o-pxp,#owl.s-pixel .o-pxh{animation:owpxp 6s step-end 1 both}
 #owl.s-pixel .o-ov{animation:owpxk 6s ease-in-out 1 both}
+#owl.s-pixel .o-bt{animation:owpxkT 6s ease-in-out 1 both}
+#owl.s-pixel .o-bb{animation:owpxkB 6s ease-in-out 1 both}
 @keyframes owpxh{0%,80%{opacity:1}14%{opacity:0}}
 @keyframes owpx{0%,80%{opacity:0;transform:scaleY(1)}14%{opacity:1;transform:scaleY(1)}66%{opacity:1;transform:scaleY(.5)}}
 @keyframes owpxq{0%,62%{opacity:1}34%{opacity:0}}
 @keyframes owpxp{0%,60%{transform:translate(0,0)}44%{transform:translate(-12px,-12px)}}
-@keyframes owpxk{0%,10%,14%,80%,88%,100%{transform:scaleY(1)}12%,84%{transform:scaleY(.1)}}
+@keyframes owpxk{0%,10%,14%,80%,88%,100%{}12%,84%{}}
+@keyframes owpxkT{0%,10%,14%,80%,88%,100%{transform:translateY(0px)}12%,84%{transform:translateY(58px)}}
+@keyframes owpxkB{0%,10%,14%,80%,88%,100%{transform:translateY(0px)}12%,84%{transform:translateY(-17px)}}
 /* 5. tem alguém aí? */
 #owl.s-visit .k-vis{animation:owvs 6s ease-in-out 1 both}
 #owl.s-visit .k-vis s{animation:owvsb 6s ease-in-out 1 both}
 #owl.s-visit .o-pup{animation:owvsp 6s ease-in-out 1 both}
 #owl.s-visit .o-ov{animation:owvso 6s ease-in-out 1 both}
+#owl.s-visit .o-bt{animation:owvsoT 6s ease-in-out 1 both}
+#owl.s-visit .o-bb{animation:owvsoB 6s ease-in-out 1 both}
 #owl.s-visit .o-face{animation:owvsf 6s ease-in-out 1 both}
 @keyframes owvs{0%,8%,82%,100%{opacity:0}13%,79%{opacity:1}}
 @keyframes owvsb{0%,47%,51%,54%,58%,61%,65%,100%{transform:scaleY(1)}49%,56%,63%{transform:scaleY(.1)}}
 @keyframes owvsp{0%,14%,92%,100%{transform:translate(0,0)}20%,86%{transform:translate(-10px,6px)}}
-@keyframes owvso{0%,27%,33%,36%,42%,100%{transform:scaleY(1)}30%,39%{transform:scaleY(.1)}}
+@keyframes owvso{0%,27%,33%,36%,42%,100%{}30%,39%{}}
+@keyframes owvsoT{0%,27%,33%,36%,42%,100%{transform:translateY(0px)}30%,39%{transform:translateY(58px)}}
+@keyframes owvsoB{0%,27%,33%,36%,42%,100%{transform:translateY(0px)}30%,39%{transform:translateY(-17px)}}
 @keyframes owvsf{0%,66%,92%,100%{transform:rotate(0)}72%,86%{transform:rotate(-5deg)}}
 /* 6. rabisco no vidro */
 #owl.s-doodle .o-fg{animation:owgdf 6s ease-in-out 1 both}
@@ -543,9 +590,13 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-runaway .o-eR .o-pup{animation:owrw 6s cubic-bezier(.5,0,.3,1) 1 both}
 #owl.s-runaway .o-eL .o-pup{animation:owrwl 6s ease-in-out 1 both}
 #owl.s-runaway .o-ov{animation:owrwo 6s ease-in-out 1 both}
+#owl.s-runaway .o-bt{animation:owrwoT 6s ease-in-out 1 both}
+#owl.s-runaway .o-bb{animation:owrwoB 6s ease-in-out 1 both}
 @keyframes owrw{0%,12%,71%,100%{transform:translate(0,0)}21%,62%{transform:translate(-30px,41px)}}
 @keyframes owrwl{0%,22%,74%,100%{transform:translate(0,0)}28%,34%{transform:translate(-9px,0)}40%,46%{transform:translate(9px,0)}52%{transform:translate(-9px,2px)}58%,66%{transform:translate(0,-9px)}}
-@keyframes owrwo{0%,77%,83%,85%,91%,100%{transform:scaleY(1)}80%,88%{transform:scaleY(.1)}}
+@keyframes owrwo{0%,77%,83%,85%,91%,100%{}80%,88%{}}
+@keyframes owrwoT{0%,77%,83%,85%,91%,100%{transform:translateY(0px)}80%,88%{transform:translateY(58px)}}
+@keyframes owrwoB{0%,77%,83%,85%,91%,100%{transform:translateY(0px)}80%,88%{transform:translateY(-17px)}}
 /* 9. constelação errada */
 #owl.s-constel .o-cs{animation:owcg 6s linear 1 both}
 #owl.s-constel .o-cs circle{opacity:0;animation:owca .4s ease-out 1 both}
@@ -554,12 +605,16 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-constel .o-csl{animation:owcl 6s ease-in-out 1 both}
 #owl.s-constel .o-pup{animation:owcp 6s ease-in-out 1 both}
 #owl.s-constel .o-ov{animation:owco 6s ease-in-out 1 both}
+#owl.s-constel .o-bt{animation:owcoT 6s ease-in-out 1 both}
+#owl.s-constel .o-bb{animation:owcoB 6s ease-in-out 1 both}
 @keyframes owcg{0%,84%{opacity:1}92%,100%{opacity:0}}
 @keyframes owca{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
 @keyframes owcl{0%,38%{stroke-dashoffset:100}54%,100%{stroke-dashoffset:0}}
 @keyframes owce{0%,54%,66%,70%{opacity:0}57%,65%,71%,100%{opacity:1}}
 @keyframes owcp{0%,6%,94%,100%{transform:translate(0,0)}10%{transform:translate(10px,-7px)}16%{transform:translate(8px,-9px)}22%{transform:translate(6px,-7px)}28%{transform:translate(8px,-5px)}34%{transform:translate(5px,-9px)}40%,88%{transform:translate(8px,-7px)}}
-@keyframes owco{0%,74%,82%,100%{transform:scaleY(1)}78%{transform:scaleY(.1)}}
+@keyframes owco{0%,74%,82%,100%{}78%{}}
+@keyframes owcoT{0%,74%,82%,100%{transform:translateY(0px)}78%{transform:translateY(58px)}}
+@keyframes owcoB{0%,74%,82%,100%{transform:translateY(0px)}78%{transform:translateY(-17px)}}
 /* 10. o último z (dormindo, não acorda) e o sonho */
 #owl.zstuck .o-zl{animation:owzl 5s ease-in-out 1 both}
 #owl.zstuck .o-mouth{animation:owzm 5s ease-in-out 1 both}
@@ -587,15 +642,25 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-spot .o-mouth{animation:owspm 6s ease-in-out 1 both}
 #owl.s-spot .o-pup{animation:owspp 6s ease-in-out 1 both}
 #owl.s-spot .o-eR .o-ov{animation:owspw 6s ease-in-out 1 both}
+#owl.s-spot .o-eR .o-bt{animation:owspwT 6s ease-in-out 1 both}
+#owl.s-spot .o-eR .o-bb{animation:owspwB 6s ease-in-out 1 both}
 @keyframes owsp{0%,56%,87%{opacity:0}10%,78%{opacity:1}}
 @keyframes owspm{0%,22%,40%,100%{transform:scaleY(0)}27%,35%{transform:scaleY(.9)}}
 @keyframes owspp{0%,36%,52%,100%{transform:translate(0,0)}41%,47%{transform:translate(7px,-8px)}}
-@keyframes owspw{0%,79%,86%,100%{transform:scaleY(1)}82%{transform:scaleY(.1)}}
+@keyframes owspw{0%,79%,86%,100%{}82%{}}
+@keyframes owspwT{0%,79%,86%,100%{transform:translateY(0px)}82%{transform:translateY(58px)}}
+@keyframes owspwB{0%,79%,86%,100%{transform:translateY(0px)}82%{transform:translateY(-17px)}}
 /* 13. morse no escuro */
 #owl.s-morse .o-ov{animation:owms 6s linear 1 both}
+/* 13. morse no escuro */
+#owl.s-morse .o-bt{animation:owmsT 6s linear 1 both}
+/* 13. morse no escuro */
+#owl.s-morse .o-bb{animation:owmsB 6s linear 1 both}
 #owl.s-morse .o-pup{animation:owmsp 6s ease-in-out 1 both}
 #owl.s-morse .o-lid{animation:owmsl 6s ease-in-out 1 both}
-@keyframes owms{0%,6%,10%,13%,22%,25%,29%,46%,53%,57%,67%,71%,77%,100%{transform:scaleY(1)}8%,14%,21%,27%,48%,51%,59%,65%,73%,75%{transform:scaleY(.1)}}
+@keyframes owms{0%,6%,10%,13%,22%,25%,29%,46%,53%,57%,67%,71%,77%,100%{}8%,14%,21%,27%,48%,51%,59%,65%,73%,75%{}}
+@keyframes owmsT{0%,6%,10%,13%,22%,25%,29%,46%,53%,57%,67%,71%,77%,100%{transform:translateY(0px)}8%,14%,21%,27%,48%,51%,59%,65%,73%,75%{transform:translateY(58px)}}
+@keyframes owmsB{0%,6%,10%,13%,22%,25%,29%,46%,53%,57%,67%,71%,77%,100%{transform:translateY(0px)}8%,14%,21%,27%,48%,51%,59%,65%,73%,75%{transform:translateY(-17px)}}
 @keyframes owmsp{0%,28%,46%,78%,96%,100%{transform:translate(0,0)}32%,42%{transform:translate(0,-5px)}83%,93%{transform:translate(9px,2px)}}
 @keyframes owmsl{0%,78%,96%,100%{transform:translateY(0)}83%,93%{transform:translateY(20px)}}
 /* relógio: visita, sopro, tique-taque, minuto, hora cheia, meia-noite, mão boba */
@@ -634,6 +699,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-wings .o-wg.w2{animation-name:owwg2}
 #owl.s-wings .o-face{animation:owstr 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-wings .o-ov{animation:owstro 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-wings .o-bt{animation:owstroT 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-wings .o-bb{animation:owstroB 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-wings .o-sq{animation:owstrq 6s ease-in-out 1 both}
 @keyframes owwg{0%,18%,74%,100%{opacity:0;transform:rotate(40deg) scale(.4)}32%,60%{opacity:.9;transform:rotate(0) scale(1)}46%{opacity:.9;transform:rotate(-9deg) scale(1.05)}}
 @keyframes owwg2{0%,18%,74%,100%{opacity:0;transform:rotate(-40deg) scale(.4)}32%,60%{opacity:.9;transform:rotate(0) scale(1)}46%{opacity:.9;transform:rotate(9deg) scale(1.05)}}
@@ -649,24 +716,40 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl[data-day="1"] .ow-t,#owl[data-day="1"] .ow-sum .t{color:var(--owc)}
 /* resumo e "olhando em volta": pisca devagar e passeia o olhar */
 #owl.s-sum .o-ov,#owl.s-idle .o-ov,#owl.s-tilt .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+/* resumo e "olhando em volta": pisca devagar e passeia o olhar */
+#owl.s-sum .o-bt,#owl.s-idle .o-bt,#owl.s-tilt .o-bt{animation:owblinkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+/* resumo e "olhando em volta": pisca devagar e passeia o olhar */
+#owl.s-sum .o-bb,#owl.s-idle .o-bb,#owl.s-tilt .o-bb{animation:owblinkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-sum .o-pup,#owl.s-idle .o-pup{animation:owlook 6s cubic-bezier(.45,.05,.3,1) infinite}
-@keyframes owblink{0%,42%,55%,100%{transform:scaleY(1)}48.5%{transform:scaleY(.1)}}
+@keyframes owblink{0%,46%,54%,100%{}48%,49%{}}
+@keyframes owblinkT{0%,46%,54%,100%{transform:translateY(0px)}48%,49%{transform:translateY(58px)}}
+@keyframes owblinkB{0%,46%,54%,100%{transform:translateY(0px)}48%,49%{transform:translateY(-17px)}}
 @keyframes owlook{0%,14%{transform:translate(0,0)}27%,44%{transform:translate(-6px,1px)}58%,74%{transform:translate(5px,-1px)}88%,100%{transform:translate(0,0)}}
 /* acordada, fora do horário da noite: brincadeiras que se alternam */
 #owl.s-wink .o-eR .o-ov{animation:owwk 6s cubic-bezier(.45,.05,.3,1) infinite}
+ fora do horário da noite: brincadeiras que se alternam */
+#owl.s-wink .o-eR .o-bt{animation:owwkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+ fora do horário da noite: brincadeiras que se alternam */
+#owl.s-wink .o-eR .o-bb{animation:owwkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-wink .o-eR .o-sq{animation:owwq 6s ease-in-out infinite}
 #owl.s-wink .o-eL .o-pup{animation:owwp 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-wink .o-face{animation:owwf 6s cubic-bezier(.45,.05,.3,1) infinite}
-@keyframes owwk{0%,24%,64%,100%{transform:scaleY(1);opacity:1}32%,55%{transform:scaleY(.15);opacity:0}}
+@keyframes owwk{0%,24%,64%,100%{opacity:1}32%,55%{opacity:0}}
+@keyframes owwkT{0%,24%,64%,100%{transform:translateY(0px)}32%,55%{transform:translateY(58px)}}
+@keyframes owwkB{0%,24%,64%,100%{transform:translateY(0px)}32%,55%{transform:translateY(-17px)}}
 @keyframes owwq{0%,26%,62%,100%{opacity:0}33%,54%{opacity:1}}
 @keyframes owwp{0%,16%,72%,100%{transform:translate(0,0)}29%,56%{transform:translate(6px,0)}}
 @keyframes owwf{0%,18%,72%,100%{transform:rotate(0)}32%,54%{transform:rotate(5deg)}}
 #owl.s-roll .o-pup{animation:owroll 6s linear infinite}
 @keyframes owroll{0%,12%{transform:translate(0,0)}20.0%{transform:translate(0.0px,-9.0px)}23.6%{transform:translate(6.4px,-6.4px)}27.2%{transform:translate(9.0px,0.0px)}30.9%{transform:translate(6.4px,6.4px)}34.5%{transform:translate(0.0px,9.0px)}38.1%{transform:translate(-6.4px,6.4px)}41.8%{transform:translate(-9.0px,0.0px)}45.4%{transform:translate(-6.4px,-6.4px)}49.0%{transform:translate(-0.0px,-9.0px)}52.6%{transform:translate(6.4px,-6.4px)}56.2%{transform:translate(9.0px,-0.0px)}59.9%{transform:translate(6.4px,6.4px)}63.5%{transform:translate(0.0px,9.0px)}67.1%{transform:translate(-6.4px,6.4px)}70.8%{transform:translate(-9.0px,0.0px)}74.4%{transform:translate(-6.4px,-6.4px)}78.0%{transform:translate(-0.0px,-9.0px)}88%,100%{transform:translate(0,0)}}
 #owl.s-happy .o-ov{animation:owhov 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-happy .o-bt{animation:owhovT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-happy .o-bb{animation:owhovB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-happy .o-sq{animation:owhsq 6s ease-in-out infinite}
 #owl.s-happy .o-face{animation:owhop 6s ease-in-out infinite}
-@keyframes owhov{0%,12%,88%,100%{transform:scaleY(1);opacity:1}20%,80%{transform:scaleY(.2);opacity:0}}
+@keyframes owhov{0%,12%,88%,100%{opacity:1}20%,80%{opacity:0}}
+@keyframes owhovT{0%,12%,88%,100%{transform:translateY(0px)}20%,80%{transform:translateY(54.6px)}}
+@keyframes owhovB{0%,12%,88%,100%{transform:translateY(0px)}20%,80%{transform:translateY(-16px)}}
 @keyframes owhsq{0%,14%,86%,100%{opacity:0}21%,79%{opacity:1}}
 @keyframes owhop{0%,18%,86%,100%{transform:translateY(0)}26%,42%,58%{transform:translateY(-8px)}34%,50%,66%{transform:translateY(2px)}74%{transform:translateY(-5px)}}
 #owl.s-wow .o-ov{animation:owwow 6s cubic-bezier(.45,.05,.3,1) infinite}
@@ -695,19 +778,25 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-music .o-hp,#owl.s-groove .o-hp{opacity:1}
 #owl.s-groove .o-face{animation:owgb 6s ease-in-out infinite}
 #owl.s-groove .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-groove .o-bt{animation:owblinkT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-groove .o-bb{animation:owblinkB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-groove .o-pup{animation:owgp 6s ease-in-out infinite}
 @keyframes owgb{0%,6%,94%,100%{transform:translateY(0)}14%,30%,46%,62%,78%{transform:translateY(4px)}22%,38%,54%,70%,86%{transform:translateY(-1px)}}
 @keyframes owgp{0%,6%,94%,100%{transform:translate(0,0)}14%,30%,46%,62%,78%{transform:translate(0,3px)}22%,38%,54%,70%,86%{transform:translate(0,1px)}}
 #owl.s-music .o-face{animation:owmb 6s ease-in-out infinite}
 #owl.s-music .o-pup{animation:owmp 6s ease-in-out infinite}
 #owl.s-music .o-ov{animation:owmo 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-music .o-bt{animation:owmoT 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-music .o-bb{animation:owmoB 6s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-music .o-sq{animation:owmq 6s ease-in-out infinite}
 #owl.s-music .o-nt,#owl.s-groove .o-nt{animation:ownt 3s ease-out infinite}
 #owl.s-music .o-nt.n2,#owl.s-groove .o-nt.n2{animation-delay:1s}
 #owl.s-music .o-nt.n3,#owl.s-groove .o-nt.n3{animation-delay:2s}
 @keyframes owmb{0%,6%,94%,100%{transform:translateY(0) rotate(0)}14%,30%,46%,62%,78%{transform:translateY(3px) rotate(-5deg)}22%,38%,54%,70%,86%{transform:translateY(3px) rotate(5deg)}18%,26%,34%,42%,50%,58%,66%,74%,82%{transform:translateY(-2px) rotate(0)}}
 @keyframes owmp{0%,6%,48%,100%{transform:translate(0,0)}14%,30%{transform:translate(-5px,1px)}22%,38%{transform:translate(5px,1px)}}
-@keyframes owmo{0%,46%,90%,100%{transform:scaleY(1);opacity:1}53%,82%{transform:scaleY(.2);opacity:0}}
+@keyframes owmo{0%,46%,90%,100%{opacity:1}53%,82%{opacity:0}}
+@keyframes owmoT{0%,46%,90%,100%{transform:translateY(0px)}53%,82%{transform:translateY(54.6px)}}
+@keyframes owmoB{0%,46%,90%,100%{transform:translateY(0px)}53%,82%{transform:translateY(-16px)}}
 @keyframes owmq{0%,48%,88%,100%{opacity:0}54%,81%{opacity:1}}
 @keyframes ownt{0%{opacity:0;transform:translate(0,12px) rotate(-8deg)}20%{opacity:.9}100%{opacity:0;transform:translate(6px,-30px) rotate(10deg)}}
 /* pescando de sono: as pálpebras descem devagar, a cabeça cai, ela se assusta e se recompõe */
@@ -728,13 +817,17 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* sonolenta (6h–7h): olhos pesados e um bocejo de vez em quando, em laço */
 #owl.s-drowsy .o-lid{animation:owdl 9s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-drowsy .o-ov{animation:owdo 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-bt{animation:owdoT 9s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-drowsy .o-bb{animation:owdoB 9s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-drowsy .o-sq{animation:owdq 9s ease-in-out infinite}
 #owl.s-drowsy .o-mouth{animation:owdm 9s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-drowsy .o-beakg{animation:owdb 9s cubic-bezier(.45,.05,.3,1) infinite}
 #owl.s-drowsy .o-face{animation:owdf 9s ease-in-out infinite}
 #owl.s-drowsy .o-pup{transform:translateY(4px)}
 @keyframes owdl{0%,100%{transform:translateY(36px)}22%{transform:translateY(30px)}34%,60%{transform:translateY(46px)}76%{transform:translateY(28px)}}
-@keyframes owdo{0%,34%,64%,100%{transform:scaleY(1);opacity:1}40%,57%{transform:scaleY(.25);opacity:0}}
+@keyframes owdo{0%,34%,64%,100%{opacity:1}40%,57%{opacity:0}}
+@keyframes owdoT{0%,34%,64%,100%{transform:translateY(0px)}40%,57%{transform:translateY(51.2px)}}
+@keyframes owdoB{0%,34%,64%,100%{transform:translateY(0px)}40%,57%{transform:translateY(-15px)}}
 @keyframes owdq{0%,36%,62%,100%{opacity:0}41%,56%{opacity:1}}
 @keyframes owdm{0%,36%,64%,100%{transform:scaleY(0)}44%,56%{transform:scaleY(1)}}
 @keyframes owdb{0%,36%,64%,100%{transform:translateY(0)}44%,56%{transform:translateY(-4px)}}
@@ -742,6 +835,8 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 /* acordando (toca uma vez): os olhos surgem fechados, entreabrem, um bocejo comprido, e abrem um de cada vez */
 #owl.s-yawn .o-sl{animation:owyf 6s ease-in-out 1 both}
 #owl.s-yawn .o-ov{animation:owyo 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-yawn .o-bt{animation:owyoT 6s cubic-bezier(.45,.05,.3,1) 1 both}
+#owl.s-yawn .o-bb{animation:owyoB 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-yawn .o-lid{animation:owyl 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-yawn .o-eR .o-lid{animation-name:owylr}
 #owl.s-yawn .o-sq{animation:owyq 6s ease-in-out 1 both}
@@ -749,7 +844,9 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-yawn .o-beakg{animation:owyb 6s cubic-bezier(.45,.05,.3,1) 1 both}
 #owl.s-yawn .o-face{animation:owys 6s ease-in-out 1 both}
 @keyframes owyf{0%{opacity:.8}10%,100%{opacity:0}}
-@keyframes owyo{0%{transform:scaleY(1);opacity:0}10%,34%{transform:scaleY(1);opacity:1}41%,57%{transform:scaleY(.25);opacity:0}66%,100%{transform:scaleY(1);opacity:1}}
+@keyframes owyo{0%{opacity:0}10%,34%{opacity:1}41%,57%{opacity:0}66%,100%{opacity:1}}
+@keyframes owyoT{0%{transform:translateY(0px)}10%,34%{transform:translateY(0px)}41%,57%{transform:translateY(51.2px)}66%,100%{transform:translateY(0px)}}
+@keyframes owyoB{0%{transform:translateY(0px)}10%,34%{transform:translateY(0px)}41%,57%{transform:translateY(-15px)}66%,100%{transform:translateY(0px)}}
 @keyframes owyl{0%,10%{transform:translateY(60px)}26%,34%{transform:translateY(42px)}64%{transform:translateY(46px)}80%,100%{transform:translateY(0)}}
 @keyframes owylr{0%,10%{transform:translateY(60px)}26%,34%{transform:translateY(42px)}64%,76%{transform:translateY(46px)}92%,100%{transform:translateY(0)}}
 @keyframes owyq{0%,36%,63%,100%{opacity:0}42%,57%{opacity:1}}
@@ -758,13 +855,19 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owys{0%,34%,68%,100%{transform:translateY(0)}46%,56%{transform:translateY(-5px)}}
 /* café (animação do Sam, 6 s) */
 #owl.s-coffee .o-ov{animation:owcov 6s ease-in-out 1 both}
+ 6 s) */
+#owl.s-coffee .o-bt{animation:owcovT 6s ease-in-out 1 both}
+ 6 s) */
+#owl.s-coffee .o-bb{animation:owcovB 6s ease-in-out 1 both}
 #owl.s-coffee .o-pup{animation:owclook 6s ease-in-out 1 both}
 #owl.s-coffee .o-sq{animation:owcsq 6s ease-in-out 1 both}
 #owl.s-coffee .o-mug{animation:owsip 6s cubic-bezier(.45,0,.25,1) 1 both;transform-origin:150px 108px}
 #owl.s-coffee .o-beakg{animation:owdip 6s ease-in-out 1 both;transform-origin:120px 100px}
 #owl.s-coffee .o-stm{animation:owsteam 2.2s ease-in-out infinite}
 @keyframes owclook{0%,6%{transform:translate(0,0)}10%,16%{transform:translate(-6px,1px)}22%,28%{transform:translate(4px,0)}30%,70%{transform:translate(0,0)}74%,80%{transform:translate(5px,-1px)}86%,100%{transform:translate(0,0)}}
-@keyframes owcov{0%,14%,18%,32%,56%,75%,79%,100%{transform:scaleY(1);opacity:1}16%{transform:scaleY(.12)}35%,50%{transform:scaleY(.25);opacity:0}54%{transform:scaleY(1);opacity:1}77%{transform:scaleY(.12)}}
+@keyframes owcov{0%,14%,18%,32%,56%,75%,79%,100%{opacity:1}16%{}35%,50%{opacity:0}54%{opacity:1}77%{}}
+@keyframes owcovT{0%,14%,18%,32%,56%,75%,79%,100%{transform:translateY(0px)}16%{transform:translateY(58px)}35%,50%{transform:translateY(51.2px)}54%{transform:translateY(0px)}77%{transform:translateY(58px)}}
+@keyframes owcovB{0%,14%,18%,32%,56%,75%,79%,100%{transform:translateY(0px)}16%{transform:translateY(-17px)}35%,50%{transform:translateY(-15px)}54%{transform:translateY(0px)}77%{transform:translateY(-17px)}}
 @keyframes owcsq{0%,32%{opacity:0}36%,49%{opacity:1}53%,100%{opacity:0}}
 @keyframes owsip{0%,12%{transform:translate(0,48px) rotate(0);opacity:0}28%{transform:translate(0,0) rotate(0);opacity:1}38%,46%{transform:translate(-2px,0) rotate(-16deg);opacity:1}54%{transform:translate(0,0) rotate(0);opacity:1}66%,100%{transform:translate(0,48px) rotate(0);opacity:0}}
 @keyframes owdip{0%,34%,50%,100%{transform:translateY(0)}40%,46%{transform:translateY(3px)}}
@@ -3239,7 +3342,7 @@ let SS_ACT = Date.now(), SS_WX = '';
 /* ---------- modo noite: coruja ---------- */
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
-  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-xh" d="M0 13C-17 1 -13 -12 -5.500 -12Q0 -12 0 -5.500Q0 -12 5.500 -12C13 -12 17 1 0 13Z"/><path class="o-xs" d="M0 -15L4.400 -5L15 -4.600L6.600 2.400L9.300 13L0 7L-9.300 13L-6.600 2.400L-15 -4.600L-4.400 -5Z"/><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
+  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-xh" d="M0 13C-17 1 -13 -12 -5.500 -12Q0 -12 0 -5.500Q0 -12 5.500 -12C13 -12 17 1 0 13Z"/><path class="o-xs" d="M0 -15L4.400 -5L15 -4.600L6.600 2.400L9.300 13L0 7L-9.300 13L-6.600 2.400L-15 -4.600L-4.400 -5Z"/><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><path class="o-bt" d="M-34 -90H34V-34Q0 -46 -34 -34Z"/><path class="o-bb" d="M-34 90H34V33Q0 45 -34 33Z"/><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
   return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}${owlPx()}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-bl" cx="48" cy="107" rx="12" ry="6.5"/><ellipse class="o-bl" cx="192" cy="107" rx="12" ry="6.5"/><path class="o-sw" d="M208 30q8 11 0 17q-8-6 0-17z"/><path class="o-sz" d="M108 126l-7 11M120 129v13M132 126l7 11"/><path class="o-br" d="M142 27Q164 15 186 29"/><path class="o-tg" d="M113 110Q113 130 120 130Q127 130 127 110Z"/><g class="o-hat h-hallo"><path fill="#7a5cc0" d="M86 27L116 -14L129 1L152 27Z"/><path fill="#f6a21e" d="M94 16H146L150 24H90Z"/><ellipse fill="#7a5cc0" cx="119" cy="28" rx="52" ry="6"/></g><g class="o-hat h-junina"><ellipse fill="#d9a94e" cx="120" cy="27" rx="58" ry="7"/><path fill="#f0cc7a" d="M92 26Q94 -2 120 -2Q146 -2 148 26Z"/><path fill="none" stroke="#c0392b" stroke-width="5" d="M93 19H147"/></g><g class="o-hat h-carn"><circle cx="76" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><circle cx="164" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><path fill="#3ddc97" d="M40 42Q24 18 36 4Q47 20 50 36Z"/><path fill="#ffd23f" d="M200 42Q216 18 204 4Q193 20 190 36Z"/><circle fill="#ff5d7a" cx="120" cy="60" r="5"/></g><g class="o-hat h-pascoa"><ellipse fill="#f4f1de" cx="98" cy="6" rx="9" ry="24" transform="rotate(-10 98 6)"/><ellipse fill="#ffb3c1" cx="98" cy="8" rx="4" ry="16" transform="rotate(-10 98 8)"/><ellipse fill="#f4f1de" cx="142" cy="6" rx="9" ry="24" transform="rotate(10 142 6)"/><ellipse fill="#ffb3c1" cx="142" cy="8" rx="4" ry="16" transform="rotate(10 142 8)"/></g><g class="o-hat h-br" fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#1faa59" d="M38 99l18 8M184 107l18-8"/><path stroke="#ffd23f" d="M36 108l18 8M186 116l18-8"/></g><g class="o-hat h-xmas"><path fill="#e5484d" d="M82 24Q98 -36 150 -16Q170 -6 172 18L160 8Q150 -2 150 24Z"/><rect fill="#fff" x="74" y="18" width="84" height="14" rx="7"/><circle fill="#fff" cx="172" cy="20" r="8"/></g><g class="o-hat h-party"><path fill="#7c8cff" d="M97 28L120 -8L143 28Z"/><path fill="none" stroke="#ffe89a" stroke-width="3.5" d="M106 14l25 6M113 2l13 3.5"/><circle fill="#ff8fa3" cx="120" cy="-9" r="5"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-rf"><g transform="translate(76 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g><g transform="translate(164 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g></g><ellipse class="o-fg" cx="120" cy="138" rx="36" ry="19"/><path class="o-dd o-dd1" d="M109 133v.1"/><path class="o-dd o-dd2" d="M131 133v.1"/><path class="o-dd o-dds" d="M108 140Q120 151 132 140"/><circle class="o-ball" cx="34" cy="0" r="5"/><g class="o-cs"><path class="o-csl" pathLength="100" d="M236 4L214 -10L194 4L214 18L236 4M194 4L180 -8L180 16L194 4"/><circle cx="236" cy="4" r="2.2"/><circle cx="214" cy="-10" r="2.2"/><circle cx="194" cy="4" r="2.2"/><circle cx="214" cy="18" r="2.2"/><circle cx="180" cy="-8" r="2.2"/><circle cx="180" cy="16" r="2.2"/><circle class="o-cse" cx="224" cy="2" r="1.6"/></g><text class="o-zl" x="124" y="122" font-size="15">z</text><g class="o-dr"><circle cx="196" cy="16" r="3"/><circle cx="206" cy="4" r="5"/><circle cx="222" cy="-12" r="15"/><text class="o-drt" x="222" y="-6" font-size="17" text-anchor="middle">☾</text></g><path class="o-bk" d="M96 130Q108 124 120 130Q132 124 144 130V148Q132 142 120 148Q108 142 96 148ZM120 130V148"/><path class="o-wg" d="M40 70Q8 76 4 112Q22 100 44 100"/><path class="o-wg w2" d="M200 70Q232 76 236 112Q218 100 196 100"/><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><path class="o-rn" d="M36 -30v11M92 -46v11M150 -34v11M204 -50v11M66 -78v11M178 -86v11"/><circle class="o-fly" r="3.2"/><text class="o-ml" x="-10" y="16" font-size="24">✉</text><rect class="o-cf c0" x="18" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.00s"/><rect class="o-cf c1" x="44" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.37s"/><rect class="o-cf c2" x="70" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.74s"/><rect class="o-cf c3" x="96" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.11s"/><rect class="o-cf c0" x="122" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.48s"/><rect class="o-cf c1" x="148" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.85s"/><rect class="o-cf c2" x="174" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.32s"/><rect class="o-cf c3" x="200" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.69s"/><rect class="o-cf c0" x="226" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.06s"/><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 /* olhos e bico em blocos, para a cena de 8 bits */
@@ -3373,15 +3476,15 @@ function owlSnow() { const d = new Date(); if (d.getMonth() === 11 && d.getDate(
 /* chacoalhar o aparelho deixa ela tonta */
 const OW_SHK = { t: [], a: null };
 addEventListener('devicemotion', e => { const g = e.accelerationIncludingGravity; if (!OW.on || !g || g.x == null) return; const p = OW_SHK.a; OW_SHK.a = [g.x, g.y, g.z]; if (!p) return;
-  const now = Date.now(); if (Math.hypot(g.x - p[0], g.y - p[1], g.z - p[2]) > 13) OW_SHK.t.push(now); OW_SHK.t = OW_SHK.t.filter(t => now - t < 1200);
-  if (OW_SHK.t.length >= 4 && !OW.wake && OW_FUN.includes(OW.st)) { OW_SHK.t = []; if (OW.force) OW.force = now; owlFx('dizzy', 3200); owlSnow(); } });
+  const now = Date.now(); if (Math.hypot(g.x - p[0], g.y - p[1], g.z - p[2]) > 16) OW_SHK.t.push(now); OW_SHK.t = OW_SHK.t.filter(t => now - t < 1500);
+  if (OW_SHK.t.length >= 6 && !OW.wake && OW_FUN.includes(OW.st)) { OW_SHK.t = []; if (OW.force) OW.force = now; owlFx('dizzy', 3200); owlSnow(); } });
 function owlFxOff(name) { if (OW.fx && OW.fx[name]) { clearTimeout(OW.fx[name]); delete OW.fx[name]; } const o = $('#owl'); if (o) o.classList.remove(name); }
 function owlFx(name, ms) { const el = $('#owl'); if (!el) return; OW.fx = OW.fx || {}; clearTimeout(OW.fx[name]); el.classList.add(name); OW.fx[name] = setTimeout(() => { delete OW.fx[name]; const o = $('#owl'); if (o) o.classList.remove(name); }, ms); }
 function owlGeo() { const el = $('#owl'), d = $$('.o-disc', el).map(x => x.getBoundingClientRect()), b = $('.o-beak', el).getBoundingClientRect(); return { el, d, b, k: ($('svg', el).getBoundingClientRect().width / 240) || 1 }; }
 function owlLook(x, y) {
   const g = owlGeo(), awake = OW_FUN.includes(OW.st) || OW.st === 'sum'; let hit = -1;
   if (OW.away) { OW.away = false; owlFxOff('seek'); if (awake) owlFx('found', 900); }
-  g.d.forEach((r, i) => { const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, a = 11 * (1 - Math.exp(-d / (70 * g.k))), t = $$('.o-trk', g.el)[i]; if (t) t.style.transform = `translate(${(dx / d * a).toFixed(1)}px,${(dy / d * a).toFixed(1)}px)`; if (d < r.width * .46) hit = i; });
+  g.d.forEach((r, i) => { const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, a = 14.5 * (1 - Math.exp(-d / (55 * g.k))), t = $$('.o-trk', g.el)[i]; if (t) t.style.transform = `translate(${(dx / d * a).toFixed(1)}px,${(dy / d * a).toFixed(1)}px)`; if (d < r.width * .46) hit = i; });
   if (!OW.trk) { OW.trk = true; g.el.classList.add('trk'); }
   if (OW.force && OW_FUN.includes(OW.st)) { OW.force = Date.now(); if (OW.st !== 'watch' && OW.st !== 'music' && OW.st !== 'groove') owlSet('watch'); }
   clearTimeout(OW.trkT); OW.trkT = setTimeout(() => { OW.trk = false; const o = $('#owl'); if (o) { o.classList.remove('trk'); $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); $$('.poke', o).forEach(e => e.classList.remove('poke')); } if (OW.on && OW.st === 'watch') owlSet('idle'); }, 3000);
@@ -3412,7 +3515,10 @@ function owlLook(x, y) {
   /* ponteiro parado em cima do rosto: ela fica tímida */
   clearTimeout(OW.shyT); const onFace = x > g.d[0].left && x < g.d[1].right && y > top && y < g.b.bottom + 4;
   if (onFace && !OW.down) OW.shyT = setTimeout(() => { if (OW.on && !(OW.fx && (OW.fx.pet || OW.fx.dizzy || OW.fx.boop || OW.fx.tickle))) owlFx('shy', 3800); }, 2300);
-  if (fast && OW_PT.revs.length >= 3) { OW_PT.revs = []; OW_PT.path = []; if (OW.fx && OW.fx.pet) { clearTimeout(OW.fx.pet); delete OW.fx.pet; g.el.classList.remove('pet'); } owlFx('dizzy', 3200); owlSnow(); }
+  /* tontura: só com vai e vem largo, rápido e insistente (5 viradas em 2 s) */
+  const dz = x - (OW_PT.xd == null ? x : OW_PT.xd); if (OW_PT.xd == null) OW_PT.xd = x; if (Math.abs(dz) > 60 * g.k) { const dr = dz > 0 ? 1 : -1; if (OW_PT.dird && dr !== OW_PT.dird) (OW_PT.revsD = OW_PT.revsD || []).push(now); OW_PT.dird = dr; OW_PT.xd = x; }
+  OW_PT.revsD = (OW_PT.revsD || []).filter(t => now - t < 2000);
+  if (fast && OW_PT.revsD.length >= 5) { OW_PT.revsD = []; OW_PT.revs = []; OW_PT.path = []; if (OW.fx && OW.fx.pet) { clearTimeout(OW.fx.pet); delete OW.fx.pet; g.el.classList.remove('pet'); } owlFx('dizzy', 3200); owlSnow(); }
   else if (over && !fast && !circ && OW_PT.revs.length >= 2 && !(OW.fx && (OW.fx.dizzy || OW.fx.tired))) { owlFxOff('shy'); owlFx('pet', 1600); }
   return g;
 }

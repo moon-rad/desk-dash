@@ -488,7 +488,7 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl[data-day="1"] .k-dot{background:var(--owc)}
 #owl .k-vis{left:calc(9% + env(safe-area-inset-left));bottom:22%;display:flex;gap:.3rem}
 #owl .k-vis s{width:.8rem;height:.8rem;border-radius:50%;background:radial-gradient(circle at 62% 42%,#000 0 30%,#ffe89a 34%)}
-#owl .k-spot{inset:0;background:radial-gradient(circle at 50% 47%,rgba(255,248,215,.17) 0,rgba(255,248,215,.08) min(11rem,46vh),transparent calc(min(11rem,46vh) + 2px))}
+#owl .k-spot{inset:0;background:radial-gradient(circle at 50% 47%,rgba(255,248,215,.2) 0,rgba(255,248,215,.1) min(8rem,34vh),transparent min(13rem,56vh)),conic-gradient(from 166deg at 50% -10%,transparent 0,rgba(255,248,215,.08) 4deg,rgba(255,248,215,.08) 24deg,transparent 28deg)}
 #owl .ow-t{transform-origin:50% 100%}
 /* 1. ladra de segundos */
 #owl.s-thief .o-pup{animation:owth 6s ease-in-out 1 both}
@@ -816,6 +816,138 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owjit{0%,44%,82%,100%{opacity:1}50%,76%{opacity:0}}
 @keyframes owjix{0%,44%,82%,100%{opacity:0;transform:scale(.4)}50%,76%{opacity:1;transform:scale(1)}63%{opacity:1;transform:scale(1.2)}}
 @keyframes owjif{0%,43%,54%,100%{transform:translateY(0)}47%{transform:translateY(-8px)}}
+/* ===== só olhos e bico (sem adereço) + mais cenas ===== */
+#owl .o-jk,#owl .o-jo,#owl .o-jf,#owl .o-je circle,#owl .o-jw{opacity:0}
+#owl .o-jk{fill:none;stroke:#ff6b5e;stroke-width:2.2;stroke-linecap:round;transform-origin:164px 66px}
+#owl .o-jow{fill:#e9dcc3;transform-box:fill-box;transform-origin:100% 60%}#owl .o-jow.w2{transform-origin:0 60%}#owl .o-job{stroke:#b9a58a;stroke-width:1.8;stroke-linecap:round}
+#owl .o-jf{fill:none;stroke:#d9f5f5;stroke-width:3;stroke-linecap:round}#owl[data-eve="1"] .o-jf{stroke:#ffe89a}
+#owl .o-je circle{fill:none;stroke:rgba(217,245,245,.6);stroke-width:1.4;transform-origin:120px 108px}
+#owl .o-jw ellipse{fill:#f4f1de}#owl .o-jwh{fill:#8a8f98}#owl .o-jw path{stroke:#8a8f98;stroke-width:1.6;stroke-linecap:round}
+#owl .k-ff{width:.34rem;height:.34rem;border-radius:50%;background:#e9ff7a;box-shadow:0 0 .6rem .12rem rgba(233,255,122,.55)}
+/* parênteses: ( ▾ ) */
+#owl.s-parens .o-ov{animation:owpro 6s ease-in-out 1 both}
+#owl.s-parens .o-sq{transform-box:fill-box;transform-origin:50% 50%;animation:owprl 6s 1 both}
+#owl.s-parens .o-eR .o-sq{animation-name:owprr}
+#owl.s-parens .o-beakg{animation:owprb 6s 1 both}
+@keyframes owpro{0%,8%,90%,100%{opacity:1}13%,86%{opacity:0}}
+@keyframes owprl{0%,8%{opacity:0;transform:translate(0,0) rotate(0) scale(1)}13%,18%{opacity:1;transform:translate(0,0) rotate(0) scale(1);animation-timing-function:cubic-bezier(.5,0,.2,1)}34%,46%{opacity:1;transform:translate(18px,40px) rotate(-90deg) scale(1.25)}62%{opacity:1;transform:translate(27px,40px) rotate(-90deg) scale(1.25)}66%,82%{opacity:1;transform:translate(30px,40px) rotate(-90deg) scale(1.25);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}86%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}90%,100%{opacity:0;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes owprr{0%,8%{opacity:0;transform:translate(0,0) rotate(0) scale(1)}13%,18%{opacity:1;transform:translate(0,0) rotate(0) scale(1);animation-timing-function:cubic-bezier(.5,0,.2,1)}34%,46%{opacity:1;transform:translate(-18px,40px) rotate(90deg) scale(1.25)}62%{opacity:1;transform:translate(-27px,40px) rotate(90deg) scale(1.25)}66%,82%{opacity:1;transform:translate(-30px,40px) rotate(90deg) scale(1.25);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}86%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}90%,100%{opacity:0;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes owprb{0%,56%{transform:translateY(0) rotate(0)}62%{transform:translateY(0) rotate(14deg)}65%{transform:translateY(2px) rotate(-10deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}70%,82%{transform:translateY(27px) rotate(0);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}86%,100%{transform:translateY(0) rotate(0)}}
+/* a pose perfeita */
+#owl.s-pose .o-eR .o-ov{animation:owpso 6s ease-in-out 1 both}
+#owl.s-pose .o-eR .o-sq{animation:owpsq 6s linear 1 both}
+#owl.s-pose .o-beakg{animation:owpsb 6s ease-in-out 1 both}
+#owl.s-pose .o-face{animation:owpsf 6s ease-in-out 1 both}
+#owl.s-pose .o-pup{animation:owpsp 6s ease-in-out 1 both}
+#owl.s-pose .o-lid{animation:owpsl 6s ease-in-out 1 both}
+@keyframes owpso{0%,10%,68%,100%{opacity:1}15%,64%{opacity:0}}
+@keyframes owpsq{0%,10%,68%,100%{opacity:0;transform:translateY(0)}15%,46%,64%{opacity:1;transform:translateY(0)}48%,52%,56%,60%{opacity:1;transform:translateY(1.6px)}50%,54%,58%,62%{opacity:1;transform:translateY(-1.2px)}}
+@keyframes owpsb{0%,10%,66%,100%{transform:rotate(0)}17%,62%{transform:rotate(-16deg)}}
+@keyframes owpsf{0%,10%,66%,100%{transform:rotate(0)}17%,62%{transform:rotate(5deg)}}
+@keyframes owpsp{0%,66%,94%,100%{transform:translate(0,0)}74%,88%{transform:translate(-10px,3px)}}
+@keyframes owpsl{0%,68%,94%,100%{transform:translateY(0)}75%,88%{transform:translateY(15px)}}
+/* eclipse */
+#owl.s-eclipse .o-pup{animation:owec 6s 1 both}
+#owl.s-eclipse .o-hl{animation:owech 6s linear 1 both}
+#owl.s-eclipse .o-bt{animation:owect 6s 1 both}
+#owl.s-eclipse .o-bb{animation:owecb 6s 1 both}
+@keyframes owec{0%,6%{transform:translate(0,0) scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}70%,77%{transform:translate(4px,-3px) scale(1.86)}78%,100%{transform:translate(0,0) scale(1)}}
+@keyframes owech{0%,10%,78%,100%{opacity:1}36%,77%{opacity:0}}
+@keyframes owect{0%,73%,82%,100%{transform:translateY(0)}76%,78%{transform:translateY(58px)}}
+@keyframes owecb{0%,73%,82%,100%{transform:translateY(0)}76%,78%{transform:translateY(-17px)}}
+/* de cabeça pra baixo */
+#owl.s-flip .o-face{transform-origin:120px 86px;animation:owfl 6s cubic-bezier(.6,0,.3,1) 1 both}
+#owl.s-flip .o-pup{animation:owflp 6s ease-in-out 1 both}
+#owl.s-flip .o-bt{animation:owflt 6s ease-in-out 1 both}
+#owl.s-flip .o-bb{animation:owflb 6s ease-in-out 1 both}
+#owl.s-flip .o-lid{animation:owfll 6s ease-in-out 1 both}
+@keyframes owfl{0%,8%{transform:rotate(0)}26%,66%{transform:rotate(180deg)}82%,100%{transform:rotate(360deg)}}
+@keyframes owflp{0%,28%,58%,100%{transform:translate(0,0)}34%{transform:translate(8px,0)}40%{transform:translate(-8px,0)}46%,54%{transform:translate(-9px,-8px)}}
+@keyframes owflt{0%,58%,64%,100%{transform:translateY(0)}61%{transform:translateY(58px)}}
+@keyframes owflb{0%,58%,64%,100%{transform:translateY(0)}61%{transform:translateY(-17px)}}
+@keyframes owfll{0%,84%,97%,100%{transform:translateY(0)}88%,94%{transform:translateY(17px)}}
+/* leu errado */
+#owl.s-misread .o-pup{animation:owmi 6s 1 both}
+#owl.s-misread .o-face{animation:owmif 6s 1 both}
+#owl.s-misread .o-eL .o-ov{animation:owmio 6s ease-in-out 1 both}
+#owl.s-misread .o-eL .o-sq{animation:owmiq 6s ease-in-out 1 both}
+#owl.s-misread .o-lid{animation:owmil 6s ease-in-out 1 both}
+@keyframes owmi{0%,5%{transform:translate(0,0)}10%,14%{transform:translate(12px,8px)}18%,21%{transform:translate(9px,8px)}25%,28%{transform:translate(6px,8px)}32%,38%{transform:translate(3px,8px);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}42%,50%{transform:translate(12px,8px)}54%,57%{transform:translate(3px,8px)}61%,64%{transform:translate(7px,8px)}68%,72%{transform:translate(12px,8px)}80%,92%{transform:translate(0,0)}100%{transform:translate(0,0)}}
+@keyframes owmif{0%,5%{transform:translate(0,0) rotate(0)}10%,14%{transform:translate(6px,3px) rotate(0)}18%,21%{transform:translate(3px,3px)}25%,28%{transform:translate(0,3px)}32%,38%{transform:translate(-3px,3px) rotate(0);animation-timing-function:cubic-bezier(.2,1.8,.4,1)}42%,50%{transform:translate(6px,3px) rotate(0)}54%,57%{transform:translate(-3px,3px)}61%,64%{transform:translate(1px,3px)}68%,72%{transform:translate(6px,3px) rotate(0)}80%,92%{transform:translate(0,-4px) rotate(-3deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes owmio{0%,44%,76%,100%{opacity:1}48%,72%{opacity:0}}
+@keyframes owmiq{0%,44%,76%,100%{opacity:0}48%,72%{opacity:1}}
+@keyframes owmil{0%,78%,95%,100%{transform:translateY(0)}83%,92%{transform:translateY(16px)}}
+/* relógio: pendurada, empurrão, esconder atrás, conferir a hora, ponteiro */
+#owl.s-hang .o-face{transform-origin:120px 20px;animation:owhg 6s cubic-bezier(.45,0,.3,1) 1 both}
+#owl.s-behind .o-face{animation:owbh 6s cubic-bezier(.45,0,.3,1) 1 both}
+#owl.s-behind .o-pup{animation:owbhp 6s ease-in-out 1 both}
+@keyframes owbhp{0%,40%,92%,100%{transform:translate(0,0)}46%,50%{transform:translate(-9px,-3px)}72%,78%{transform:translate(9px,-3px)}}
+#owl.s-push .o-pup{animation:owsr 6s ease-in-out 1 both}
+#owl.s-push .o-face{animation:owpu 6s 1 both}
+#owl.s-push .ow-t{animation:owput 6s 1 both}
+@keyframes owpu{0%,22%{transform:translate(0,0);animation-timing-function:ease-in-out}30%{transform:translate(-8px,-5px);animation-timing-function:cubic-bezier(.6,0,.9,.4)}35%{transform:translate(16px,11px);animation-timing-function:ease-out}44%,56%{transform:translate(0,0);animation-timing-function:ease-in-out}62%{transform:translate(-8px,-5px);animation-timing-function:cubic-bezier(.6,0,.9,.4)}67%{transform:translate(16px,11px);animation-timing-function:ease-out}76%,100%{transform:translate(0,0)}}
+@keyframes owput{0%,34.5%{transform:translateX(0);animation-timing-function:cubic-bezier(.1,.8,.3,1)}40%{transform:translateX(.7rem);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}52%,66.5%{transform:translateX(0);animation-timing-function:cubic-bezier(.1,.8,.3,1)}72%{transform:translateX(1rem);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}86%,100%{transform:translateX(0)}}
+#owl.s-check .o-pup{animation:owck 6s ease-in-out 1 both}
+#owl.s-check .o-lid{animation:owckl 6s ease-in-out 1 both}
+#owl.s-check .o-face{animation:owckf 6s ease-out 1 both}
+@keyframes owck{0%,6%,30%,42%,96%,100%{transform:translate(0,0) scale(1)}12%,24%{transform:translate(10px,8px) scale(1)}48%,60%{transform:translate(10px,8px) scale(1)}66%,88%{transform:translate(0,0) scale(.68)}}
+@keyframes owckl{0%,26%,44%,100%{transform:translateY(0)}31%,40%{transform:translateY(12px)}}
+@keyframes owckf{0%,63%,74%,100%{transform:translateY(0)}67%{transform:translateY(-7px)}}
+#owl.s-hand .o-jk{animation:owjk 6s linear 1 both}
+#owl.s-hand .o-eR .o-pup{animation:owjkp 6s linear 1 both}
+#owl.s-hand .o-eL .o-pup{animation:owjkq 6s ease-in-out 1 both}
+@keyframes owjk{0%,14%{opacity:0;transform:rotate(0)}20%{opacity:1;transform:rotate(0)}86%{opacity:1;transform:rotate(360deg)}92%,100%{opacity:0;transform:rotate(360deg)}}
+@keyframes owjkp{0%,14%,92%,100%{transform:translate(0,0)}20.0%{transform:translate(0.0px,-9.0px)}25.5%{transform:translate(4.5px,-7.8px)}31.0%{transform:translate(7.8px,-4.5px)}36.5%{transform:translate(9.0px,-0.0px)}42.0%{transform:translate(7.8px,4.5px)}47.5%{transform:translate(4.5px,7.8px)}53.0%{transform:translate(0.0px,9.0px)}58.5%{transform:translate(-4.5px,7.8px)}64.0%{transform:translate(-7.8px,4.5px)}69.5%{transform:translate(-9.0px,0.0px)}75.0%{transform:translate(-7.8px,-4.5px)}80.5%{transform:translate(-4.5px,-7.8px)}86.0%{transform:translate(-0.0px,-9.0px)}}
+@keyframes owjkq{0%,12%,92%,100%{transform:translate(0,0)}22%,84%{transform:translate(10px,0)}}
+/* soneca (dormindo): resmunga e se ajeita quando o minuto vira */
+#owl.snz .o-face{animation:owsnz 3.2s ease-in-out 1}
+#owl.snz .o-mouth{animation:owsnzm 3.2s ease-in-out 1}
+@keyframes owsnz{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(0,-3px) rotate(-3deg)}36%,70%{transform:translate(-7px,2px) rotate(-7deg)}52%{transform:translate(-8px,1px) rotate(-5deg)}}
+@keyframes owsnzm{0%,10%,28%,44%,62%,100%{transform:scaleY(0)}18%,36%,52%{transform:scaleY(.3)}}
+/* mariposa, arrepio, olho preguiçoso, giro, vagalumes, eco, carneirinhos */
+#owl.s-moth .o-jo{animation:owmt 6s ease-in-out 1 both}
+#owl.s-moth .o-jow{animation:owmtw .16s ease-in-out infinite alternate}
+#owl.s-moth .o-pup{animation:owmtp 6s ease-in-out 1 both}
+@keyframes owmt{0%,5%{opacity:0;transform:translate(-20px,30px)}9%{opacity:1}22%{opacity:1;transform:translate(40px,-6px)}36%{opacity:1;transform:translate(120px,18px)}50%{opacity:1;transform:translate(204px,-4px)}62%{opacity:1;transform:translate(216px,70px)}72%,80%{opacity:1;transform:translate(120px,95px)}92%{opacity:1;transform:translate(250px,150px)}96%,100%{opacity:0;transform:translate(262px,158px)}}
+@keyframes owmtw{0%{transform:scaleX(1)}100%{transform:scaleX(.25)}}
+@keyframes owmtp{0%,5%,97%,100%{transform:translate(0,0)}10%{transform:translate(-10px,-4px)}22%{transform:translate(-7px,-9px)}36%{transform:translate(0,-10px)}50%{transform:translate(8px,-9px)}62%{transform:translate(10px,1px)}72%,80%{transform:translate(0,9px)}92%{transform:translate(10px,8px)}}
+#owl.s-ruffle .o-jf{animation:owrf 6s linear 1 both}
+#owl.s-ruffle .o-face{animation:owrff 6s linear 1 both}
+#owl.s-ruffle .o-pup{animation:owrfp 6s ease-in-out 1 both}
+@keyframes owrf{0%,28%,52%,100%{opacity:0}31%,48%{opacity:.9}}
+@keyframes owrff{0%,28%,52%,100%{transform:translate(0,0)}30%,34%,38%,42%,46%{transform:translate(-1.8px,0)}32%,36%,40%,44%,48%{transform:translate(1.8px,0)}}
+@keyframes owrfp{0%,27%,56%,100%{transform:scale(1)}31%,50%{transform:scale(.7)}}
+#owl.s-lazy .o-eR .o-lid{animation:owlz 6s 1 both}
+#owl.s-lazy .o-eL .o-pup{animation:owlzp 6s ease-in-out 1 both}
+#owl.s-lazy .o-face{animation:owlzf 6s ease-in-out 1 both}
+@keyframes owlz{0%,8%{transform:translateY(0);animation-timing-function:cubic-bezier(.4,0,.8,.6)}34%,40%{transform:translateY(36px);animation-timing-function:cubic-bezier(.3,0,.3,1)}52%{transform:translateY(8px);animation-timing-function:cubic-bezier(.4,0,.8,.6)}66%,72%{transform:translateY(30px);animation-timing-function:cubic-bezier(.2,1.8,.4,1)}78%,100%{transform:translateY(0)}}
+@keyframes owlzp{0%,30%,80%,100%{transform:translate(0,0)}36%,72%{transform:translate(10px,0)}}
+@keyframes owlzf{0%,40%,54%,72%,82%,100%{transform:translate(0,0)}46%{transform:translate(0,-3px) rotate(-2deg)}76%{transform:translate(0,-5px)}}
+#owl.s-spin .o-face{transform-origin:120px 86px;animation:owsn 6s 1 both}
+#owl.s-spin .o-pup{animation:owsnp 6s ease-in-out 1 both}
+@keyframes owsn{0%,10%{transform:rotate(0);animation-timing-function:cubic-bezier(.5,0,.5,1)}52%,60%{transform:rotate(270deg);animation-timing-function:cubic-bezier(.6,0,.2,1.2)}72%,100%{transform:rotate(0)}}
+@keyframes owsnp{0%,74%,100%{transform:translate(0,0)}78%,82%{transform:translate(-7px,0)}86%,90%{transform:translate(7px,0)}}
+#owl.s-fireflies .k-ff{animation:owff 2.1s ease-in-out 3}
+#owl.s-fireflies .o-pup{animation:owffp 6s ease-in-out 1 both}
+@keyframes owff{0%,100%{opacity:0;transform:translate(0,0)}35%,65%{opacity:1}50%{opacity:1;transform:translate(.5rem,-.4rem)}}
+@keyframes owffp{0%,6%,96%,100%{transform:translate(0,0)}12%,20%{transform:translate(-10px,-6px)}26%,34%{transform:translate(10px,-7px)}40%,48%{transform:translate(-9px,6px)}54%,62%{transform:translate(9px,7px)}68%,76%{transform:translate(-8px,-9px)}82%,90%{transform:translate(8px,2px)}}
+#owl.s-echo .o-mouth{animation:owecm 6s ease-in-out 1 both}
+#owl.s-echo .o-je circle{animation:oweco 6s linear 1 both}
+#owl.s-echo .o-je circle:nth-child(2){animation-delay:.22s}#owl.s-echo .o-je circle:nth-child(3){animation-delay:.44s}
+#owl.s-echo .o-pup{animation:owecp 6s ease-in-out 1 both}
+#owl.s-echo .o-face{animation:owecf 6s ease-out 1 both}
+@keyframes owecm{0%,8%,22%,100%{transform:scaleY(0)}12%,18%{transform:scaleY(.9)}}
+@keyframes oweco{0%,12%{opacity:0;transform:scale(.3)}14%{opacity:.9}36%{opacity:.25;transform:scale(4.2)}40%,52%{opacity:0;transform:scale(4.6)}56%{opacity:.3;transform:scale(4.2)}70%{opacity:.9;transform:scale(.4)}72%,100%{opacity:0;transform:scale(.3)}}
+@keyframes owecp{0%,22%,54%,74%,94%,100%{transform:translate(0,0) scale(1)}30%,46%{transform:translate(0,-6px) scale(1)}78%,88%{transform:translate(0,0) scale(.68)}}
+@keyframes owecf{0%,75%,86%,100%{transform:translateY(0)}79%{transform:translateY(-8px)}}
+#owl.s-sheep .o-jw{animation:owsh 1.5s 1 both .5s}
+#owl.s-sheep .o-jw+.o-jw{animation-delay:2s}
+#owl.s-sheep .o-jw+.o-jw+.o-jw{animation-delay:3.5s}
+#owl.s-sheep .o-lid{animation:owshl 6s ease-in-out 1 both}
+#owl.s-sheep .o-pup{animation:owshp 1.5s ease-in-out 3 .5s}
+@keyframes owsh{0%{opacity:0;transform:translate(70px,130px);animation-timing-function:cubic-bezier(.1,.6,.5,1)}12%{opacity:1}50%{opacity:1;transform:translate(120px,86px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}88%{opacity:1}100%{opacity:0;transform:translate(170px,130px)}}
+@keyframes owshl{0%,8%{transform:translateY(0)}30%{transform:translateY(12px)}55%{transform:translateY(24px)}82%,90%{transform:translateY(38px)}100%{transform:translateY(0)}}
+@keyframes owshp{0%{transform:translate(-7px,9px)}50%{transform:translate(0,5px)}100%{transform:translate(7px,9px)}}
 /* dormindo, um toque só: ela espia com um olho e volta a dormir (ver adiante) */
 #owl.s-sleep.peek .o-eL .o-ov{opacity:1}
 #owl.s-sleep.peek .o-eL .o-sl{opacity:0}
@@ -3451,7 +3583,7 @@ let SS_ACT = Date.now(), SS_WX = '';
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
   const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-xh" d="M0 13C-17 1 -13 -12 -5.500 -12Q0 -12 0 -5.500Q0 -12 5.500 -12C13 -12 17 1 0 13Z"/><path class="o-xs" d="M0 -15L4.400 -5L15 -4.600L6.600 2.400L9.300 13L0 7L-9.300 13L-6.600 2.400L-15 -4.600L-4.400 -5Z"/><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><path class="o-bt" d="M-34 -90H34V-34Q0 -46 -34 -34Z"/><path class="o-bb" d="M-34 90H34V33Q0 45 -34 33Z"/><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}${owlPx()}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-bl" cx="48" cy="107" rx="12" ry="6.5"/><ellipse class="o-bl" cx="192" cy="107" rx="12" ry="6.5"/><path class="o-sw" d="M208 30q8 11 0 17q-8-6 0-17z"/><path class="o-sz" d="M108 126l-7 11M120 129v13M132 126l7 11"/><path class="o-br" d="M142 27Q164 15 186 29"/><path class="o-tg" d="M113 110Q113 130 120 130Q127 130 127 110Z"/><g class="o-hat h-hallo"><path fill="#7a5cc0" d="M86 27L116 -14L129 1L152 27Z"/><path fill="#f6a21e" d="M94 16H146L150 24H90Z"/><ellipse fill="#7a5cc0" cx="119" cy="28" rx="52" ry="6"/></g><g class="o-hat h-junina"><ellipse fill="#d9a94e" cx="120" cy="27" rx="58" ry="7"/><path fill="#f0cc7a" d="M92 26Q94 -2 120 -2Q146 -2 148 26Z"/><path fill="none" stroke="#c0392b" stroke-width="5" d="M93 19H147"/></g><g class="o-hat h-carn"><circle cx="76" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><circle cx="164" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><path fill="#3ddc97" d="M40 42Q24 18 36 4Q47 20 50 36Z"/><path fill="#ffd23f" d="M200 42Q216 18 204 4Q193 20 190 36Z"/><circle fill="#ff5d7a" cx="120" cy="60" r="5"/></g><g class="o-hat h-pascoa"><ellipse fill="#f4f1de" cx="98" cy="6" rx="9" ry="24" transform="rotate(-10 98 6)"/><ellipse fill="#ffb3c1" cx="98" cy="8" rx="4" ry="16" transform="rotate(-10 98 8)"/><ellipse fill="#f4f1de" cx="142" cy="6" rx="9" ry="24" transform="rotate(10 142 6)"/><ellipse fill="#ffb3c1" cx="142" cy="8" rx="4" ry="16" transform="rotate(10 142 8)"/></g><g class="o-hat h-br" fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#1faa59" d="M38 99l18 8M184 107l18-8"/><path stroke="#ffd23f" d="M36 108l18 8M186 116l18-8"/></g><g class="o-hat h-xmas"><path fill="#e5484d" d="M82 24Q98 -36 150 -16Q170 -6 172 18L160 8Q150 -2 150 24Z"/><rect fill="#fff" x="74" y="18" width="84" height="14" rx="7"/><circle fill="#fff" cx="172" cy="20" r="8"/></g><g class="o-hat h-party"><path fill="#7c8cff" d="M97 28L120 -8L143 28Z"/><path fill="none" stroke="#ffe89a" stroke-width="3.5" d="M106 14l25 6M113 2l13 3.5"/><circle fill="#ff8fa3" cx="120" cy="-9" r="5"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><circle class="o-jb" cx="120" cy="134" r="20"/><path class="o-jbp" d="M100 118l-9 -7M140 118l9 -7M95 138l-11 3M145 138l11 3M120 158v9"/><circle class="o-jq" r="7"/><g class="o-jl"><ellipse rx="13" ry="16"/><path d="M0 16l-3 5h6z"/><path class="o-jls" d="M0 21q5 10 -2 20q-5 9 1 18"/></g><path class="o-jlp" d="M140 82l-8 -8M164 82l8 -8M137 104l-10 4M167 104l10 4"/><g class="o-jh"><path d="M120 -30V44"/><circle cx="120" cy="56" r="12"/><path class="o-jhh" d="M120 56V49M120 56l5 3"/></g><g class="o-ju"><path d="M50 30Q120 -48 190 30Q172 20 155 30Q137 20 120 30Q103 20 85 30Q68 20 50 30Z"/><path class="o-jus" d="M120 -9V-16"/></g><g class="o-jg"><circle cx="76" cy="66" r="35"/><circle cx="164" cy="66" r="35"/><path d="M111 62Q120 54 129 62M41 62L30 56M199 62L210 56"/></g><path class="o-jp" d="M0 0L-24 -9L-17 0L-24 9Z"/><g class="o-jm"><circle r="48"/><path d="M34 34L62 62"/></g><g class="o-ji"><path d="M120 -18a13 13 0 0 1 7 24v5h-14v-5a13 13 0 0 1 7 -24z"/><rect x="114" y="12" width="12" height="5" rx="1.5"/><path class="o-jir" d="M98 -8l-8 -4M142 -8l8 -4M120 -24v-7M100 8l-8 3M140 8l8 3"/></g><g class="o-rf"><g transform="translate(76 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g><g transform="translate(164 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g></g><ellipse class="o-fg" cx="120" cy="138" rx="36" ry="19"/><path class="o-dd o-dd1" d="M109 133v.1"/><path class="o-dd o-dd2" d="M131 133v.1"/><path class="o-dd o-dds" d="M108 140Q120 151 132 140"/><circle class="o-ball" cx="34" cy="0" r="5"/><g class="o-cs"><path class="o-csl" pathLength="100" d="M236 4L214 -10L194 4L214 18L236 4M194 4L180 -8L180 16L194 4"/><circle cx="236" cy="4" r="2.2"/><circle cx="214" cy="-10" r="2.2"/><circle cx="194" cy="4" r="2.2"/><circle cx="214" cy="18" r="2.2"/><circle cx="180" cy="-8" r="2.2"/><circle cx="180" cy="16" r="2.2"/><circle class="o-cse" cx="224" cy="2" r="1.6"/></g><text class="o-zl" x="124" y="122" font-size="15">z</text><g class="o-dr"><circle cx="196" cy="16" r="3"/><circle cx="206" cy="4" r="5"/><circle cx="222" cy="-12" r="15"/><text class="o-drt" x="222" y="-6" font-size="17" text-anchor="middle">☾</text></g><path class="o-bk" d="M96 130Q108 124 120 130Q132 124 144 130V148Q132 142 120 148Q108 142 96 148ZM120 130V148"/><path class="o-wg" d="M40 70Q8 76 4 112Q22 100 44 100"/><path class="o-wg w2" d="M200 70Q232 76 236 112Q218 100 196 100"/><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><path class="o-rn" d="M36 -30v11M92 -46v11M150 -34v11M204 -50v11M66 -78v11M178 -86v11"/><circle class="o-fly" r="3.2"/><text class="o-ml" x="-10" y="16" font-size="24">✉</text><rect class="o-cf c0" x="18" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.00s"/><rect class="o-cf c1" x="44" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.37s"/><rect class="o-cf c2" x="70" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.74s"/><rect class="o-cf c3" x="96" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.11s"/><rect class="o-cf c0" x="122" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.48s"/><rect class="o-cf c1" x="148" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.85s"/><rect class="o-cf c2" x="174" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.32s"/><rect class="o-cf c3" x="200" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.69s"/><rect class="o-cf c0" x="226" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.06s"/><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}${owlPx()}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-bl" cx="48" cy="107" rx="12" ry="6.5"/><ellipse class="o-bl" cx="192" cy="107" rx="12" ry="6.5"/><path class="o-sw" d="M208 30q8 11 0 17q-8-6 0-17z"/><path class="o-sz" d="M108 126l-7 11M120 129v13M132 126l7 11"/><path class="o-br" d="M142 27Q164 15 186 29"/><path class="o-tg" d="M113 110Q113 130 120 130Q127 130 127 110Z"/><g class="o-hat h-hallo"><path fill="#7a5cc0" d="M86 27L116 -14L129 1L152 27Z"/><path fill="#f6a21e" d="M94 16H146L150 24H90Z"/><ellipse fill="#7a5cc0" cx="119" cy="28" rx="52" ry="6"/></g><g class="o-hat h-junina"><ellipse fill="#d9a94e" cx="120" cy="27" rx="58" ry="7"/><path fill="#f0cc7a" d="M92 26Q94 -2 120 -2Q146 -2 148 26Z"/><path fill="none" stroke="#c0392b" stroke-width="5" d="M93 19H147"/></g><g class="o-hat h-carn"><circle cx="76" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><circle cx="164" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><path fill="#3ddc97" d="M40 42Q24 18 36 4Q47 20 50 36Z"/><path fill="#ffd23f" d="M200 42Q216 18 204 4Q193 20 190 36Z"/><circle fill="#ff5d7a" cx="120" cy="60" r="5"/></g><g class="o-hat h-pascoa"><ellipse fill="#f4f1de" cx="98" cy="6" rx="9" ry="24" transform="rotate(-10 98 6)"/><ellipse fill="#ffb3c1" cx="98" cy="8" rx="4" ry="16" transform="rotate(-10 98 8)"/><ellipse fill="#f4f1de" cx="142" cy="6" rx="9" ry="24" transform="rotate(10 142 6)"/><ellipse fill="#ffb3c1" cx="142" cy="8" rx="4" ry="16" transform="rotate(10 142 8)"/></g><g class="o-hat h-br" fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#1faa59" d="M38 99l18 8M184 107l18-8"/><path stroke="#ffd23f" d="M36 108l18 8M186 116l18-8"/></g><g class="o-hat h-xmas"><path fill="#e5484d" d="M82 24Q98 -36 150 -16Q170 -6 172 18L160 8Q150 -2 150 24Z"/><rect fill="#fff" x="74" y="18" width="84" height="14" rx="7"/><circle fill="#fff" cx="172" cy="20" r="8"/></g><g class="o-hat h-party"><path fill="#7c8cff" d="M97 28L120 -8L143 28Z"/><path fill="none" stroke="#ffe89a" stroke-width="3.5" d="M106 14l25 6M113 2l13 3.5"/><circle fill="#ff8fa3" cx="120" cy="-9" r="5"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><path class="o-jk" d="M164 66V32"/><g class="o-jo"><path class="o-jow" d="M0 0L-10 -8L-11 4Z"/><path class="o-jow w2" d="M0 0L10 -8L11 4Z"/><path class="o-job" d="M0 -3V5"/></g><path class="o-jf" d="M40 44l-8 -7M33 60l-10 -2M36 78l-9 4M200 44l8 -7M207 60l10 -2M204 78l9 4M62 30l-4 -9M178 30l4 -9"/><g class="o-je"><circle cx="120" cy="108" r="26"/><circle cx="120" cy="108" r="26"/><circle cx="120" cy="108" r="26"/></g><g class="o-jw"><ellipse rx="8" ry="6"/><circle class="o-jwh" cx="8" cy="-3" r="3.2"/><path d="M-4 5v5M3 5v5"/></g><g class="o-jw"><ellipse rx="8" ry="6"/><circle class="o-jwh" cx="8" cy="-3" r="3.2"/><path d="M-4 5v5M3 5v5"/></g><g class="o-jw"><ellipse rx="8" ry="6"/><circle class="o-jwh" cx="8" cy="-3" r="3.2"/><path d="M-4 5v5M3 5v5"/></g><circle class="o-jb" cx="120" cy="134" r="20"/><path class="o-jbp" d="M100 118l-9 -7M140 118l9 -7M95 138l-11 3M145 138l11 3M120 158v9"/><circle class="o-jq" r="7"/><g class="o-jl"><ellipse rx="13" ry="16"/><path d="M0 16l-3 5h6z"/><path class="o-jls" d="M0 21q5 10 -2 20q-5 9 1 18"/></g><path class="o-jlp" d="M140 82l-8 -8M164 82l8 -8M137 104l-10 4M167 104l10 4"/><g class="o-jh"><path d="M120 -30V44"/><circle cx="120" cy="56" r="12"/><path class="o-jhh" d="M120 56V49M120 56l5 3"/></g><g class="o-ju"><path d="M50 30Q120 -48 190 30Q172 20 155 30Q137 20 120 30Q103 20 85 30Q68 20 50 30Z"/><path class="o-jus" d="M120 -9V-16"/></g><g class="o-jg"><circle cx="76" cy="66" r="35"/><circle cx="164" cy="66" r="35"/><path d="M111 62Q120 54 129 62M41 62L30 56M199 62L210 56"/></g><path class="o-jp" d="M0 0L-24 -9L-17 0L-24 9Z"/><g class="o-jm"><circle r="48"/><path d="M34 34L62 62"/></g><g class="o-ji"><path d="M120 -18a13 13 0 0 1 7 24v5h-14v-5a13 13 0 0 1 7 -24z"/><rect x="114" y="12" width="12" height="5" rx="1.5"/><path class="o-jir" d="M98 -8l-8 -4M142 -8l8 -4M120 -24v-7M100 8l-8 3M140 8l8 3"/></g><g class="o-rf"><g transform="translate(76 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g><g transform="translate(164 146)"><g class="o-rfe"><circle class="o-disc" r="25"/><circle class="o-pp" cy="-3" r="12"/></g></g></g><ellipse class="o-fg" cx="120" cy="138" rx="36" ry="19"/><path class="o-dd o-dd1" d="M109 133v.1"/><path class="o-dd o-dd2" d="M131 133v.1"/><path class="o-dd o-dds" d="M108 140Q120 151 132 140"/><circle class="o-ball" cx="34" cy="0" r="5"/><g class="o-cs"><path class="o-csl" pathLength="100" d="M236 4L214 -10L194 4L214 18L236 4M194 4L180 -8L180 16L194 4"/><circle cx="236" cy="4" r="2.2"/><circle cx="214" cy="-10" r="2.2"/><circle cx="194" cy="4" r="2.2"/><circle cx="214" cy="18" r="2.2"/><circle cx="180" cy="-8" r="2.2"/><circle cx="180" cy="16" r="2.2"/><circle class="o-cse" cx="224" cy="2" r="1.6"/></g><text class="o-zl" x="124" y="122" font-size="15">z</text><g class="o-dr"><circle cx="196" cy="16" r="3"/><circle cx="206" cy="4" r="5"/><circle cx="222" cy="-12" r="15"/><text class="o-drt" x="222" y="-6" font-size="17" text-anchor="middle">☾</text></g><path class="o-bk" d="M96 130Q108 124 120 130Q132 124 144 130V148Q132 142 120 148Q108 142 96 148ZM120 130V148"/><path class="o-wg" d="M40 70Q8 76 4 112Q22 100 44 100"/><path class="o-wg w2" d="M200 70Q232 76 236 112Q218 100 196 100"/><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><path class="o-rn" d="M36 -30v11M92 -46v11M150 -34v11M204 -50v11M66 -78v11M178 -86v11"/><circle class="o-fly" r="3.2"/><text class="o-ml" x="-10" y="16" font-size="24">✉</text><rect class="o-cf c0" x="18" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.00s"/><rect class="o-cf c1" x="44" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.37s"/><rect class="o-cf c2" x="70" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.74s"/><rect class="o-cf c3" x="96" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.11s"/><rect class="o-cf c0" x="122" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.48s"/><rect class="o-cf c1" x="148" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.85s"/><rect class="o-cf c2" x="174" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.32s"/><rect class="o-cf c3" x="200" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.69s"/><rect class="o-cf c0" x="226" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.06s"/><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
 }
 /* olhos e bico em blocos, para a cena de 8 bits */
 function owlPx() {
@@ -3466,12 +3598,15 @@ function owlAim() {
   const cx = t.left + (t.width - sw) / 2, cy = t.top + t.height / 2, st = o.style;
   st.setProperty('--bkx', (b.left + b.width / 2).toFixed(1) + 'px'); st.setProperty('--bky', b.bottom.toFixed(1) + 'px'); st.setProperty('--ckx', cx.toFixed(1) + 'px'); st.setProperty('--cky', cy.toFixed(1) + 'px');
   const k = v.width / 240 || 1; let dy = $('#ow-dyn'); if (!dy) { dy = document.createElement('style'); dy.id = 'ow-dyn'; document.head.appendChild(dy); }
-  dy.textContent = `@keyframes owpc{0%,8%,90%,100%{transform:translate(0,0) scale(1)}30%,70%{transform:translate(${((cx - v.left) / k - 120).toFixed(1)}px,${((t.top - v.height * .2 - v.top) / k - 112.5).toFixed(1)}px) scale(.5)}}`;
+  const hx = ((t.left - v.width * .16 - v.left) / k - 120).toFixed(1), hy = ((t.top - v.top) / k - 20).toFixed(1), bx = ((cx - v.left) / k - 120).toFixed(1), b1 = ((cy - v.top) / k - 117.5).toFixed(1), b2 = ((t.top - 2 - v.top) / k - 117.5).toFixed(1);
+  const hg = a => `{transform:translate(${hx}px,${hy}px) rotate(${a}deg) scale(.45)}`, bh = y => `{transform:translate(${bx}px,${y}px) scale(.5)}`, z = '{transform:translate(0,0) rotate(0) scale(1)}';
+  dy.textContent = `@keyframes owhg{0%,8%,90%,100%${z}24%${hg(0)}33%${hg(15)}43%${hg(-14)}53%${hg(11)}62%${hg(-8)}70%,74%${hg(0)}}@keyframes owbh{0%,8%,92%,100%${z}28%,36%${bh(b1)}44%,52%${bh(b2)}58%,64%${bh(b1)}70%,80%${bh(b2)}}@keyframes owpc{0%,8%,90%,100%{transform:translate(0,0) scale(1)}30%,70%{transform:translate(${((cx - v.left) / k - 120).toFixed(1)}px,${((t.top - v.height * .2 - v.top) / k - 112.5).toFixed(1)}px) scale(.5)}}`;
 }
 /* cenário em tela cheia: amanhecer, relâmpago, neblina, lua, estrela cadente, neve e vento */
 function owlSky() {
   let h = '<div class="ow-sky"><i class="k-dawn"></i><i class="k-flash"></i><i class="k-fog"></i><i class="k-fog f2"></i><svg class="k-moon" viewBox="-20 -20 40 40"><circle class="m0" r="18"/><path class="m1"/></svg><i class="k-ss"></i><i class="k-dot"></i><i class="k-vis"><s></s><s></s></i><i class="k-spot"></i>';
   for (let i = 0; i < 16; i++) h += `<b class="k-sn" style="left:${(i * 6.4 + (i % 3) * 1.7 + 1).toFixed(1)}%;animation-delay:${((i * .53) % 3.1).toFixed(2)}s;animation-duration:${(3.2 + (i % 5) * .45).toFixed(2)}s"></b>`;
+  for (let i = 0; i < 7; i++) h += `<em class="k-ff" style="left:${[12, 24, 80, 90, 68, 34, 8][i]}%;top:${[22, 64, 18, 52, 78, 12, 44][i]}%;animation-delay:${(i * .43 % 2.1).toFixed(2)}s"></em>`;
   for (let i = 0; i < 5; i++) h += `<u class="k-wd" style="top:${12 + i * 17}%;animation-delay:${(i * .37 % 1.3).toFixed(2)}s"></u>`;
   return h + '</div>';
 }
@@ -3494,7 +3629,7 @@ function owlHat(d) {
   return df === 0 ? 'pascoa' : df >= -50 && df <= -47 ? 'carn' : '';
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
-function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); if (st === 'moon') owlMoon(); if (st === 'thief' || st === 'perch') owlAim(); }
+function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); if (st === 'moon') owlMoon(); if (st === 'thief' || st === 'perch' || st === 'hang' || st === 'behind') owlAim(); }
 function owlSum() {
   const d = new Date(), h = d.getHours(), has = W && W.cur, td = W && W.days && W.days[0];
   const greet = tr(h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'), tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes());
@@ -3506,14 +3641,16 @@ function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('d
 /* frequência das piadas espontâneas: .4 = modo farto (para brincar); .12 = modo escasso (raras) */
 const OW_FREQ = .4;
 /* cenas que um toque simples pode sortear */
-const OW_TAP = ['bubble', 'bounce', 'balloon', 'hypno', 'umbrella', 'glasses', 'plane', 'lupa', 'idea', 'thief', 'mirror', 'bdrop', 'pixel', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide', 'big', 'tongue', 'love', 'starry', 'sus', 'puff', 'wink', 'roll', 'wow', 'cross', 'sneeze', 'hic', 'fly', 'happy'];
+/* cenas do relógio: tocar no relógio alterna entre olhar feio e sortear uma destas */
+const OW_CLK = ['perch', 'blow', 'tictac', 'thief', 'stare', 'hang', 'push', 'behind', 'check', 'hand', 'misread'];
+const OW_TAP = ['parens', 'pose', 'flip', 'misread', 'hang', 'push', 'behind', 'check', 'hand', 'moth', 'ruffle', 'lazy', 'spin', 'fireflies', 'echo', 'sheep', 'bubble', 'bounce', 'balloon', 'hypno', 'umbrella', 'glasses', 'plane', 'lupa', 'idea', 'thief', 'mirror', 'bdrop', 'pixel', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide', 'big', 'tongue', 'love', 'starry', 'sus', 'puff', 'wink', 'roll', 'wow', 'cross', 'sneeze', 'hic', 'fly', 'happy'];
 /* toque simples: sorteia uma cena (nunca a mesma em seguida) e deixa ela terminar sem o ponteiro atrapalhar */
-function owlScene() {
-  const o = $('#owl'), g = OW_TAP.filter(x => x !== OW.tapSt && x !== OW.st); OW.tapSt = g[Math.floor(Math.random() * g.length)];
+function owlScene(pool) {
+  const o = $('#owl'), g = (pool || OW_TAP).filter(x => x !== OW.tapSt && x !== OW.st); OW.tapSt = g[Math.floor(Math.random() * g.length)];
   clearTimeout(OW.trkT); OW.trk = false; $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); $$('.poke', o).forEach(e => e.classList.remove('poke'));
   OW.tapUntil = Date.now() + 5600; OW.tapP = { x: OW_PT.tx, y: OW_PT.ty }; OW.force = Date.now(); owlSet(OW.tapSt);
 }
-const OW_GAG = ['bubble', 'bounce', 'balloon', 'hypno', 'umbrella', 'glasses', 'plane', 'lupa', 'idea', 'thief', 'mirror', 'bdrop', 'pixel', 'visit', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide'];
+const OW_GAG = ['eclipse', 'parens', 'pose', 'flip', 'misread', 'hang', 'push', 'behind', 'check', 'hand', 'moth', 'ruffle', 'lazy', 'spin', 'fireflies', 'echo', 'sheep', 'bubble', 'bounce', 'balloon', 'hypno', 'umbrella', 'glasses', 'plane', 'lupa', 'idea', 'thief', 'mirror', 'bdrop', 'pixel', 'visit', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide'];
 const OW_FUN = [...OW_GAG, 'big', 'moon', 'shoot', 'storm', 'fog', 'wind', 'beat', 'tongue', 'love', 'starry', 'sus', 'puff', 'idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove', 'watch', 'cold', 'hot', 'rain', 'clock', 'mail', 'cheer', 'stretch', 'sneeze', 'hic', 'fly', 'nap'], OW_REST = 15 * 60000;
 const OW_POOL = ['wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'sneeze', 'hic', 'fly', 'nap', 'clock', 'big', 'tongue', 'love', 'starry', 'sus', 'puff'], OW_RARE = ['happy', 'sneeze', 'hic', 'nap', 'big', 'love', 'starry'];
 /* cenas guardadas para a próxima vez que a coruja estiver na tela (meta concluída, foco terminado) */
@@ -3573,6 +3710,7 @@ function owlTick(d) {
   const mi = d.getMinutes(), sc = d.getSeconds(), mk = h * 60 + mi;
   if (OW.mk !== mk) { const first = OW.mk == null; OW.mk = mk;
     if (!first && mk === 0) owlFx('midn', 1700);
+    if (!first && OW.on && OW.st === 'sleep' && Math.random() < .35) owlFx('snz', 3200); /* soneca: resmunga quando o minuto vira */
     if (!first && up) { const hm = pad(h) + pad(mi), today = ymd(d);
       if ((S.reminders || []).some(x => x.time === pad(h) + ':' + pad(mi) && !x.done && (x.date === today || x.repeat === 'daily'))) { owlSet('wow'); owlFx('pop', 700); }
       else if (mk === 0) owlSet('wow');
@@ -3666,7 +3804,7 @@ function owlDown(e) {
   const g = owlLook(x, y), eyeI = g.d.findIndex(r => Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width * .46); OW.lid = eyeI >= 0 ? { i: eyeI, y0: y, on: false } : null;
   const inEye = g.d.some(r => Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width * .46), inBeak = x > g.b.left - 6 && x < g.b.right + 6 && y > g.b.top - 6 && y < g.b.bottom + 8;
   const ck = $('#ow-t').getBoundingClientRect(), hr = new Date().getHours();
-  if (x > ck.left - 8 && x < ck.right + 8 && y > ck.top - 8 && y < ck.bottom + 8) owlFx('grumpy', 2000); /* mexeu no relógio: ela olha feio */
+  if (x > ck.left - 8 && x < ck.right + 8 && y > ck.top - 8 && y < ck.bottom + 8) { OW.ckT = !OW.ckT; if (OW.ckT || !OW.force || !OW_FUN.includes(OW.st)) owlFx('grumpy', 2000); else owlScene(OW_CLK); } /* mexeu no relógio: ela olha feio; no toque seguinte, uma cena do relógio */
   else if (inBeak) { OW_PT.cool = now + 2600; owlFx('boop', 1700); }
   else if (!inEye && OW.force && (hr >= 22 || hr < 5) && Math.random() < .35) owlSet('yawn'); /* bocejo contagioso tarde da noite */
   else if (!inEye && OW.force && OW_FUN.includes(OW.st)) owlScene();

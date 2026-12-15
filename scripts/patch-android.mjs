@@ -68,10 +68,12 @@ public class MainActivity extends BridgeActivity {
     private long lastApply = 0L;
     private String artKey = "";
     private String artData = "";
+    private volatile float lastLux = -1f;
 
     private final SensorEventListener luxListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
+            lastLux = event.values[0];
             if (!autoBrightness) return;
             float v = event.values[0];
             smoothed = smoothed < 0 ? v : smoothed * 0.8f + v * 0.2f;
@@ -385,6 +387,9 @@ public class MainActivity extends BridgeActivity {
         }
 
         /** Volume de mídia do aparelho, de 0 a 100 (-1 se indisponível). */
+        /** Luz do ambiente em lux (-1 se o aparelho ainda não informou). */
+        @JavascriptInterface
+        public float getLux() { return lastLux; }
         @JavascriptInterface
         public int getVolume() {
             try {

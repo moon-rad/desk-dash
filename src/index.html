@@ -333,6 +333,110 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.hold .o-sq{opacity:0!important}
 #owl.hold .o-face{transform:translateY(3px)}
 #owl.hold .o-bl{opacity:.35}
+/* ===== cenário, caretas e fantasias ===== */
+#owl .ow-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#owl .ow-sky>*{position:absolute;opacity:0}
+#owl .k-dawn{inset:0;background:radial-gradient(120% 75% at 50% 112%,rgba(255,170,95,.42),rgba(255,110,90,.16) 45%,transparent 72%);transition:opacity 7s ease}
+#owl[data-dawn="1"].s-coffee .k-dawn,#owl[data-dawn="1"].s-sum .k-dawn{opacity:1}
+#owl .k-flash{inset:0;background:#dfe9ff}
+#owl .k-fog{left:-60%;width:220%;top:18%;height:34%;background:linear-gradient(90deg,transparent,rgba(210,225,235,.16) 25%,rgba(210,225,235,.06) 50%,rgba(210,225,235,.18) 75%,transparent);filter:blur(18px);transition:opacity 1.4s ease}
+#owl .k-fog.f2{top:50%;height:40%}
+#owl .k-moon{left:calc(7% + env(safe-area-inset-left));top:9%;width:min(5.5rem,22vh);height:min(5.5rem,22vh);overflow:visible;transition:opacity 1.2s ease;filter:drop-shadow(0 0 14px rgba(244,241,222,.35))}
+#owl .k-moon .m0{fill:#1b2233}#owl .k-moon .m1{fill:#f4f1de}
+#owl .k-ss{right:-12%;top:8%;width:7rem;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform-origin:0 50%}
+#owl .k-sn{top:-3%;width:.42rem;height:.42rem;border-radius:50%;background:#fff}
+#owl .k-wd{left:-30%;width:22%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(217,245,245,.55),transparent)}
+#owl .o-xh{fill:#ff5d7a;opacity:0;transform-box:fill-box;transform-origin:50% 50%;transition:opacity .4s ease}
+#owl .o-xs{fill:#ff9d1e;opacity:0;transform-box:fill-box;transform-origin:50% 50%;transition:opacity .4s ease}
+#owl .o-br{fill:none;stroke:#d9f5f5;stroke-width:6;stroke-linecap:round;opacity:0;transition:opacity .4s ease}
+#owl[data-eve="1"] .o-br{stroke:#ffe89a}
+#owl .o-tg{fill:#ff7d92;transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+#owl .o-bl{transform-box:fill-box;transform-origin:50% 50%}
+#owl[data-hat="hallo"] .h-hallo,#owl[data-hat="junina"] .h-junina,#owl[data-hat="carn"] .h-carn,#owl[data-hat="pascoa"] .h-pascoa,#owl[data-hat="br"] .h-br{display:block}
+#owl[data-hat="hallo"] .o-disc{fill:#ffa23a}
+#owl.s-beat .o-hat,#owl.s-big .o-hat{display:none}
+/* olhão: chega bem perto, um olho ocupa a tela e olha em volta */
+#owl.s-big .o-face{animation:owbig 6s cubic-bezier(.5,0,.2,1) infinite}
+#owl.s-big .o-pup{animation:owbigp 6s ease-in-out infinite}
+@keyframes owbig{0%,10%,92%,100%{transform:translate(0,0) scale(1)}28%,74%{transform:translate(140.8px,198.8px) scale(3.2)}}
+@keyframes owbigp{0%,30%,72%,100%{transform:translate(0,0)}38%,44%{transform:translate(-9px,-3px)}52%,58%{transform:translate(9px,-3px)}66%{transform:translate(0,6px)}}
+/* lua e estrela cadente */
+#owl.s-moon .k-moon{opacity:1}
+#owl.s-moon .o-pup{animation:owmoonp 6s ease-in-out infinite}
+#owl.s-moon .o-ov{animation:owblink 6s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes owmoonp{0%,8%,92%,100%{transform:translate(0,0)}20%,80%{transform:translate(-9px,-7px)}}
+#owl.s-shoot .k-ss{animation:owss 6s linear 1 both}
+#owl.s-shoot .o-pup{animation:owssp 6s ease-in-out 1 both}
+#owl.s-shoot .o-face{animation:owssf 6s ease-in-out 1 both}
+@keyframes owss{0%,24%{opacity:0;transform:translate(0,0) rotate(162deg)}27%{opacity:1}44%{opacity:1}48%,100%{opacity:0;transform:translate(-105vw,34vw) rotate(162deg)}}
+@keyframes owssp{0%,22%,84%,100%{transform:translate(0,0)}27%{transform:translate(9px,-8px)}47%,58%{transform:translate(-10px,-4px)}}
+@keyframes owssf{0%,48%,70%,100%{transform:translateY(0)}54%,62%{transform:translateY(-6px)}58%{transform:translateY(1px)}}
+/* tempestade, neblina e vento */
+#owl.s-storm .k-flash{animation:owflash 6s linear infinite}
+#owl.s-storm .o-face{animation:owstf 6s linear infinite}
+#owl.s-storm .o-pup{animation:owstp 6s ease-out infinite}
+@keyframes owflash{0%,29%,31.5%,33%,37%,100%{opacity:0}30%{opacity:.5}34%{opacity:.32}}
+@keyframes owstf{0%,29.5%{transform:translate(0,0)}32%{transform:translate(0,-9px)}38%{transform:translate(0,0)}42%,50%,58%{transform:translate(-1.4px,0)}46%,54%,62%{transform:translate(1.4px,0)}68%,100%{transform:translate(0,0)}}
+@keyframes owstp{0%,29.5%,78%,100%{transform:scale(1)}32%,64%{transform:scale(.68)}}
+#owl.s-fog .k-fog{opacity:1;animation:owfog 12s linear infinite alternate}
+#owl.s-fog .k-fog.f2{animation-direction:alternate-reverse}
+#owl.s-fog .o-lid{animation:owcoldl 6s ease-in-out infinite}
+#owl.s-fog .o-pup{animation:owseek 6s ease-in-out infinite}
+#owl.s-fog .o-face{animation:owfogf 6s ease-in-out infinite}
+@keyframes owfog{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
+@keyframes owfogf{0%,10%,90%,100%{transform:scale(1)}30%,70%{transform:scale(1.07)}}
+#owl.s-wind .k-wd{animation:owwind 1.3s linear infinite}
+#owl.s-wind .o-face{animation:owwindf 6s ease-in-out infinite}
+#owl.s-wind .o-lid{animation:owcoldl 6s ease-in-out infinite}
+@keyframes owwind{0%{opacity:0;transform:translateX(0)}15%,80%{opacity:1}100%{opacity:0;transform:translateX(720%)}}
+@keyframes owwindf{0%,8%,92%,100%{transform:translate(0,0) rotate(0)}20%,44%,68%{transform:translate(6px,0) rotate(4deg)}32%,56%,80%{transform:translate(4px,0) rotate(2.5deg)}}
+/* neve (globo de neve em dezembro) */
+#owl.snow .k-sn{animation-name:owsnow;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes owsnow{0%{opacity:0;transform:translate(0,0)}10%,85%{opacity:.9}100%{opacity:0;transform:translate(2.5rem,108vh)}}
+/* no ritmo: olhos pulsando com a música */
+#owl.s-beat .o-hp{opacity:1}
+#owl.s-beat .o-ov{animation:owbeat .545s ease-in-out infinite}
+#owl.s-beat .o-face{animation:owbeatf 1.09s ease-in-out infinite}
+@keyframes owbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.07)}}
+@keyframes owbeatf{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}
+/* cuco da hora cheia */
+#owl.cuckoo .o-mouth{animation:owpant .7s ease-in-out var(--cn,1)}
+#owl.cuckoo .o-face{animation:owcuc .7s ease-in-out var(--cn,1)}
+@keyframes owcuc{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+/* luz do ambiente */
+#owl.squint .o-lid{transform:translateY(24px)}
+#owl.squint .o-pup{transform:scale(1.18)}
+#owl.dazzle .o-ov{opacity:0!important}
+#owl.dazzle .o-sl{opacity:1!important}
+#owl.dazzle .o-face{transform:translateY(-4px)}
+/* caretas */
+#owl.s-tongue .o-tg{animation:owtg 6s ease-in-out infinite}
+#owl.s-tongue .o-eR .o-ov{animation:owwk 6s cubic-bezier(.45,.05,.3,1) infinite}
+#owl.s-tongue .o-eR .o-sq{animation:owwq 6s ease-in-out infinite}
+#owl.s-tongue .o-face{animation:owtgf 6s ease-in-out infinite}
+@keyframes owtg{0%,22%,68%,100%{transform:scaleY(0)}30%,60%{transform:scaleY(1)}36%,48%{transform:scaleY(1) rotate(-9deg)}42%,54%{transform:scaleY(1) rotate(9deg)}}
+@keyframes owtgf{0%,24%,66%,100%{transform:rotate(0)}34%,58%{transform:rotate(-4deg)}}
+#owl.s-love .o-trk,#owl.s-starry .o-trk{animation:owxo 6s ease-in-out infinite}
+#owl.s-love .o-xh,#owl.s-starry .o-xs{animation:owxi 6s ease-in-out infinite}
+#owl.s-love .o-bl{animation:owxb 6s ease-in-out infinite}
+#owl.s-love .o-face{animation:owhotf 1.5s ease-in-out 4}
+#owl.s-starry .o-face{animation:owxf 6s ease-in-out infinite}
+@keyframes owxo{0%,14%,86%,100%{opacity:1}22%,78%{opacity:0}}
+@keyframes owxi{0%,14%,86%,100%{opacity:0;transform:scale(.4)}22%,78%{opacity:1;transform:scale(1)}31%,49%,67%{opacity:1;transform:scale(1.22)}40%,58%{opacity:1;transform:scale(1)}}
+@keyframes owxb{0%,14%,86%,100%{opacity:0}24%,76%{opacity:.55}}
+@keyframes owxf{0%,16%,84%,100%{transform:translateY(0)}30%,70%{transform:translateY(-5px)}}
+#owl.s-sus .o-br{animation:owsusb 6s ease-in-out infinite}
+#owl.s-sus .o-eL .o-lid{animation:owsusl 6s ease-in-out infinite}
+#owl.s-sus .o-pup{animation:owsusp 6s ease-in-out infinite}
+@keyframes owsusb{0%,14%,86%,100%{opacity:0;transform:translateY(5px)}24%,76%{opacity:1;transform:translateY(0)}}
+@keyframes owsusl{0%,14%,86%,100%{transform:translateY(0)}24%,76%{transform:translateY(26px)}}
+@keyframes owsusp{0%,18%,82%,100%{transform:translate(0,0)}30%,48%{transform:translate(8px,0)}56%,74%{transform:translate(-8px,0)}}
+#owl.s-puff .o-bl{animation:owpuff 6s ease-in-out infinite}
+#owl.s-puff .o-lid{animation:owpuffl 6s ease-in-out infinite}
+#owl.s-puff .o-face{animation:owpufff 6s ease-in-out infinite}
+@keyframes owpuff{0%,12%,72%,100%{opacity:0;transform:scale(1)}30%,62%{opacity:.8;transform:scale(1.9)}66%{opacity:.5;transform:scale(.8)}}
+@keyframes owpuffl{0%,12%,70%,100%{transform:translateY(0)}30%,62%{transform:translateY(13px)}}
+@keyframes owpufff{0%,12%,76%,100%{transform:translateY(0)}30%,62%{transform:translateY(-3px)}66%{transform:translateY(4px)}}
 /* dormindo, um toque só: ela espia com um olho e volta a dormir (ver adiante) */
 #owl.s-sleep.peek .o-eL .o-ov{opacity:1}
 #owl.s-sleep.peek .o-eL .o-sl{opacity:0}
@@ -2931,21 +3035,46 @@ let SS_ACT = Date.now(), SS_WX = '';
 /* ---------- modo noite: coruja ---------- */
 const OW = { on: false, st: '', t0: 0, auto: false, idle: 60000 };
 function owlSvg() {
-  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-bl" cx="48" cy="107" rx="12" ry="6.5"/><ellipse class="o-bl" cx="192" cy="107" rx="12" ry="6.5"/><path class="o-sw" d="M208 30q8 11 0 17q-8-6 0-17z"/><path class="o-sz" d="M108 126l-7 11M120 129v13M132 126l7 11"/><g class="o-hat h-xmas"><path fill="#e5484d" d="M82 24Q98 -36 150 -16Q170 -6 172 18L160 8Q150 -2 150 24Z"/><rect fill="#fff" x="74" y="18" width="84" height="14" rx="7"/><circle fill="#fff" cx="172" cy="20" r="8"/></g><g class="o-hat h-party"><path fill="#7c8cff" d="M97 28L120 -8L143 28Z"/><path fill="none" stroke="#ffe89a" stroke-width="3.5" d="M106 14l25 6M113 2l13 3.5"/><circle fill="#ff8fa3" cx="120" cy="-9" r="5"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><path class="o-rn" d="M36 -30v11M92 -46v11M150 -34v11M204 -50v11M66 -78v11M178 -86v11"/><circle class="o-fly" r="3.2"/><text class="o-ml" x="-10" y="16" font-size="24">✉</text><rect class="o-cf c0" x="18" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.00s"/><rect class="o-cf c1" x="44" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.37s"/><rect class="o-cf c2" x="70" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.74s"/><rect class="o-cf c3" x="96" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.11s"/><rect class="o-cf c0" x="122" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.48s"/><rect class="o-cf c1" x="148" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.85s"/><rect class="o-cf c2" x="174" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.32s"/><rect class="o-cf c3" x="200" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.69s"/><rect class="o-cf c0" x="226" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.06s"/><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+  const eye = (cx, side) => `<g class="o-e${side}" transform="translate(${cx} 66)"><g class="o-ov"><circle class="o-disc" r="31"/><g class="o-trk"><g class="o-pup"><circle class="o-pp" r="16"/><circle class="o-hl" cx="-5" cy="-6" r="5.5"/><circle class="o-hl" cx="6" cy="5" r="2.4"/></g></g><path class="o-xh" d="M0 13C-17 1 -13 -12 -5.500 -12Q0 -12 0 -5.500Q0 -12 5.500 -12C13 -12 17 1 0 13Z"/><path class="o-xs" d="M0 -15L4.400 -5L15 -4.600L6.600 2.400L9.300 13L0 7L-9.300 13L-6.600 2.400L-15 -4.600L-4.400 -5Z"/><path class="o-sp" d="M2.0 0.0L2.2 0.9L2.0 1.8L1.4 2.8L0.3 3.4L-1.1 3.7L-2.6 3.3L-3.9 2.3L-4.8 0.8L-5.2 -1.0L-4.7 -3.0L-3.5 -4.9L-1.6 -6.2L0.8 -6.7L3.3 -6.3L5.6 -4.9L7.4 -2.6L8.2 0.2L7.9 3.3L6.4 6.2L3.9 8.4L0.6 9.6L-3.1 9.5L-6.6 8.0L-9.3 5.3L-11.0 1.6L-11.2 -2.6L-9.8 -6.7L-6.9 -10.1L-2.8 -12.2L1.8 -12.8L6.5 -11.6L10.6 -8.6L13.3 -4.3L14.3 0.8L13.4 6.1L10.5 10.8L6.0 14.2L0.5 15.8L-5.4 15.2L-10.8 12.5L-15.0 7.9L-17.2 2.0L-17.1 -4.5L-14.6 -10.6"/></g><rect class="o-lid" x="-36" y="-102" width="72" height="70"/><path class="o-sq" d="M-19 8Q0 -15 19 8"/><path class="o-sl" d="M-19 -3Q0 16 19 -3"/></g>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true"><g class="o-face">${eye(76, 'L')}${eye(164, 'R')}<g class="o-hp"><path class="o-hb" d="M30 70C30 -30 210 -30 210 70"/><path class="o-hh" d="M49 22C80 -14 160 -14 191 22"/><g transform="rotate(6 27 76)"><rect class="o-hc" x="14" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="27" y="60" width="9" height="34" rx="4.5"/></g><g transform="rotate(-6 213 76)"><rect class="o-hc" x="200" y="54" width="26" height="46" rx="12"/><rect class="o-hi" x="204" y="60" width="9" height="34" rx="4.5"/></g></g><ellipse class="o-bl" cx="48" cy="107" rx="12" ry="6.5"/><ellipse class="o-bl" cx="192" cy="107" rx="12" ry="6.5"/><path class="o-sw" d="M208 30q8 11 0 17q-8-6 0-17z"/><path class="o-sz" d="M108 126l-7 11M120 129v13M132 126l7 11"/><path class="o-br" d="M142 27Q164 15 186 29"/><path class="o-tg" d="M113 110Q113 130 120 130Q127 130 127 110Z"/><g class="o-hat h-hallo"><path fill="#7a5cc0" d="M86 27L116 -14L129 1L152 27Z"/><path fill="#f6a21e" d="M94 16H146L150 24H90Z"/><ellipse fill="#7a5cc0" cx="119" cy="28" rx="52" ry="6"/></g><g class="o-hat h-junina"><ellipse fill="#d9a94e" cx="120" cy="27" rx="58" ry="7"/><path fill="#f0cc7a" d="M92 26Q94 -2 120 -2Q146 -2 148 26Z"/><path fill="none" stroke="#c0392b" stroke-width="5" d="M93 19H147"/></g><g class="o-hat h-carn"><circle cx="76" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><circle cx="164" cy="66" r="36" fill="none" stroke="#b15cff" stroke-width="6"/><path fill="#3ddc97" d="M40 42Q24 18 36 4Q47 20 50 36Z"/><path fill="#ffd23f" d="M200 42Q216 18 204 4Q193 20 190 36Z"/><circle fill="#ff5d7a" cx="120" cy="60" r="5"/></g><g class="o-hat h-pascoa"><ellipse fill="#f4f1de" cx="98" cy="6" rx="9" ry="24" transform="rotate(-10 98 6)"/><ellipse fill="#ffb3c1" cx="98" cy="8" rx="4" ry="16" transform="rotate(-10 98 8)"/><ellipse fill="#f4f1de" cx="142" cy="6" rx="9" ry="24" transform="rotate(10 142 6)"/><ellipse fill="#ffb3c1" cx="142" cy="8" rx="4" ry="16" transform="rotate(10 142 8)"/></g><g class="o-hat h-br" fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#1faa59" d="M38 99l18 8M184 107l18-8"/><path stroke="#ffd23f" d="M36 108l18 8M186 116l18-8"/></g><g class="o-hat h-xmas"><path fill="#e5484d" d="M82 24Q98 -36 150 -16Q170 -6 172 18L160 8Q150 -2 150 24Z"/><rect fill="#fff" x="74" y="18" width="84" height="14" rx="7"/><circle fill="#fff" cx="172" cy="20" r="8"/></g><g class="o-hat h-party"><path fill="#7c8cff" d="M97 28L120 -8L143 28Z"/><path fill="none" stroke="#ffe89a" stroke-width="3.5" d="M106 14l25 6M113 2l13 3.5"/><circle fill="#ff8fa3" cx="120" cy="-9" r="5"/></g><ellipse class="o-mouth" cx="120" cy="116" rx="7" ry="9"/><g class="o-beakg"><path class="o-beak" d="M110 98Q120 93 130 98Q125 114 120 115Q115 114 110 98Z"/></g></g><g class="o-mug"><path class="o-steam o-stm" d="M143 96q-5-8 0-15M156 96q-5-8 0-15"/><path class="o-mugh" d="M168 106h6a8 8 0 0 1 0 16h-6"/><path class="o-mugb" d="M134 102h36v22a10 10 0 0 1-10 10h-16a10 10 0 0 1-10-10z"/><path class="o-cof" d="M136 106h32v3h-32z"/></g><path class="o-rn" d="M36 -30v11M92 -46v11M150 -34v11M204 -50v11M66 -78v11M178 -86v11"/><circle class="o-fly" r="3.2"/><text class="o-ml" x="-10" y="16" font-size="24">✉</text><rect class="o-cf c0" x="18" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.00s"/><rect class="o-cf c1" x="44" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.37s"/><rect class="o-cf c2" x="70" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.74s"/><rect class="o-cf c3" x="96" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.11s"/><rect class="o-cf c0" x="122" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.48s"/><rect class="o-cf c1" x="148" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.85s"/><rect class="o-cf c2" x="174" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.32s"/><rect class="o-cf c3" x="200" y="-24" width="6" height="10" rx="1.5" style="animation-delay:0.69s"/><rect class="o-cf c0" x="226" y="-24" width="6" height="10" rx="1.5" style="animation-delay:1.06s"/><text class="o-ht" x="112" y="26" font-size="20">♥</text><text class="o-ht h2" x="150" y="14" font-size="14">♥</text><text class="o-st" x="60" y="18" font-size="18">✦</text><text class="o-st t2" x="168" y="14" font-size="14">✦</text><text class="o-nt" x="6" y="40" font-size="22">♪</text><text class="o-nt n2" x="222" y="30" font-size="24">♫</text><text class="o-nt n3" x="14" y="118" font-size="18">♫</text><text class="o-zz" x="204" y="34" font-size="15">z</text><text class="o-zz z2" x="216" y="22" font-size="19">z</text><text class="o-zz z3" x="228" y="8" font-size="24">Z</text></svg>`;
+}
+/* cenário em tela cheia: amanhecer, relâmpago, neblina, lua, estrela cadente, neve e vento */
+function owlSky() {
+  let h = '<div class="ow-sky"><i class="k-dawn"></i><i class="k-flash"></i><i class="k-fog"></i><i class="k-fog f2"></i><svg class="k-moon" viewBox="-20 -20 40 40"><circle class="m0" r="18"/><path class="m1"/></svg><i class="k-ss"></i>';
+  for (let i = 0; i < 16; i++) h += `<b class="k-sn" style="left:${(i * 6.4 + (i % 3) * 1.7 + 1).toFixed(1)}%;animation-delay:${((i * .53) % 3.1).toFixed(2)}s;animation-duration:${(3.2 + (i % 5) * .45).toFixed(2)}s"></b>`;
+  for (let i = 0; i < 5; i++) h += `<u class="k-wd" style="top:${12 + i * 17}%;animation-delay:${(i * .37 % 1.3).toFixed(2)}s"></u>`;
+  return h + '</div>';
+}
+/* desenha a lua na fase de hoje (no hemisfério sul a parte clara fica do outro lado) */
+function owlMoon() {
+  const m = $('#owl .k-moon'); if (!m) return; const syn = 29.530588853, f = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % syn + syn) % syn / syn;
+  const g = f <= .5 ? f : 1 - f, k = Math.cos(2 * Math.PI * g), rx = Math.max(.1, Math.abs(k) * 18).toFixed(1), south = !!(S.city && S.city.lat < 0);
+  $('.m1', m).setAttribute('d', `M0 -18A18 18 0 0 1 0 18A${rx} 18 0 0 ${k > 0 ? 0 : 1} 0 -18Z`); $('.m1', m).setAttribute('transform', (f > .5) !== south ? 'scale(-1 1)' : '');
+}
+/* fantasia do dia: Natal, Ano-Novo, aniversário (S.bday = 'MM-DD'), Halloween, São João, Carnaval, Páscoa e 7 de Setembro */
+function owlHat(d) {
+  const mo = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
+  if (mo === 12 && (dd === 24 || dd === 25)) return 'xmas';
+  if ((mo === 12 && dd === 31) || (mo === 1 && dd === 1) || (S.bday && S.bday === pad(mo) + '-' + pad(dd))) return 'party';
+  if (mo === 10 && dd === 31) return 'hallo';
+  if (mo === 6 && (dd === 13 || dd === 23 || dd === 24 || dd === 29)) return 'junina';
+  if (mo === 9 && dd === 7) return 'br';
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, i = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - c % 4) % 7, m = Math.floor((a + 11 * e + 22 * i) / 451);
+  const ea = new Date(y, Math.floor((e + i - 7 * m + 114) / 31) - 1, (e + i - 7 * m + 114) % 31 + 1), df = Math.round((new Date(y, mo - 1, dd) - ea) / 864e5);
+  return df === 0 ? 'pascoa' : df >= -50 && df <= -47 ? 'carn' : '';
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
-function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); }
+function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); if (st === 'moon') owlMoon(); }
 function owlSum() {
   const d = new Date(), h = d.getHours(), has = W && W.cur, td = W && W.days && W.days[0];
   const greet = tr(h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'), tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes());
   $('#ow-sum').innerHTML = `<div class="t">${tm}</div><div class="d">${greet}, ${esc(S.name)} · ${dateLine(d)}</div>` + (has ? `<div class="w"><b>${W.cur.t}°</b><span>${esc(tr(WMO(W.cur.code)[0]))}</span></div>` : '') + (td ? `<div class="f">${tr('Hoje')}: máx ${td.max}° · mín ${td.min}°<br>${esc(tr(WMO(td.code)[0]))}${td.pop != null ? ` · ${tr('chance de chuva')} ${td.pop}%` : ''}</div>` : '');
 }
 function owlClose() { const el = $('#owl'); if (el) el.className = ''; OW.on = false; OW.st = ''; OW.force = 0; SS_ACT = Date.now(); OW.idle = 180000; }
-function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div><div class="ow-hint">${tr('Toque duas vezes para sair')}</div></div>`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
+function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div><div class="ow-hint">${tr('Toque duas vezes para sair')}</div></div>${owlSky()}`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
 /* "Dormir agora" (Config): chama a coruja fora do horário; um toque acorda como à noite */
-const OW_FUN = ['idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove', 'watch', 'cold', 'hot', 'rain', 'clock', 'mail', 'cheer', 'stretch', 'sneeze', 'hic', 'fly', 'nap'], OW_REST = 15 * 60000;
-const OW_POOL = ['wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'sneeze', 'hic', 'fly', 'nap', 'clock'], OW_RARE = ['happy', 'sneeze', 'hic', 'nap'];
+const OW_FUN = ['big', 'moon', 'shoot', 'storm', 'fog', 'wind', 'beat', 'tongue', 'love', 'starry', 'sus', 'puff', 'idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove', 'watch', 'cold', 'hot', 'rain', 'clock', 'mail', 'cheer', 'stretch', 'sneeze', 'hic', 'fly', 'nap'], OW_REST = 15 * 60000;
+const OW_POOL = ['wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'sneeze', 'hic', 'fly', 'nap', 'clock', 'big', 'tongue', 'love', 'starry', 'sus', 'puff'], OW_RARE = ['happy', 'sneeze', 'hic', 'nap', 'big', 'love', 'starry'];
 /* cenas guardadas para a próxima vez que a coruja estiver na tela (meta concluída, foco terminado) */
 function owlQueue(st, ms) { OW.queue = (OW.queue || []).filter(q => q.st !== st); OW.queue.push({ st, until: Date.now() + ms }); }
 /* escolhe a próxima cena de dia: primeiro o que está guardado, depois o que o app sabe (e-mail, bateria, agenda, música, clima), depois o repertório */
@@ -2957,8 +3086,13 @@ function owlPick() {
   const nat = native();
   if (nat) { try { const b = String(nat.getBattery()).split(','), ch = b[1] === '1', was = OW.chg; OW.chg = ch; if (ch && was === false) return 'happy'; if (b[0] !== '' && +b[0] <= 15 && !ch && r() < .4) return 'drowsy'; } catch (e) {} }
   try { if ((calConn() || icalOn()) && r() < .35 && events().some(e => !e.allDay && e.s - now > 0 && e.s - now < 600000)) return 'clock'; } catch (e) {}
-  if (owlMusic() && r() < .75) return OW.st === 'music' ? 'groove' : 'music';
-  const c = W && W.cur; if (c && r() < .18) { const k = c.code; if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return 'rain'; if (c.t <= 14) return 'cold'; if (c.t >= 30) return 'hot'; }
+  if (owlMusic() && r() < .75) return OW.st === 'music' ? 'groove' : OW.st === 'groove' ? 'beat' : 'music';
+  /* céu da noite (20h–7h): lua na fase de hoje e estrela cadente; humor do dia: segunda cedo com preguiça, sexta à tarde animada */
+  const dt = new Date(), hh = dt.getHours(), wd = dt.getDay();
+  if ((hh >= 20 || hh < 7) && r() < .2) return OW.st === 'moon' || r() < .4 ? 'shoot' : 'moon';
+  if (wd === 1 && hh < 12 && r() < .25) return OW.st === 'nap' ? 'idle' : 'nap';
+  if (wd === 5 && hh >= 14 && r() < .25) return ['happy', 'love', 'starry'].filter(x => x !== OW.st)[Math.floor(r() * 2)];
+  const c = W && W.cur; if (c && r() < .18) { const k = c.code; if (k >= 95) return 'storm'; if (k === 45 || k === 48) return 'fog'; if (c.wind >= 25 && r() < .5) return 'wind'; if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return 'rain'; if (c.t <= 14) return 'cold'; if (c.t >= 30) return 'hot'; }
   if (OW.st !== 'idle' && r() < .5) return 'idle';
   const o = OW_POOL.filter(x => x !== OW.st && (!OW_RARE.includes(x) || r() < .45));
   return o[Math.floor(r() * o.length)] || 'idle';
@@ -2987,14 +3121,26 @@ function owlTick(d) {
     else { OW.wake = true; OW.auto = true; owlSet('yawn'); }
   }
   const oe = $('#owl'), dy = night ? '0' : '1', ev = h >= 20 || h < 7 ? '1' : '0'; if (oe.dataset.day !== dy) oe.dataset.day = dy; if (oe.dataset.eve !== ev) oe.dataset.eve = ev;
-  /* gorro no Natal (24 e 25/12) e chapéu de festa no Ano-Novo (31/12 e 1/1) e no aniversário, se houver S.bday = 'MM-DD' */
-  const mo = d.getMonth() + 1, dd = d.getDate(), hat = mo === 12 && (dd === 24 || dd === 25) ? 'xmas' : (mo === 12 && dd === 31) || (mo === 1 && dd === 1) || (S.bday && S.bday === pad(mo) + '-' + pad(dd)) ? 'party' : ''; if ((oe.dataset.hat || '') !== hat) oe.dataset.hat = hat;
+  const dk = d.toDateString(); if (OW.hatD !== dk) { OW.hatD = dk; OW.hat = owlHat(d); } if ((oe.dataset.hat || '') !== OW.hat) oe.dataset.hat = OW.hat;
+  const dw = h >= 5 && h < 9 ? '1' : '0'; if (oe.dataset.dawn !== dw) oe.dataset.dawn = dw;
+  const up = OW.on && !OW.wake && OW_FUN.includes(OW.st);
+  /* cuco: na hora cheia ela abre o bico uma vez para cada hora */
+  if (d.getMinutes() === 0 && OW.cuc !== h) { OW.cuc = h; if (up) { const n = h % 12 || 12; oe.style.setProperty('--cn', n); owlFx('cuckoo', n * 700 + 200); } }
+  /* luz do ambiente (APK): apagou a luz, ela aperta os olhos para enxergar; acendeu de repente, ela se ofusca */
+  const nt = native(); if (OW.on && nt && nt.getLux) { try { const lx = +nt.getLux(); if (lx >= 0) { if (up && OW.lux != null) { if (OW.lux > 40 && lx < 6) owlFx('squint', 4500); else if (OW.lux < 12 && lx > 120) owlFx('dazzle', 2800); } OW.lux = lx; } } catch (e) {} }
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
 /* os olhos acompanham o ponteiro (mouse na web, dedo em qualquer aparelho); cada olho mira por conta própria. 3 s sem movimento e ela volta ao que fazia.
    Brincadeiras: encostar num olho faz ele fechar; no bico, ela fica vesga e solta coração; carinho por cima da cabeça deixa ela feliz;
    chacoalhar o ponteiro deixa ela tonta; um toque simples dá um sustinho (dormindo, ela espia com um olho). Duplo toque ou duplo clique fecha/acorda. */
 const OW_MOUSE = matchMedia('(hover:hover) and (pointer:fine)'), OW_PT = { x: 0, dir: 0, revs: [], tap: 0, tx: 0, ty: 0, cool: 0, lx: 0, ly: 0, path: [] };
+/* em dezembro (até o dia 26) chacoalhar faz nevar, como um globo de neve */
+function owlSnow() { const d = new Date(); if (d.getMonth() === 11 && d.getDate() <= 26) owlFx('snow', 9000); }
+/* chacoalhar o aparelho deixa ela tonta */
+const OW_SHK = { t: [], a: null };
+addEventListener('devicemotion', e => { const g = e.accelerationIncludingGravity; if (!OW.on || !g || g.x == null) return; const p = OW_SHK.a; OW_SHK.a = [g.x, g.y, g.z]; if (!p) return;
+  const now = Date.now(); if (Math.hypot(g.x - p[0], g.y - p[1], g.z - p[2]) > 13) OW_SHK.t.push(now); OW_SHK.t = OW_SHK.t.filter(t => now - t < 1200);
+  if (OW_SHK.t.length >= 4 && !OW.wake && OW_FUN.includes(OW.st)) { OW_SHK.t = []; if (OW.force) OW.force = now; owlFx('dizzy', 3200); owlSnow(); } });
 function owlFxOff(name) { if (OW.fx && OW.fx[name]) { clearTimeout(OW.fx[name]); delete OW.fx[name]; } const o = $('#owl'); if (o) o.classList.remove(name); }
 function owlFx(name, ms) { const el = $('#owl'); if (!el) return; OW.fx = OW.fx || {}; clearTimeout(OW.fx[name]); el.classList.add(name); OW.fx[name] = setTimeout(() => { delete OW.fx[name]; const o = $('#owl'); if (o) o.classList.remove(name); }, ms); }
 function owlGeo() { const el = $('#owl'), d = $$('.o-disc', el).map(x => x.getBoundingClientRect()), b = $('.o-beak', el).getBoundingClientRect(); return { el, d, b, k: ($('svg', el).getBoundingClientRect().width / 240) || 1 }; }
@@ -3027,12 +3173,12 @@ function owlLook(x, y) {
   /* cócegas: mexidinhas curtas logo abaixo do bico */
   const under = y > g.b.bottom - 2 && y < g.b.bottom + rr * 2.4 && Math.abs(x - cx) < rr * 2.6;
   if (!under) { OW_PT.revs2 = []; OW_PT.dir2 = 0; OW_PT.x2 = x; }
-  else { const d2 = x - OW_PT.x2; if (Math.abs(d2) > 7 * g.k) { const dr = d2 > 0 ? 1 : -1; if (OW_PT.dir2 && dr !== OW_PT.dir2) OW_PT.revs2.push(now); OW_PT.dir2 = dr; OW_PT.x2 = x; } OW_PT.revs2 = OW_PT.revs2.filter(t => now - t < 1100); }
+  else { OW_PT.revs2 = OW_PT.revs2 || []; const d2 = x - (OW_PT.x2 == null ? x : OW_PT.x2); if (Math.abs(d2) > 7 * g.k) { const dr = d2 > 0 ? 1 : -1; if (OW_PT.dir2 && dr !== OW_PT.dir2) OW_PT.revs2.push(now); OW_PT.dir2 = dr; OW_PT.x2 = x; } OW_PT.revs2 = OW_PT.revs2.filter(t => now - t < 1100); }
   if (under && !fast && !OW.hold && OW_PT.revs2.length >= 3) owlFx('tickle', 1300);
   /* ponteiro parado em cima do rosto: ela fica tímida */
   clearTimeout(OW.shyT); const onFace = x > g.d[0].left && x < g.d[1].right && y > top && y < g.b.bottom + 4;
   if (onFace && !OW.down) OW.shyT = setTimeout(() => { if (OW.on && !(OW.fx && (OW.fx.pet || OW.fx.dizzy || OW.fx.boop || OW.fx.tickle))) owlFx('shy', 3800); }, 2300);
-  if (fast && OW_PT.revs.length >= 3) { OW_PT.revs = []; OW_PT.path = []; if (OW.fx && OW.fx.pet) { clearTimeout(OW.fx.pet); delete OW.fx.pet; g.el.classList.remove('pet'); } owlFx('dizzy', 3200); }
+  if (fast && OW_PT.revs.length >= 3) { OW_PT.revs = []; OW_PT.path = []; if (OW.fx && OW.fx.pet) { clearTimeout(OW.fx.pet); delete OW.fx.pet; g.el.classList.remove('pet'); } owlFx('dizzy', 3200); owlSnow(); }
   else if (over && !fast && !circ && OW_PT.revs.length >= 2 && !(OW.fx && (OW.fx.dizzy || OW.fx.tired))) { owlFxOff('shy'); owlFx('pet', 1600); }
   return g;
 }

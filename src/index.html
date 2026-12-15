@@ -622,7 +622,10 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 @keyframes owzm{0%,24%,36%,56%,66%,100%{transform:scaleY(0)}29%,60%{transform:scaleY(.35)}}
 #owl.dream .o-dr{animation:owdr 6s ease-in-out 1 both}
 @keyframes owdr{0%{opacity:0;transform:scale(.6) translateY(8px)}14%,80%{opacity:.85;transform:scale(1) translateY(0)}47%{opacity:.85;transform:scale(1.04) translateY(-3px)}100%{opacity:0;transform:scale(1.05) translateY(-8px)}}
-#owl.s-sleep .ow-t{animation:owtb 5s ease-in-out infinite}
+#owl.s-sleep.ck .ow-t{animation:owtb 5s ease-in-out infinite}
+/* o relógio some depois de um tempo e volta quando faz falta (classe ck) */
+#owl .ow-t{transition:opacity 1.4s ease}
+#owl:not(.ck) .ow-t{opacity:0}
 @keyframes owtb{0%,100%{opacity:.6}50%{opacity:.36}}
 /* 11. duelo de piscadas */
 #owl.s-stare .o-pup{animation:owsr 6s ease-in-out 1 both}
@@ -3693,7 +3696,7 @@ function owlHat(d) {
   return df === 0 ? 'pascoa' : df >= -50 && df <= -47 ? 'carn' : '';
 }
 const owlNight = h => S.night !== false && (h >= 23 || h < 7);
-function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); if (st === 'moon') owlMoon(); if (st === 'thief' || st === 'perch' || st === 'hang' || st === 'behind') owlAim(); }
+function owlSet(st) { const el = $('#owl'); OW.st = st; OW.t0 = Date.now(); el.className = 'on s-' + st + (OW.trk ? ' trk' : '') + (OW.hold ? ' hold' : '') + ((OW.ck = OW.ck || OW_CLK.includes(st)) ? ' ck' : '') + Object.keys(OW.fx || {}).map(k => ' ' + k).join(''); if (st === 'sum') owlSum(); if (st === 'moon') owlMoon(); if (st === 'thief' || st === 'perch' || st === 'hang' || st === 'behind') owlAim(); }
 function owlSum() {
   const d = new Date(), h = d.getHours(), has = W && W.cur, td = W && W.days && W.days[0];
   const greet = tr(h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite'), tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes());
@@ -3751,13 +3754,13 @@ function owlPick() {
 function owlMusic() { const nat = native(); if (nat) { try { const m = JSON.parse(nat.getMedia()); return !!(m.access && m.active && m.playing !== false && m.title); } catch (e) { return false; } } return !!(spConn() && SP.now && SP.now.playing); }
 /* iPhone: o sensor de movimento só liga depois de um toque do usuário; pedimos ao abrir o "Dormir agora" (o iOS pergunta uma vez) */
 function owlMotion() { try { const D = window.DeviceMotionEvent; if (D && typeof D.requestPermission === 'function' && !OW.motion) { OW.motion = 1; D.requestPermission().catch(() => { OW.motion = 0; }); } } catch (e) {} }
-function owlNow() { owlMotion(); owlEl(); owlFx('hint', 5200); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); OW.mailN = null; owlSet(owlNight(new Date().getHours()) ? 'nod' : (OW.queue || []).some(q => q.until > Date.now()) ? owlPick() : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
+function owlNow() { owlMotion(); OW.ckU = Date.now() + 20000; OW.ck = true; owlEl(); owlFx('hint', 5200); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); OW.mailN = null; owlSet(owlNight(new Date().getHours()) ? 'nod' : (OW.queue || []).some(q => q.until > Date.now()) ? owlPick() : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
 function owlTick(d) {
   const h = d.getHours(), night = owlNight(h);
   if (!OW.on) {
     if (!night) { OW.idle = 60000; return; }
     if (Date.now() - SS_ACT < OW.idle || $('#modal').classList.contains('on') || (typeof TM !== 'undefined' && TM.run)) return;
-    owlEl(); OW.on = true; OW.auto = false; OW.force = 0; owlSet(h === 23 ? 'nod' : h >= 6 ? 'drowsy' : 'sleep');
+    owlEl(); OW.on = true; OW.auto = false; OW.force = 0; OW.ckU = Date.now() + 20000; OW.ck = true; owlSet(h === 23 ? 'nod' : h >= 6 ? 'drowsy' : 'sleep');
   } else {
     const t = Date.now() - OW.t0;
     if (OW.wake) { if (OW.st === 'yawn' && t > 5900) owlSet('coffee'); else if (OW.st === 'coffee' && t > 5900) owlSet('sum'); else if (OW.st === 'sum' && t > (OW.auto ? 600000 : 12000)) { OW.wake = false; owlClose(); return; } }
@@ -3793,6 +3796,9 @@ function owlTick(d) {
   if (d.getMinutes() === 0 && OW.cuc !== h) { OW.cuc = h; if (up) { const n = h % 12 || 12; oe.style.setProperty('--cn', n); owlFx('cuckoo', n * 700 + 200); } }
   /* luz do ambiente (APK): apagou a luz, ela aperta os olhos para enxergar; acendeu de repente, ela se ofusca */
   const nt = native(); if (OW.on && nt && nt.getLux) { try { const lx = +nt.getLux(); if (lx >= 0) { if (up && OW.lux != null) { if (OW.lux > 40 && lx < 6) owlFx('squint', 4500); else if (OW.lux < 12 && lx > 120) owlFx('dazzle', 2800); } OW.lux = lx; } } catch (e) {} }
+  /* relógio à mostra: 20 s ao abrir, 10 s depois de um toque, 12 s a cada 5 minutos, e sempre que a cena ou a reação usa o relógio */
+  const fx = OW.fx || {}, ckOn = OW_CLK.includes(OW.st) || !!(fx.mpeck || fx.anx || fx.midn || fx.cuckoo || fx.grumpy) || Date.now() < (OW.ckU || 0) || (d.getMinutes() % 5 === 0 && d.getSeconds() < 12);
+  if (ckOn !== !!OW.ck || oe.classList.contains('ck') !== ckOn) { OW.ck = ckOn; oe.classList.toggle('ck', ckOn); }
   const tm = (S.hfmt === '12' ? String(h % 12 || 12) : pad(h)) + ':' + pad(d.getMinutes()) + (S.hfmt === '12' ? `<small>${h < 12 ? 'AM' : 'PM'}</small>` : ''), te = $('#ow-t'); if (te.dataset.k !== tm) { te.dataset.k = tm; te.innerHTML = tm; }
 }
 /* os olhos acompanham o ponteiro (mouse na web, dedo em qualquer aparelho); cada olho mira por conta própria. 3 s sem movimento e ela volta ao que fazia.
@@ -3865,7 +3871,7 @@ addEventListener('pointermove', e => { if (!OW.on || (OW.wake && OW.st !== 'sum'
 document.documentElement.addEventListener('mouseleave', () => { if (!OW.on || !OW.force || !OW_FUN.includes(OW.st) || native()) return; OW.away = true; clearTimeout(OW.trkT); OW.trk = false; const o = $('#owl'); o.classList.remove('trk'); $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); if (OW.st === 'watch') owlSet('idle'); owlFx('seek', 120000); });
 /* toque na coruja: o segundo toque em seguida fecha (ou acorda); o primeiro só brinca */
 function owlDown(e) {
-  const now = Date.now(), x = e.clientX, y = e.clientY;
+  const now = Date.now(), x = e.clientX, y = e.clientY; OW.ckU = Math.max(OW.ckU || 0, now + 10000); if (!OW.ck) { OW.ck = true; $('#owl').classList.add('ck'); }
   if (now - OW_PT.tap < 400 && Math.hypot(x - OW_PT.tx, y - OW_PT.ty) < 70) { OW_PT.tap = 0; owlTap(); SS_EAT = now; return; }
   OW_PT.tap = now; OW_PT.tx = x; OW_PT.ty = y;
   if (OW.wake && OW.st !== 'sum') return;

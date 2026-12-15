@@ -3424,7 +3424,9 @@ function owlPick() {
 }
 /* tem música tocando de verdade? (APK ou Spotify; o exemplo não conta) */
 function owlMusic() { const nat = native(); if (nat) { try { const m = JSON.parse(nat.getMedia()); return !!(m.access && m.active && m.playing !== false && m.title); } catch (e) { return false; } } return !!(spConn() && SP.now && SP.now.playing); }
-function owlNow() { owlEl(); owlFx('hint', 5200); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); OW.mailN = null; owlSet(owlNight(new Date().getHours()) ? 'nod' : (OW.queue || []).some(q => q.until > Date.now()) ? owlPick() : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
+/* iPhone: o sensor de movimento só liga depois de um toque do usuário; pedimos ao abrir o "Dormir agora" (o iOS pergunta uma vez) */
+function owlMotion() { try { const D = window.DeviceMotionEvent; if (D && typeof D.requestPermission === 'function' && !OW.motion) { OW.motion = 1; D.requestPermission().catch(() => { OW.motion = 0; }); } } catch (e) {} }
+function owlNow() { owlMotion(); owlEl(); owlFx('hint', 5200); OW.on = true; OW.auto = false; OW.wake = false; OW.force = Date.now(); OW.mailN = null; owlSet(owlNight(new Date().getHours()) ? 'nod' : (OW.queue || []).some(q => q.until > Date.now()) ? owlPick() : owlMusic() ? 'music' : 'happy'); owlTick(new Date()); }
 function owlTick(d) {
   const h = d.getHours(), night = owlNight(h);
   if (!OW.on) {

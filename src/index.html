@@ -3395,6 +3395,16 @@ function owlSum() {
 function owlClose() { const el = $('#owl'); if (el) el.className = ''; OW.on = false; OW.st = ''; OW.force = 0; SS_ACT = Date.now(); OW.idle = 180000; }
 function owlEl() { let el = $('#owl'); if (!el) { el = document.createElement('div'); el.id = 'owl'; el.innerHTML = `<div class="ow-in">${owlSvg()}<div class="ow-t" id="ow-t"></div><div class="ow-sum" id="ow-sum"></div><div class="ow-hint">${tr('Toque duas vezes para sair')}</div></div>${owlSky()}`; document.body.appendChild(el); el.offsetWidth; } const ss = $('#neuss'); if (ss) ss.classList.remove('on'); return el; }
 /* "Dormir agora" (Config): chama a coruja fora do horário; um toque acorda como à noite */
+/* frequência das piadas espontâneas: .4 = modo farto (para brincar); .12 = modo escasso (raras) */
+const OW_FREQ = .4;
+/* cenas que um toque simples pode sortear */
+const OW_TAP = ['thief', 'mirror', 'bdrop', 'pixel', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide', 'big', 'tongue', 'love', 'starry', 'sus', 'puff', 'wink', 'roll', 'wow', 'cross', 'sneeze', 'hic', 'fly', 'happy'];
+/* toque simples: sorteia uma cena (nunca a mesma em seguida) e deixa ela terminar sem o ponteiro atrapalhar */
+function owlScene() {
+  const o = $('#owl'), g = OW_TAP.filter(x => x !== OW.tapSt && x !== OW.st); OW.tapSt = g[Math.floor(Math.random() * g.length)];
+  clearTimeout(OW.trkT); OW.trk = false; $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); $$('.poke', o).forEach(e => e.classList.remove('poke'));
+  OW.tapUntil = Date.now() + 5600; OW.tapP = { x: OW_PT.tx, y: OW_PT.ty }; OW.force = Date.now(); owlSet(OW.tapSt);
+}
 const OW_GAG = ['thief', 'mirror', 'bdrop', 'pixel', 'visit', 'doodle', 'agrav', 'runaway', 'constel', 'stare', 'spot', 'morse', 'perch', 'blow', 'tictac', 'wings', 'hide'];
 const OW_FUN = [...OW_GAG, 'big', 'moon', 'shoot', 'storm', 'fog', 'wind', 'beat', 'tongue', 'love', 'starry', 'sus', 'puff', 'idle', 'wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'music', 'groove', 'watch', 'cold', 'hot', 'rain', 'clock', 'mail', 'cheer', 'stretch', 'sneeze', 'hic', 'fly', 'nap'], OW_REST = 15 * 60000;
 const OW_POOL = ['wink', 'roll', 'happy', 'wow', 'tilt', 'cross', 'sneeze', 'hic', 'fly', 'nap', 'clock', 'big', 'tongue', 'love', 'starry', 'sus', 'puff'], OW_RARE = ['happy', 'sneeze', 'hic', 'nap', 'big', 'love', 'starry'];
@@ -3410,7 +3420,7 @@ function owlPick() {
   if (nat) { try { const b = String(nat.getBattery()).split(','), ch = b[1] === '1', was = OW.chg; OW.chg = ch; if (ch && was === false) return 'happy'; if (b[0] !== '' && +b[0] <= 15 && !ch && r() < .4) return 'drowsy'; } catch (e) {} }
   try { if ((calConn() || icalOn()) && r() < .35 && events().some(e => !e.allDay && e.s - now > 0 && e.s - now < 600000)) return 'clock'; } catch (e) {}
   /* piadas curtas: raras e nunca a mesma duas vezes seguidas */
-  if (r() < .12) { const g = OW_GAG.filter(x => x !== OW.gag); return OW.gag = g[Math.floor(r() * g.length)]; }
+  if (r() < OW_FREQ) { const g = OW_GAG.filter(x => x !== OW.gag); return OW.gag = g[Math.floor(r() * g.length)]; }
   if (owlMusic() && r() < .75) return OW.st === 'music' ? 'groove' : OW.st === 'groove' ? 'beat' : 'music';
   /* céu da noite (20h–7h): lua na fase de hoje e estrela cadente; humor do dia: segunda cedo com preguiça, sexta à tarde animada */
   const dt = new Date(), hh = dt.getHours(), wd = dt.getDay();
@@ -3418,7 +3428,7 @@ function owlPick() {
   if (wd === 1 && hh < 12 && r() < .25) return OW.st === 'nap' ? 'idle' : 'nap';
   if (wd === 5 && hh >= 14 && r() < .25) return ['happy', 'love', 'starry'].filter(x => x !== OW.st)[Math.floor(r() * 2)];
   const c = W && W.cur; if (c && r() < .18) { const k = c.code; if (k >= 95) return 'storm'; if (k === 45 || k === 48) return 'fog'; if (c.wind >= 25 && r() < .5) return 'wind'; if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return 'rain'; if (c.t <= 14) return 'cold'; if (c.t >= 30) return 'hot'; }
-  if (OW.st !== 'idle' && r() < .5) return 'idle';
+  if (OW.st !== 'idle' && r() < (OW_FREQ > .2 ? .2 : .5)) return 'idle';
   const o = OW_POOL.filter(x => x !== OW.st && (!OW_RARE.includes(x) || r() < .45));
   return o[Math.floor(r() * o.length)] || 'idle';
 }
@@ -3459,7 +3469,7 @@ function owlTick(d) {
       if ((S.reminders || []).some(x => x.time === pad(h) + ':' + pad(mi) && !x.done && (x.date === today || x.repeat === 'daily'))) { owlSet('wow'); owlFx('pop', 700); }
       else if (mk === 0) owlSet('wow');
       else if (hm.slice(0, 2) === hm.slice(2) || hm === '1234' || hm === '0123' || hm === '2345') { owlSet('starry'); owlFx('mpeck', 1400); }
-      else if (mi && Math.random() < .25 && !OW.trk) owlFx('mpeck', 1400); } }
+      else if (mi && Math.random() < (OW_FREQ > .2 ? .7 : .25) && !OW.trk) owlFx('mpeck', 1400); } }
   if (up && mi === 59 && sc >= 50 && !(OW.fx && OW.fx.anx)) owlFx('anx', (60 - sc) * 1000);
   /* dormindo: às vezes o último "z" gruda no bico, às vezes ela sonha; nada disso acorda */
   if (OW.on && OW.st === 'sleep' && !(OW.fx && (OW.fx.zstuck || OW.fx.dream || OW.fx.peek)) && Math.random() < .006) { if (Math.random() < .5) owlFx('zstuck', 5200); else { const t = $('#owl .o-drt'); if (t) t.textContent = ['☾', '♪', '☕', '♥'][Math.floor(Math.random() * 4)]; owlFx('dream', 6200); } }
@@ -3526,6 +3536,8 @@ function owlLook(x, y) {
 }
 addEventListener('pointermove', e => { if (!OW.on || (OW.wake && OW.st !== 'sum')) return; if (e.pointerType === 'mouse' && (native() || window.Capacitor || !OW_MOUSE.matches)) return;
   const x = e.clientX, y = e.clientY;
+  /* cena de toque em andamento: ponteiro solto não interrompe; arrastar o dedo de verdade interrompe */
+  if (OW.tapUntil > Date.now()) { const q = OW.down || OW.tapP || { x, y }; if (Math.hypot(x - q.x, y - q.y) < (OW.down ? 24 : 90)) return; OW.tapUntil = 0; }
   if (OW.down && Math.hypot(x - OW.down.x, y - OW.down.y) > 14) { clearTimeout(OW.holdT); if (OW.hold) { OW.hold = false; $('#owl').classList.remove('hold'); } }
   /* puxar a pálpebra: começou num olho e arrastou para baixo */
   if (OW.lid) { const k = ($('#owl svg').getBoundingClientRect().width / 240) || 1, dy = (y - OW.lid.y0) / k; if (dy > 6) OW.lid.on = true; if (OW.lid.on) { const l = $$('#owl .o-lid')[OW.lid.i]; if (l) { l.style.transition = 'none'; l.style.transform = `translateY(${Math.max(0, Math.min(62, dy + 8)).toFixed(1)}px)`; } } }
@@ -3549,6 +3561,7 @@ function owlDown(e) {
   if (x > ck.left - 8 && x < ck.right + 8 && y > ck.top - 8 && y < ck.bottom + 8) owlFx('grumpy', 2000); /* mexeu no relógio: ela olha feio */
   else if (inBeak) { OW_PT.cool = now + 2600; owlFx('boop', 1700); }
   else if (!inEye && OW.force && (hr >= 22 || hr < 5) && Math.random() < .35) owlSet('yawn'); /* bocejo contagioso tarde da noite */
+  else if (!inEye && OW.force && OW_FUN.includes(OW.st)) owlScene();
   else if (!inEye) owlFx('pop', 700);
 }
 /* toque com a coruja na tela: dormindo -> acorda (boceja, café, resumo); já acordando -> vai direto para o app */

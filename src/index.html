@@ -3717,8 +3717,11 @@ const OW_TAP = ['glasses', 'parens', 'cat', 'eclipse', 'bubble', 'flip', 'tongue
 function owlNext(key, list) { let m = {}; try { m = JSON.parse(localStorage.getItem('deskdash.owlseq') || '{}') || {}; } catch (e) {} const i = (m[key] | 0) % list.length; m[key] = i + 1; try { localStorage.setItem('deskdash.owlseq', JSON.stringify(m)); } catch (e) {} return list[i]; }
 /* cenas mais longas que os 6 s padrão */
 const OW_DUR = { drowsy: 8900, sheep: 11900, fireflies: 8900, cat: 7900 };
+/* a fila de cenas é uma só: o toque adianta e, sem ninguém mexer, ela anda sozinha com OW_GAP respiros de 6 s entre uma cena e outra */
+const OW_GAP = 1;
+function owlSeq() { OW.tapN = (OW.tapN | 0) + 1; return owlXmas() && OW.tapN % 9 === 5 ? 'xlights' : owlNext('tap', OW_TAP); }
 function owlScene(pool) {
-  const o = $('#owl'); OW.tapN = (OW.tapN | 0) + 1; OW.tapSt = !pool && owlXmas() && OW.tapN % 9 === 5 ? 'xlights' : owlNext(pool ? 'clk' : 'tap', pool || OW_TAP);
+  const o = $('#owl'); OW.tapSt = pool ? owlNext('clk', pool) : owlSeq(); OW.seqB = OW_GAP;
   clearTimeout(OW.trkT); OW.trk = false; $$('.o-trk', o).forEach(t => { t.style.transform = ''; }); $$('.poke', o).forEach(e => e.classList.remove('poke'));
   OW.tapUntil = Date.now() + (OW_DUR[OW.tapSt] || 5900) - 300; OW.tapP = { x: OW_PT.tx, y: OW_PT.ty }; OW.force = Date.now(); owlSet(OW.tapSt);
 }
@@ -3736,10 +3739,9 @@ function owlPick() {
   const nat = native();
   if (nat) { try { const b = String(nat.getBattery()).split(','), ch = b[1] === '1', was = OW.chg; OW.chg = ch; if (ch && was === false) return 'happy'; if (b[0] !== '' && +b[0] <= 15 && !ch && r() < .4) return 'drowsy'; } catch (e) {} }
   try { if ((calConn() || icalOn()) && r() < .35 && events().some(e => !e.allDay && e.s - now > 0 && e.s - now < 600000)) return 'clock'; } catch (e) {}
-  /* dezembro (até o dia 26): pisca-pisca de Natal aparece com frequência */
-  if (owlXmas() && OW.st !== 'xlights' && r() < .14) return 'xlights';
-  /* piadas curtas: raras e nunca a mesma duas vezes seguidas */
-  if (r() < OW_FREQ) { const g = OW_GAG.filter(x => x !== OW.gag); return OW.gag = g[Math.floor(r() * g.length)]; }
+  /* automático: a próxima cena da fila; depois dela, um respiro calmo (música, céu, clima ou só piscar) */
+  if (!OW.seqB) { OW.seqB = OW_GAP; return owlSeq(); }
+  OW.seqB--;
   if (owlMusic() && r() < .75) return OW.st === 'music' ? 'groove' : OW.st === 'groove' ? 'beat' : 'music';
   /* céu da noite (20h–7h): lua na fase de hoje e estrela cadente; humor do dia: segunda cedo com preguiça, sexta à tarde animada */
   const dt = new Date(), hh = dt.getHours(), wd = dt.getDay();
@@ -3747,9 +3749,7 @@ function owlPick() {
   if (wd === 1 && hh < 12 && r() < .25) return OW.st === 'nap' ? 'idle' : 'nap';
   if (wd === 5 && hh >= 14 && r() < .25) return ['happy', 'love', 'starry'].filter(x => x !== OW.st)[Math.floor(r() * 2)];
   const c = W && W.cur; if (c && r() < .18) { const k = c.code; if (k >= 95) return 'storm'; if (k === 45 || k === 48) return 'fog'; if (c.wind >= 25 && r() < .5) return 'wind'; if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return 'rain'; if (c.t <= 14) return 'cold'; if (c.t >= 30) return 'hot'; }
-  if (OW.st !== 'idle' && r() < (OW_FREQ > .2 ? .2 : .5)) return 'idle';
-  const o = OW_POOL.filter(x => x !== OW.st && (!OW_RARE.includes(x) || r() < .45));
-  return o[Math.floor(r() * o.length)] || 'idle';
+  return 'idle';
 }
 /* tem música tocando de verdade? (APK ou Spotify; o exemplo não conta) */
 function owlMusic() { const nat = native(); if (nat) { try { const m = JSON.parse(nat.getMedia()); return !!(m.access && m.active && m.playing !== false && m.title); } catch (e) { return false; } } return !!(spConn() && SP.now && SP.now.playing); }

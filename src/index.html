@@ -4067,7 +4067,7 @@ function owlNext(key, list) { let m = {}; try { m = JSON.parse(localStorage.getI
 /* cenas mais longas que os 6 s padrão */
 const OW_DUR = { drowsy: 8900, sheep: 11900, fireflies: 8900, cat: 7900 };
 /* a fila de cenas é uma só: o toque adianta e, sem ninguém mexer, ela anda sozinha com OW_GAP respiros de 6 s entre uma cena e outra */
-const OW_GAP = 1;
+const OW_GAP = 3;
 function owlSeq() { OW.tapN = (OW.tapN | 0) + 1; return owlXmas() && OW.tapN % 9 === 5 ? 'xlights' : owlNext('tap', OW_TAP); }
 function owlScene(pool) {
   const o = $('#owl'); OW.tapSt = pool ? owlNext('clk', pool) : owlSeq(); OW.seqB = OW_GAP;

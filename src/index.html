@@ -1350,6 +1350,46 @@ html[data-wide] #app{inset:0;margin:auto;max-width:60rem;max-height:30rem}
 #owl.s-bookz .o-sl{animation:owbzs 7s ease-in-out 1 both}
 @keyframes owbzs{0%,42%{opacity:0}54%,100%{opacity:.8}}
 #owl.s-bookz .o-zz{animation:owz 2.2s ease-out 1 4.6s both}
+/* ===== neumorfismo: efeitos liquidos (desligam em Config > Efeitos liquidos) ===== */
+.nxdefs{position:absolute;width:0;height:0;pointer-events:none}
+#nxg{position:fixed;inset:0;z-index:3;pointer-events:none;filter:url(#nxgoo)}
+#nxg i{position:absolute;background:var(--solid);will-change:transform}
+.screen.nxh{opacity:0!important;animation:none!important}
+.screen.nxs{animation:nxshow .4s ease both!important}
+@keyframes nxshow{from{opacity:0}to{opacity:1}}
+:root[data-style="neu"]:not([data-nofx]) .btn,:root[data-style="neu"]:not([data-nofx]) .roundbtn,:root[data-style="neu"]:not([data-nofx]) .pick button,:root[data-style="neu"]:not([data-nofx]) .seg button,:root[data-style="neu"]:not([data-nofx]) .ctrl button,:root[data-style="neu"]:not([data-nofx]) .fctl button,:root[data-style="neu"]:not([data-nofx]) .ckey,:root[data-style="neu"]:not([data-nofx]) .chip{transition:box-shadow .2s ease,transform .2s ease,color .35s ease}
+:root[data-style="neu"]:not([data-nofx]) .btn:active,:root[data-style="neu"]:not([data-nofx]) .roundbtn:active,:root[data-style="neu"]:not([data-nofx]) .ctrl button:active,:root[data-style="neu"]:not([data-nofx]) .fctl button:active,:root[data-style="neu"]:not([data-nofx]) .ckey:active{transform:scale(.96)}
+:root[data-style="neu"]:not([data-nofx]) .tg{overflow:hidden}
+:root[data-style="neu"]:not([data-nofx]) .tg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--warm,var(--accent)));transform:translateX(-101%);transition:transform .42s cubic-bezier(.4,0,.2,1)}
+:root[data-style="neu"]:not([data-nofx]) .tg.on{background:var(--solid);box-shadow:var(--inset)}
+:root[data-style="neu"]:not([data-nofx]) .tg.on::before{transform:translateX(0)}
+:root[data-style="neu"]:not([data-nofx]) .tg::after{z-index:1;transition:transform .42s cubic-bezier(.3,1.35,.4,1)}
+:root[data-style="neu"]:not([data-nofx]) .tg.on.nfl::before{animation:nxtf .42s cubic-bezier(.4,0,.2,1)}
+:root[data-style="neu"]:not([data-nofx]) .tg.on.nfl::after{animation:nxtk .42s cubic-bezier(.3,1.35,.4,1)}
+:root[data-style="neu"]:not([data-nofx]) .tg.nfl:not(.on)::before{animation:nxtf2 .42s cubic-bezier(.4,0,.2,1)}
+:root[data-style="neu"]:not([data-nofx]) .tg.nfl:not(.on)::after{animation:nxtk2 .42s cubic-bezier(.3,1.35,.4,1)}
+@keyframes nxtf{from{transform:translateX(-101%)}}
+@keyframes nxtk{from{transform:translateX(0)}}
+@keyframes nxtf2{from{transform:translateX(0)}}
+@keyframes nxtk2{from{transform:translateX(1.05rem)}}
+:root[data-style="neu"]:not([data-nofx]) .fctl .big{position:relative;overflow:hidden}
+:root[data-style="neu"]:not([data-nofx]) .fctl .big::before{content:"";position:absolute;left:-25%;width:150%;top:0;height:130%;border-radius:45% 55% 0 0/16% 12% 0 0;background:linear-gradient(180deg,var(--warm,var(--accent)),var(--accent));transform:translateY(102%);transition:transform .7s cubic-bezier(.4,0,.2,1)}
+:root[data-style="neu"]:not([data-nofx]) .fctl .big.on::before{transform:translateY(-14%)}
+:root[data-style="neu"]:not([data-nofx]) .fctl .big .ic{position:relative;z-index:1}
+:root[data-style="neu"]:not([data-nofx]) .fctl .big.on{color:var(--on-accent)}
+:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"]){background:var(--solid);box-shadow:var(--inset);position:relative}
+:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"]) .ic{opacity:0}
+:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"])::before,:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"])::after{content:"";position:absolute;background:linear-gradient(140deg,var(--warm,var(--accent)),var(--accent))}
+:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"])::before{inset:22%;border-radius:58% 42% 36% 64%/55% 38% 62% 45%;animation:nxlava 7s ease-in-out infinite}
+:root[data-style="neu"]:not([data-nofx]) .art:not([style*="url"])::after{width:26%;height:26%;left:54%;top:18%;border-radius:50%;animation:nxlava2 5.3s ease-in-out infinite}
+:root[data-style="neu"]:not([data-nofx]) .art.pz::before,:root[data-style="neu"]:not([data-nofx]) .art.pz::after{animation-play-state:paused}
+@keyframes nxlava{0%,100%{border-radius:58% 42% 36% 64%/55% 38% 62% 45%;transform:rotate(0deg) scale(1)}33%{border-radius:40% 60% 62% 38%/42% 60% 40% 58%;transform:rotate(40deg) scale(1.08)}66%{border-radius:66% 34% 46% 54%/36% 52% 48% 64%;transform:rotate(-25deg) scale(.94)}}
+@keyframes nxlava2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-70%,90%) scale(.6)}70%{transform:translate(-20%,40%) scale(1.25)}}
+:root[data-style="neu"]:not([data-nofx]) .mus-v input::-webkit-slider-runnable-track{height:.62rem;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--warm,var(--accent))) 0/var(--p) 100% no-repeat,var(--solid);box-shadow:var(--inset)}
+:root[data-style="neu"]:not([data-nofx]) .mus-v input::-moz-range-track{height:.62rem;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--warm,var(--accent))) 0/var(--p) 100% no-repeat,var(--solid);box-shadow:var(--inset)}
+:root[data-style="neu"]:not([data-nofx]) .mus-v input::-webkit-slider-thumb{width:1.25rem;height:1.25rem;border-radius:50%;background:var(--solid);box-shadow:var(--raise-s);border:0;margin-top:-.315rem}
+:root[data-style="neu"]:not([data-nofx]) .mus-v input::-moz-range-thumb{width:1.25rem;height:1.25rem;border-radius:50%;background:var(--solid);box-shadow:var(--raise-s);border:0}
+@media (prefers-reduced-motion:reduce){#nxg{display:none}.art::before,.art::after{animation:none!important}}
 /* ===== vida e fluidez: valem para todas as cenas ===== */
 /* respiração e balanço leve por baixo de tudo (o rosto fica dentro deste grupo) */
 #owl .o-life{transform-box:view-box;transform-origin:120px 118px;animation:owlife 11s ease-in-out infinite}
@@ -2653,6 +2693,7 @@ html.osboot body::before{animation:osbg .9s ease-out both}
 </style>
 </head>
 <body>
+<svg class="nxdefs" width="0" height="0" aria-hidden="true"><filter id="nxgoo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8" result="g"/><feDropShadow in="g" dx="5" dy="5" stdDeviation="6" style="flood-color:var(--sh-d)" result="d"/><feDropShadow in="g" dx="-5" dy="-5" stdDeviation="6" style="flood-color:var(--sh-l)" result="l"/><feMerge><feMergeNode in="d"/><feMergeNode in="l"/><feMergeNode in="g"/></feMerge></filter></svg>
 <div id="app">
   <div id="screens">
     <section class="screen" id="s-home"></section>
@@ -2829,7 +2870,7 @@ function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style; el.dataset.osd = night ? 'night' : 'day';
-  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
+  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); el.toggleAttribute('data-nofx', !!S.nofx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
   const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: night ? '#1b1a24' : '#2a2622' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
@@ -3412,7 +3453,7 @@ function tmPaint() {
   const t = $('#tm-time'); if (!t) return;
   t.textContent = fmt(TM.left);
   const C = 2 * Math.PI * 46, f = TM.total ? TM.left / TM.total : 0, g = $('#tm-fg'); g.style.strokeDasharray = `${C * f} ${C}`; g.style.strokeDashoffset = String(-C * (1 - f)); g.style.opacity = TM.left > 0 ? '' : '0'; ringFx();
-  const p = $('#tm-play'); if (p) p.innerHTML = ic(TM.run ? 'pause' : 'play');
+  const p = $('#tm-play'); if (p) { p.innerHTML = ic(TM.run ? 'pause' : 'play'); p.classList.toggle('on', !!TM.run); }
 }
 const crPos = f => { const th = 2 * Math.PI * (1 - f); return `translate(${(50 + 46 * Math.cos(th)).toFixed(2)} ${(50 + 46 * Math.sin(th)).toFixed(2)}) rotate(${(th * 180 / Math.PI + 90).toFixed(1)})`; };
 const pelMark = f => `<g class="pels">${Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI, big = i % 5 === 0, z = big ? 2.4 : 1.4; return `<rect class="pel ${big ? 'bg5' : ''} ${i / 60 >= 1 - f - 1e-9 ? 'lit' : ''}" x="${(50 + 46 * Math.cos(a) - z / 2).toFixed(2)}" y="${(50 + 46 * Math.sin(a) - z / 2).toFixed(2)}" width="${z}" height="${z}"/>`; }).join('')}</g>`;
@@ -3433,7 +3474,7 @@ function cardTimer() {
     <div class="card today"><div><span class="eyebrow" style="margin:0 0 .2rem">Hoje</span><b>${n} ${n === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</b></div><span class="val">${tot}</span></div>
     <div class="seg ps" style="--n:3;--i:${['pomodoro', 'pausa', 'timer'].indexOf(TM.mode)}"><i class="pill"></i><button class="${TM.mode === 'pomodoro' ? 'on' : ''}" data-act="tm:mode:pomodoro">Pomodoro 25</button><button class="${TM.mode === 'pausa' ? 'on' : ''}" data-act="tm:mode:pausa">Pausa 5</button><button class="${TM.mode === 'timer' ? 'on' : ''}" data-act="tm:mode:timer">Timer</button></div>
     <div class="adj">${TM.mode === 'timer' && !TM.run ? `<button class="btn" data-act="tm:adj:-300">− 5 min</button><button class="btn" data-act="tm:adj:300">+ 5 min</button>` : ''}</div>
-    <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
+    <div class="fctl"><button data-act="tm:reset" aria-label="Zerar">${ic('close')}</button><button class="big${TM.run ? ' on' : ''}" id="tm-play" data-act="tm:toggle" aria-label="Iniciar ou pausar">${ic(TM.run ? 'pause' : 'play')}</button><button data-act="tm:skip" aria-label="Pular">${ic('next')}</button></div></div></div>`;
 }
 
 /* ---------- Spotify (web/PWA): login PKCE sem segredo, lê e controla o que está tocando ----------
@@ -3566,7 +3607,7 @@ function updateMusic() {
     const T = $('#' + p + '-title'); if (!T) return;
     T.textContent = title; $('#' + p + '-artist').textContent = artist || '';
     const bar = $('#' + p + '-bar'); bar.style.width = (opts.pct || 0) + '%'; bar.style.setProperty('--pct', (opts.pct || 0) + '%');
-    const art = $('#' + p + '-art'); if (opts.art) { art.style.backgroundImage = `url(${opts.art})`; art.innerHTML = ''; } else { art.style.backgroundImage = ''; art.innerHTML = ic('note'); }
+    const art = $('#' + p + '-art'); if (opts.art) { art.style.backgroundImage = `url(${opts.art})`; art.innerHTML = ''; } else { art.style.backgroundImage = ''; art.innerHTML = ic('note'); } art.classList.toggle('pz', opts.playing === false);
     $('#' + p + '-play').innerHTML = ic(opts.playing === false ? 'play' : 'pause');
     (p === 'm' ? $('.ctrl', $('[data-card=music]')) : $('#mu-ctrl')).style.opacity = opts.dim ? '.35' : '1';
     $('#' + p + '-msg').innerHTML = opts.msg || '';
@@ -3860,7 +3901,7 @@ function renderConfig() {
   </div><div>
     <div class="grp g-ap">
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista'], ['os', 'Painel']]))}${S.style === 'os' ? rowS('Cor', pick('osv', S.osv, [['floresta', 'Floresta'], ['inverno', 'Inverno'], ['deserto', 'Deserto'], ['campo', 'Campo']])) + rowS('Desfoque do vidro', `<input type="range" id="f-osb" min="0" max="14" step="1" value="${S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur}" style="width:100%">`) + rowS('Escurecer o fundo', `<input type="range" id="f-osm" min="0" max="90" step="5" value="${S.osmask == null ? 50 : +S.osmask}" style="width:100%">`) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
+    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista'], ['os', 'Painel']]))}${S.style === 'os' ? rowS('Cor', pick('osv', S.osv, [['floresta', 'Floresta'], ['inverno', 'Inverno'], ['deserto', 'Deserto'], ['campo', 'Campo']])) + rowS('Desfoque do vidro', `<input type="range" id="f-osb" min="0" max="14" step="1" value="${S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur}" style="width:100%">`) + rowS('Escurecer o fundo', `<input type="range" id="f-osm" min="0" max="90" step="5" value="${S.osmask == null ? 50 : +S.osmask}" style="width:100%">`) : ''}${S.style === 'neu' ? row('Efeitos líquidos', tg('set:nofx', !S.nofx)) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
     </div>
     <div class="grp g-ge">
     <div class="sec"><span class="eyebrow">Geral</span></div>
@@ -3983,8 +4024,34 @@ function go(id) {
   /* a tela que sai some aos poucos por baixo da que entra, sem deixar um quadro vazio no meio */
   const prev = $('.screen.on'); $$('.screen.out').forEach(s => s.classList.remove('out'));
   if (prev && prev.id !== 's-' + id) { prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 260); }
+  $$('.screen.nxs').forEach(s => s.classList.remove('nxs'));
   cur = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   $('#s-' + id).scrollTop = 0; render(id); renderNav();
+  if (!prev || prev.id !== 's-' + id) nxIntro(id);
+}
+/* neumorfismo: as superfícies da tela nascem de uma gota que cresce, se divide e vira os cartões; depois o conteúdo aparece */
+function nxIntro(id) {
+  const sc = $('#s-' + id);
+  try {
+    if (!sc || document.documentElement.dataset.style !== 'neu' || S.nofx || !sc.animate || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches || $('#owl.on')) return;
+    const old = $('#nxg'); if (old) old.remove(); sc.classList.remove('nxs'); sc.classList.add('nxh');
+    const done = () => { if (!sc.classList.contains('nxh')) return; sc.classList.remove('nxh'); sc.classList.add('nxs'); };
+    setTimeout(done, 1400);
+    requestAnimationFrame(() => { try {
+      const vh = innerHeight, els = $$('.card,.plate,.fc>div,.ring', sc).filter(e => !e.parentElement.closest('.card,.plate')).map(e => ({ e, r: e.getBoundingClientRect() })).filter(x => x.r.width > 8 && x.r.height > 8 && x.r.bottom > 0 && x.r.top < vh).slice(0, 16);
+      if (!els.length || cur !== id) return done();
+      const ov = document.createElement('div'); ov.id = 'nxg';
+      const a = els[0].r, ox = a.left + a.width / 2, oy = a.top + a.height / 2, far = Math.max(1, ...els.map(x => Math.hypot(ox - x.r.left - x.r.width / 2, oy - x.r.top - x.r.height / 2)));
+      els.forEach(x => {
+        const r = x.r, d = document.createElement('i'), rad = getComputedStyle(x.e).borderTopLeftRadius || '0px', dx = ox - r.left - r.width / 2, dy = oy - r.top - r.height / 2, sx = Math.min(1, 76 / r.width), sy = Math.min(1, 76 / r.height), o1 = .3 + .16 * Math.hypot(dx, dy) / far, t0 = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+        d.style.cssText = `left:${r.left.toFixed(1)}px;top:${r.top.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px;border-radius:${rad}`; ov.appendChild(d);
+        d.animate([{ transform: `${t0} scale(0,0)`, borderRadius: '50%', easing: 'cubic-bezier(.3,.7,.3,1.2)' }, { transform: `${t0} scale(${sx.toFixed(3)},${sy.toFixed(3)})`, borderRadius: '50%', offset: .24 }, { transform: `${t0} scale(${sx.toFixed(3)},${sy.toFixed(3)})`, borderRadius: '50%', offset: o1, easing: 'cubic-bezier(.5,0,.25,1)' }, { transform: 'translate(0,0) scale(1.035,1.035)', borderRadius: rad, offset: .88, easing: 'ease-in-out' }, { transform: 'translate(0,0) scale(1,1)', borderRadius: rad }], { duration: 950, fill: 'both' });
+      });
+      document.body.appendChild(ov);
+      setTimeout(done, 900);
+      setTimeout(() => { const f = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'both' }); f.onfinish = () => ov.remove(); setTimeout(() => ov.remove(), 600); }, 940);
+    } catch (e) { done(); } });
+  } catch (e) { if (sc) sc.classList.remove('nxh'); }
 }
 
 /* ---------- menu some depois de 2 min sem toque nem mouse; qualquer toque ou movimento traz de volta ---------- */
@@ -4368,7 +4435,7 @@ document.addEventListener('click', e => {
   else if (a === 'sp') { if (b === 'in') spLogin(); else spLogout(); }
   else if (a === 'media') { if (b === 'access') { const n = native(); if (n) n.openMediaAccessSettings(); } else mediaCmd(b); }
   else if (a === 'card') { S.hidden[b] = !S.hidden[b]; save(); el.classList.toggle('on', visible(b)); renderNav(); }
-  else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); }
+  else if (a === 'set') { S[b] = !S[b]; save(); applyMode(); render('cartoes'); const g = $('.tg[data-act="set:' + b + '"]'); if (g) g.classList.add('nfl'); }
   else if (a === 'pick') { S[b] = c; if (b === 'style' || b === 'osv') { OS_IN = true; OS_PREV = {}; } save(); applyMode(); if (b === 'ui') setRem(); if (b === 'lang') { setLang(); render(cur); } else render('cartoes'); }
   else if (a === 'chk') { const t = DEMO.tasks[+b], was = S.doneTasks[t] === undefined ? +b === 0 : S.doneTasks[t]; S.doneTasks[t] = !was; save(); render('tarefas'); }
   else if (a === 'tm') {

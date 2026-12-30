@@ -41,7 +41,7 @@ for (const size of [180, 192, 512]) fs.writeFileSync(path.join(site, 'icons', `i
 fs.writeFileSync(path.join(site, 'icons', 'maskable-512.png'), webIcon(512, true));
 fs.writeFileSync(path.join(site, 'manifest.webmanifest'), JSON.stringify({
   name: 'Desk Dash', short_name: 'Desk Dash', description: 'Painel ambiente de mesa: relógio, clima, música, agenda e foco.',
-  lang: 'pt-BR', start_url: './', scope: './', display: 'standalone', display_override: ['fullscreen', 'standalone'],
+  lang: 'pt-BR', start_url: './', scope: './', display: 'standalone', display_override: ['window-controls-overlay', 'fullscreen', 'standalone'],
   orientation: 'any', background_color: '#000000', theme_color: '#000000',
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

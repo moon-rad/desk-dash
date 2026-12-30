@@ -2488,6 +2488,10 @@ html.mnvt-close::view-transition-new(root){z-index:1}
 :root[data-style="os"] body::before,:root[data-style="os"] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 :root[data-style="os"] body::before{background:var(--bg-solid) center/cover no-repeat}
 :root[data-style="os"] body::after{background:var(--bg-solid);opacity:var(--osm,.5)}
+/* Painel sem imagem: fica só a cor do tema; no app Android novo o fundo fica transparente e aparece o papel de parede do aparelho (o escurecer continua valendo) */
+:root[data-style="os"][data-osnobg] body::before{background-image:none!important}
+:root[data-style="os"][data-osnobg][data-wp]{background:transparent!important}
+:root[data-style="os"][data-osnobg][data-wp] body::before{background:none!important}
 :root[data-style="os"] .card,:root[data-style="os"] .chip,:root[data-style="os"] #nav,:root[data-style="os"] .oc{-webkit-backdrop-filter:blur(var(--osb,3px));backdrop-filter:blur(var(--osb,3px))}
 :root[data-style="os"][data-osflat] .card,:root[data-style="os"][data-osflat] .chip,:root[data-style="os"][data-osflat] #nav,:root[data-style="os"][data-osflat] .oc{-webkit-backdrop-filter:none;backdrop-filter:none}
 #f-osb,#f-osm{accent-color:var(--osa);height:1.6rem;margin:.2rem 0 0;touch-action:pan-x}
@@ -2870,7 +2874,7 @@ function applyMode() {
   const night = S.mode === 'night' || (S.mode === 'auto' && isNightNow());
   const el = document.documentElement;
   el.dataset.mode = night || S.style === 'rr' || S.style === 'os' ? 'night' : 'day'; el.dataset.style = S.style; el.dataset.osd = night ? 'night' : 'day';
-  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); el.toggleAttribute('data-nofx', !!S.nofx); const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
+  el.dataset.osv = S.osv || 'floresta'; el.toggleAttribute('data-navx', !!S.navx); el.toggleAttribute('data-nofx', !!S.nofx); el.toggleAttribute('data-osnobg', !!S.osnobg); try { const nw = native(), wp = !!(S.osnobg && S.style === 'os'); if (nw && nw.setWallpaper) { el.toggleAttribute('data-wp', true); if (window.__wp !== wp) { window.__wp = wp; nw.setWallpaper(wp); } } } catch (e) {} const ob = S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur; el.style.setProperty('--osb', ob + 'px'); el.toggleAttribute('data-osflat', !ob); el.style.setProperty('--osm', (S.osmask == null ? 50 : +S.osmask) / 100);
   const m = $('meta[name=theme-color]'); if (m) m.content = S.style === 'rr' ? '#000000' : S.style === 'os' ? ({ floresta: '#0d1f10', campo: '#12220f', inverno: '#111c29', deserto: night ? '#1b1a24' : '#2a2622' })[S.osv] || '#0d1f10' : S.style === 'mn' ? (night ? '#0e0b16' : '#eee2e8') : S.style === 'px' ? (night ? '#07060f' : '#fff0d6') : S.style === 'neu' ? (night ? '#2a2e3d' : '#e5e8f0') : (night ? '#170a35' : '#f0d9ec');
 }
 
@@ -3901,7 +3905,7 @@ function renderConfig() {
   </div><div>
     <div class="grp g-ap">
     <div class="sec"><span class="eyebrow">Aparência</span></div>
-    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista'], ['os', 'Painel']]))}${S.style === 'os' ? rowS('Cor', pick('osv', S.osv, [['floresta', 'Floresta'], ['inverno', 'Inverno'], ['deserto', 'Deserto'], ['campo', 'Campo']])) + rowS('Desfoque do vidro', `<input type="range" id="f-osb" min="0" max="14" step="1" value="${S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur}" style="width:100%">`) + rowS('Escurecer o fundo', `<input type="range" id="f-osm" min="0" max="90" step="5" value="${S.osmask == null ? 50 : +S.osmask}" style="width:100%">`) : ''}${S.style === 'neu' ? row('Efeitos líquidos', tg('set:nofx', !S.nofx)) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
+    <div class="card"><div class="tl">${rowS('Estilo', pick('style', S.style, [['glass', 'Gradiente'], ['neu', 'Neumorfismo'], ['px', '8 bits'], ['rr', 'Rádio'], ['mn', 'Minimalista'], ['os', 'Painel']]))}${S.style === 'os' ? rowS('Cor', pick('osv', S.osv, [['floresta', 'Floresta'], ['inverno', 'Inverno'], ['deserto', 'Deserto'], ['campo', 'Campo']])) + row('Imagem de fundo', tg('set:osnobg', !S.osnobg)) + (S.osnobg ? `<div class="it"><span style="font-size:.58rem;line-height:1.35;color:var(--ink3)">${native() && native().setWallpaper ? 'Sem a imagem, o fundo é o papel de parede do aparelho.' : 'Sem a imagem fica a cor do tema. Para ver o papel de parede do aparelho é preciso o app Android mais novo.'}</span></div>` : '') + rowS('Desfoque do vidro', `<input type="range" id="f-osb" min="0" max="14" step="1" value="${S.osglass === false ? 0 : S.osblur == null ? 3 : +S.osblur}" style="width:100%">`) + rowS('Escurecer o fundo', `<input type="range" id="f-osm" min="0" max="90" step="5" value="${S.osmask == null ? 50 : +S.osmask}" style="width:100%">`) : ''}${S.style === 'neu' ? row('Efeitos líquidos', tg('set:nofx', !S.nofx)) : ''}${rowS('Modo', pick('mode', S.mode, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']]))}${uiWide() ? rowS('Tamanho (tela grande)', pick('ui', String(S.ui || 20), [['18', 'P'], ['20', 'M'], ['22', 'G']])) : ''}</div></div>
     </div>
     <div class="grp g-ge">
     <div class="sec"><span class="eyebrow">Geral</span></div>

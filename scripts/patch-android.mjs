@@ -387,6 +387,29 @@ public class MainActivity extends BridgeActivity {
         }
 
         /** Volume de mídia do aparelho, de 0 a 100 (-1 se indisponível). */
+        /** Mostra (true) ou esconde (false) o papel de parede do aparelho atrás do app. */
+        @JavascriptInterface
+        public void setWallpaper(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        int c = on ? android.graphics.Color.TRANSPARENT : android.graphics.Color.BLACK;
+                        if (on) {
+                            getWindow().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+                            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+                        } else {
+                            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+                        }
+                        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
+                        getBridge().getWebView().setBackgroundColor(c);
+                    } catch (Exception e) {
+                        // se o aparelho não deixar, o app continua com o fundo normal
+                    }
+                }
+            });
+        }
+
         /** Luz do ambiente em lux (-1 se o aparelho ainda não informou). */
         @JavascriptInterface
         public float getLux() { return lastLux; }
